@@ -58,9 +58,6 @@ export function AuthModal() {
     setSuccessMessage(null);
     setPassword("");
     setGoogleBtnRendered(false);
-    if (isAuthModalOpen) {
-      fetch("/api/health", { method: "GET", credentials: "omit" }).catch(() => {});
-    }
   }, [authModalTab, isAuthModalOpen]);
 
   const handleAuthSuccess = () => {

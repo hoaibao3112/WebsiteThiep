@@ -71,6 +71,15 @@ export function errorHandler(
   }
 
   // 3. Lỗi Prisma đã biết — map sang HTTP status phù hợp
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    logger.error({ err }, "Database connection initialization error");
+    return res.status(503).json({
+      success: false,
+      error: "Hệ thống cơ sở dữ liệu tạm thời không khả dụng, vui lòng thử lại sau",
+      code: "DATABASE_UNAVAILABLE",
+    });
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     // P2028: Transaction timeout / expired
     if (err.code === "P2028") {

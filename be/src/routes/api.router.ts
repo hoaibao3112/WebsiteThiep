@@ -52,6 +52,9 @@ const memoryUpload = multer({
 });
 
 export const apiRouter = Router();
+apiRouter.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "Digital Card Platform API" });
+});
 apiRouter.use(csrfGuard);
 
 // --- CONCIERGE / THIẾT KẾ RIÊNG ---
