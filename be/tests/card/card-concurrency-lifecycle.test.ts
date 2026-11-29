@@ -18,6 +18,7 @@ const db = vi.hoisted(() => ({
     updateMany: vi.fn(),
     findFirstOrThrow: vi.fn(),
     delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
   cardEvent: {
     findMany: vi.fn().mockResolvedValue([]),
@@ -241,7 +242,7 @@ describe("Card Concurrency, Slug Lock & Multi-tenant Lifecycle", () => {
     });
 
     it("ném lỗi 404 CARD_NOT_FOUND khi tài khoản khác cố gắng xóa thiệp", async () => {
-      prismaMock.card.findFirst.mockResolvedValueOnce(null);
+      prismaMock.card.deleteMany.mockResolvedValueOnce({ count: 0 });
 
       await expect(
         CardService.deleteCard("hacker-account", "card-123")
@@ -249,7 +250,9 @@ describe("Card Concurrency, Slug Lock & Multi-tenant Lifecycle", () => {
         statusCode: 404,
         code: "CARD_NOT_FOUND",
       });
-      expect(prismaMock.card.delete).not.toHaveBeenCalled();
+      expect(prismaMock.card.deleteMany).toHaveBeenCalledWith({
+        where: { id: "card-123", accountId: "hacker-account" },
+      });
     });
   });
 

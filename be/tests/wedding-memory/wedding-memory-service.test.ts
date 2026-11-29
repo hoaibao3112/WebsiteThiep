@@ -9,6 +9,7 @@ const prismaMock = vi.hoisted(() => ({
     findFirst: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
+    deleteMany: vi.fn(),
     count: vi.fn(),
   },
 }));
@@ -352,16 +353,13 @@ describe("WeddingMemoryService & WeddingMemorySchema", () => {
 
   describe("deleteMemory", () => {
     it("deletes memory and publishes DELETE_MEMORY event to Redis", async () => {
-      prismaMock.weddingMemory.findFirst.mockResolvedValueOnce({
-        id: "mem-1",
-      });
-      prismaMock.weddingMemory.delete.mockResolvedValueOnce({ id: "mem-1" });
+      prismaMock.weddingMemory.deleteMany.mockResolvedValueOnce({ count: 1 });
       redisMock.publish.mockResolvedValueOnce(1);
 
       const res = await WeddingMemoryService.deleteMemory("tenant-1", "card-1", "mem-1");
 
-      expect(prismaMock.weddingMemory.delete).toHaveBeenCalledWith({
-        where: { id: "mem-1" },
+      expect(prismaMock.weddingMemory.deleteMany).toHaveBeenCalledWith({
+        where: { id: "mem-1", accountId: "tenant-1", cardId: "card-1" },
       });
 
       expect(redisMock.publish).toHaveBeenCalledWith(

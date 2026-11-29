@@ -19,6 +19,7 @@ const db = vi.hoisted(() => ({
     updateMany: vi.fn(),
     findFirstOrThrow: vi.fn(),
     delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
   cardEvent: {
     findMany: vi.fn().mockResolvedValue([]),
@@ -422,16 +423,11 @@ describe("CardService lifecycle reads and publish", () => {
   });
 
   it("permanently deletes only within the current account", async () => {
-    db.card.findFirst.mockResolvedValue({ id: "card-1", accountId: "account-1" });
-    db.card.delete.mockResolvedValue({ id: "card-1" });
+    db.card.deleteMany.mockResolvedValue({ count: 1 });
 
     await CardService.deleteCard("account-1", "card-1");
 
-    expect(db.card.findFirst).toHaveBeenCalledWith({
-      where: { id: "card-1", accountId: "account-1" },
-      select: { id: true },
-    });
-    expect(db.card.delete).toHaveBeenCalledWith({
+    expect(db.card.deleteMany).toHaveBeenCalledWith({
       where: { id: "card-1", accountId: "account-1" },
     });
   });

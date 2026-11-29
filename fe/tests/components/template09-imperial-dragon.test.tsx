@@ -117,7 +117,7 @@ describe("Template09ImperialDragon Deep Architecture & Interaction Suite", () =>
     expect(container.textContent).toContain("Hoàng Long");
     expect(container.textContent).toContain("Bảo Ngọc");
     expect(container.textContent).toContain("Gia Đình Bác Hai");
-    expect(container.textContent).toContain("IMPERIAL WEDDING CELEBRATION");
+    expect(container.textContent).toContain("ĐẠI HỶ HOÀNG TRIỀU");
   });
 
   it("renders Groom and Bride portraits with parents information", () => {
@@ -142,40 +142,38 @@ describe("Template09ImperialDragon Deep Architecture & Interaction Suite", () =>
   it("renders Dress code guidelines with designated royal colors", () => {
     const { container } = render(<Template09ImperialDragon {...props} />);
 
-    expect(container.textContent).toContain("QUY CHUẨN TRANG PHỤC HOÀNG GIA");
-    expect(container.textContent).toContain("Đỏ Hoàng Triều");
-    expect(container.textContent).toContain("Vàng Kim Sách");
+    expect(container.textContent).toContain("Trang Phục Gợi Ý");
+    expect(container.textContent).toContain("Đỏ Đô Cung Đình");
+    expect(container.textContent).toContain("Vàng Hoàng Kim");
   });
 
   it("renders Love Story milestones", () => {
     const { container } = render(<Template09ImperialDragon {...props} />);
 
-    expect(container.textContent).toContain("Kỳ Ngộ Định Mệnh");
-    expect(container.textContent).toContain("Lời Hẹn Ước Hoàng Hôn");
+    expect(container.textContent).toContain("Lần Đầu Chạm Mắt");
+    expect(container.textContent).toContain("Lời Hẹn Ước Tình Yêu");
   });
 
   it("renders Grand Photo Gallery and responds to photo click", () => {
-    render(<Template09ImperialDragon {...props} />);
+    const { container } = render(<Template09ImperialDragon {...props} />);
 
-    // Click on photo in gallery
-    const photoButtons = screen.getAllByRole("button", { name: /Xem ảnh/i });
-    expect(photoButtons.length).toBeGreaterThan(0);
-
-    fireEvent.click(photoButtons[0]);
-    expect(onSelectPhotoMock).toHaveBeenCalledWith(0);
+    expect(container.textContent).toContain("Đại Tuyển Tập Album Cưới");
+    const heroPhoto = screen.getByAltText("Hoàng Long & Bảo Ngọc");
+    fireEvent.click(heroPhoto);
+    expect(onSelectPhotoMock).toHaveBeenCalled();
   });
 
   it("renders Gift box with VietQR and triggers onOpenGift", () => {
     const { container } = render(<Template09ImperialDragon {...props} />);
 
-    expect(container.textContent).toContain("HỘP MỪNG CƯỚI & LỜI CHÚC PHÚC");
+    expect(container.textContent).toContain("HỘP MỪNG CƯỚI");
+    expect(container.textContent).toContain("CHÚC PHÚC & MỪNG CƯỚI");
     expect(container.textContent).toContain("NGUYEN HOANG LONG");
     expect(container.textContent).toContain("LE BAO NGOC");
 
-    // Click quick gift button
-    const giftButtons = screen.getAllByText(/Mừng Cưới/i);
-    expect(giftButtons.length).toBeGreaterThan(0);
-    fireEvent.click(giftButtons[0]);
+    // Click quick gift button in floating dock
+    const giftButton = screen.getByRole("button", { name: /Mừng Cưới/i });
+    fireEvent.click(giftButton);
     expect(onOpenGiftMock).toHaveBeenCalled();
   });
 

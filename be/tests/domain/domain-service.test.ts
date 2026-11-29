@@ -12,6 +12,7 @@ const db = vi.hoisted(() => ({
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
   card: {
     findFirst: vi.fn(),
@@ -282,10 +283,14 @@ describe("DomainService & DNS Architecture Suite", () => {
         domain: "damcuoi.com",
         accountId,
       });
-      db.customDomain.delete.mockResolvedValueOnce({});
+      db.customDomain.deleteMany.mockResolvedValueOnce({ count: 1 });
       vi.mocked(VercelDomainService.removeDomainFromProject).mockResolvedValueOnce(true);
 
       await DomainService.deleteCustomDomain(accountId, "dom-1");
+
+      expect(db.customDomain.deleteMany).toHaveBeenCalledWith({
+        where: { id: "dom-1", accountId },
+      });
 
       // Verify cache for both clean domain and www alternative are deleted
       expect(redisMock.del).toHaveBeenCalledWith(
