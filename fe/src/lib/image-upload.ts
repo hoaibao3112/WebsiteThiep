@@ -55,11 +55,12 @@ export async function uploadSingleImage(file: File): Promise<string> {
   // 1. Nén ảnh trước
   const compressedBase64 = await compressImage(file);
 
-  // 2. Thử gửi lên backend qua FormData
+  // 2. Thử gửi lên backend qua FormData (ưu tiên bản đã nén nếu file gốc > 350KB hoặc định dạng lạ để tải lên cực nhanh)
   try {
     let uploadFile = file;
     const lowerMime = (file.type || "").toLowerCase();
-    if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(lowerMime)) {
+    const isSupportedMime = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(lowerMime);
+    if (!isSupportedMime || file.size > 350 * 1024) {
       uploadFile = await dataUrlOrBlobToUploadFile(compressedBase64, 0);
     }
     const formData = new FormData();

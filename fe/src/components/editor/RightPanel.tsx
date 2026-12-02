@@ -215,350 +215,345 @@ function DefaultInspector() {
 
         <div className="p-4 space-y-3">
 
-        {/* ── KÍCH THƯỚC & ĐỘ DÀI KHUNG THIỆP (CANVAS HEIGHT) ── */}
-        <div className="p-3.5 rounded-2xl bg-gradient-to-b from-amber-50/80 to-white border border-amber-200/90 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-amber-600/10 text-amber-700">
-                <ArrowDownUp className="size-4" />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-stone-800 block">Độ dài thiệp</span>
-                <span className="text-[10px] text-stone-500">Tăng chiều dài để thiết kế thêm</span>
-              </div>
-            </div>
-            <span className="text-xs font-mono font-bold text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-md">
-              {canvasHeight}px
-            </span>
-          </div>
-
-          {/* Height Input & Step Buttons */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setCanvasHeight(Math.max(600, canvasHeight - 200))}
-              className="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-stone-700 text-xs font-bold transition cursor-pointer"
-              title="Giảm 200px"
-            >
-              -200
-            </button>
-            <div className="relative flex-1">
-              <input
-                type="number"
-                min={600}
-                max={15000}
-                step={100}
-                value={canvasHeight}
-                onChange={(e) => {
-                  const v = parseInt(e.target.value, 10);
-                  if (!isNaN(v)) setCanvasHeight(v);
-                }}
-                className="w-full text-center text-xs font-mono font-bold py-1.5 px-2 bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-stone-400 font-sans pointer-events-none">px</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setCanvasHeight(canvasHeight + 200)}
-              className="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-stone-700 text-xs font-bold transition cursor-pointer"
-              title="Tăng 200px"
-            >
-              +200
-            </button>
-          </div>
-
-          {/* Quick Add Presets */}
-          <div className="grid grid-cols-3 gap-1.5">
-            <button
-              type="button"
-              onClick={() => setCanvasHeight(canvasHeight + 300)}
-              className="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-xs cursor-pointer active:scale-95"
-            >
-              <Plus className="size-3" />
-              +300px
-            </button>
-            <button
-              type="button"
-              onClick={() => setCanvasHeight(canvasHeight + 500)}
-              className="py-1.5 px-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-amber-900 text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-95"
-            >
-              +500px
-            </button>
-            <button
-              type="button"
-              onClick={() => setCanvasHeight(canvasHeight + 1000)}
-              className="py-1.5 px-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-amber-900 text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-95"
-            >
-              +1000px
-            </button>
-          </div>
-
-          {/* Size Presets */}
-          <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-amber-200/60 text-[10px]">
-            <span className="text-stone-500 font-medium">Mức mẫu:</span>
-            <div className="flex items-center gap-1">
-              {[1200, 1800, 2500, 3500].map((h) => (
-                <button
-                  key={h}
-                  type="button"
-                  onClick={() => setCanvasHeight(h)}
-                  className={`px-1.5 py-0.5 rounded cursor-pointer transition ${
-                    canvasHeight === h ? "bg-amber-600 text-white font-bold" : "text-stone-600 hover:bg-amber-100/70"
-                  }`}
-                >
-                  {h}px
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Fit Content Button */}
-          <button
-            type="button"
-            onClick={fitCanvasToContent}
-            className="w-full py-1.5 px-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-stone-900 text-[11px] font-medium transition flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Maximize2 className="size-3 text-stone-500" />
-            <span>Thu gọn vừa vặn nội dung</span>
-          </button>
-        </div>
-
-        {/* Share Link */}
-        <div className="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
-          <div className="flex items-center gap-2">
-            <Share2 className="size-4 text-amber-700" />
-            <span className="text-xs font-bold text-amber-950">Thiệp cưới online</span>
-          </div>
-          <p className="text-[11px] text-stone-600">
-            Khách mời có thể xem trên điện thoại và gửi lời chúc trực tiếp:
-          </p>
-          <div className="flex items-center gap-1 text-[11px] font-mono font-semibold text-amber-800 bg-white px-2 py-1.5 rounded-lg border border-amber-200 truncate">
-            /thiep/{cardSlug || "..."}
-          </div>
-        </div>
-
-        {/* Album 3D & Bìa Sau (Màn Kết) */}
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-rose-50/70 border border-amber-200/90 space-y-2.5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <BookOpen className="size-4 text-amber-800" />
-              <span className="text-xs font-bold text-amber-950">Album 3D &amp; Bìa Sau</span>
-            </div>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
-              VIP Màn Kết
-            </span>
-          </div>
-          <p className="text-[11px] text-stone-600 leading-relaxed font-light">
-            Tùy biến màn kết &ldquo;Forever &amp; Always&rdquo;, lời cảm ơn, mẫu viền, và album lật trang 3D.
-          </p>
-
-          {/* Nút Xem Ngay Cuốn Album 3D Trực Tiếp */}
-          <button
-            type="button"
-            onClick={() => setCanvasMode(canvasMode === "album3d" ? "card" : "album3d")}
-            className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-              canvasMode === "album3d"
-                ? "bg-stone-900 text-amber-300 hover:bg-black"
-                : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950"
-            }`}
-          >
-            <BookOpen className="size-4" />
-            <span>{canvasMode === "album3d" ? "Quay lại thiết kế thiệp" : "Xem & Lật Album 3D Trực Tiếp"}</span>
-          </button>
-
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                openAlbum3DEditor("backCover");
-              }}
-              className="py-1.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer active:scale-95"
-            >
-              <Pencil className="size-3" />
-              <span>Chỉnh Bìa Sau</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                openAlbum3DEditor("frontCover");
-              }}
-              className="py-1.5 px-2 rounded-xl bg-white hover:bg-stone-50 border border-amber-200 text-stone-800 text-xs font-semibold transition cursor-pointer"
-            >
-              Bìa Trước
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              openAlbum3DEditor("drive");
-            }}
-            className="w-full py-1.5 px-2 rounded-xl bg-stone-900 hover:bg-black text-amber-300 text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
-          >
-            <Camera className="size-3 text-amber-400" />
-            <span>Quản Lý Ảnh &amp; Drive</span>
-          </button>
-        </div>
-
-        {/* Bottom Toolbar Toggles */}
-        <div className="p-3.5 rounded-2xl border border-stone-200 bg-stone-50/60 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-stone-800">Thanh công cụ dưới</span>
-            <button
-              type="button"
-              onClick={() => setShowBottomToolbar((v) => !v)}
-              className="text-stone-700 cursor-pointer"
-            >
-              {showBottomToolbar ? (
-                <ToggleRight className="size-6 text-amber-600" />
-              ) : (
-                <ToggleLeft className="size-6 text-stone-300" />
-              )}
-            </button>
-          </div>
-          <p className="text-[10px] text-stone-400">
-            Hiển thị thanh công cụ tiện ích ở góc dưới màn hình khi khách xem thiệp.
-          </p>
-
-          {showBottomToolbar && (
-            <div className="space-y-2 pt-2 border-t border-stone-200/80">
-              {/* Lời chúc */}
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" />
-                  <span className="font-semibold text-stone-700">Lời chúc</span>
+          {/* ── KÍCH THƯỚC & ĐỘ DÀI KHUNG THIỆP (CANVAS HEIGHT) ── */}
+          <div className="p-3.5 rounded-2xl bg-gradient-to-b from-amber-50/80 to-white border border-amber-200/90 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-amber-600/10 text-amber-700">
+                  <ArrowDownUp className="size-4" />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowWishButton((v) => !v)}
-                  className="cursor-pointer"
-                >
-                  {showWishButton ? (
-                    <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">BẬT</span>
-                  ) : (
-                    <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded">TẮT</span>
-                  )}
-                </button>
-              </div>
-
-              {/* Hộp quà / QR */}
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-rose-500" />
-                  <span className="font-semibold text-stone-700">Hộp quà / QR</span>
+                <div>
+                  <span className="text-xs font-bold text-stone-800 block">Độ dài thiệp</span>
+                  <span className="text-[10px] text-stone-500">Tăng chiều dài để thiết kế thêm</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowGiftQR((v) => !v)}
-                  className="cursor-pointer"
-                >
-                  {showGiftQR ? (
-                    <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">BẬT</span>
-                  ) : (
-                    <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded">TẮT</span>
-                  )}
-                </button>
               </div>
-
-              {/* RSVP */}
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-semibold text-stone-700">RSVP Tham dự</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowRSVP((v) => !v)}
-                  className="cursor-pointer"
-                >
-                  {showRSVP ? (
-                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">BẬT</span>
-                  ) : (
-                    <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded">TẮT</span>
-                  )}
-                </button>
-              </div>
+              <span className="text-xs font-mono font-bold text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-md">
+                {canvasHeight}px
+              </span>
             </div>
-          )}
-        </div>
 
-        {/* Cài đặt lời chúc */}
-        <div className="rounded-2xl border border-stone-200 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setExpandWish((v) => !v)}
-            className="w-full p-3 bg-stone-50 flex items-center justify-between text-xs font-bold text-stone-800 cursor-pointer"
-          >
-            <span>Cài đặt lời chúc</span>
-            {expandWish ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-          </button>
-
-          {expandWish && (
-            <div className="p-3 space-y-2 bg-white">
-              <div className="grid grid-cols-3 gap-1 p-0.5 bg-stone-100 rounded-lg text-[10px] font-bold">
-                <button
-                  type="button"
-                  onClick={() => setWishTab("content")}
-                  className={`py-1 rounded cursor-pointer ${
-                    wishTab === "content" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-                  }`}
-                >
-                  Nội dung
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWishTab("public")}
-                  className={`py-1 rounded cursor-pointer ${
-                    wishTab === "public" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-                  }`}
-                >
-                  Công khai
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWishTab("private")}
-                  className={`py-1 rounded cursor-pointer ${
-                    wishTab === "private" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-                  }`}
-                >
-                  Kiểm duyệt
-                </button>
+            {/* Height Input & Step Buttons */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCanvasHeight(Math.max(600, canvasHeight - 200))}
+                className="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-stone-700 text-xs font-bold transition cursor-pointer"
+                title="Giảm 200px"
+              >
+                -200
+              </button>
+              <div className="relative flex-1">
+                <input
+                  type="number"
+                  min={600}
+                  max={15000}
+                  step={100}
+                  value={canvasHeight}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (!isNaN(v)) setCanvasHeight(v);
+                  }}
+                  className="w-full text-center text-xs font-mono font-bold py-1.5 px-2 bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-stone-400 font-sans pointer-events-none">px</span>
               </div>
-              <p className="text-[11px] text-stone-500 pt-1">
-                {wishTab === "content" && "Cho phép khách mời để lại lời chúc mừng và gửi ảnh trực tiếp trên thiệp."}
-                {wishTab === "public" && "Tất cả khách mời đều nhìn thấy lời chúc của nhau trên sổ lưu bút."}
-                {wishTab === "private" && "Chỉ hiển thị lời chúc sau khi được cô dâu chú rể duyệt."}
-              </p>
+              <button
+                type="button"
+                onClick={() => setCanvasHeight(canvasHeight + 200)}
+                className="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-stone-700 text-xs font-bold transition cursor-pointer"
+                title="Tăng 200px"
+              >
+                +200
+              </button>
             </div>
-          )}
-        </div>
 
-        {/* Tùy chỉnh màu sắc nhanh */}
-        <div className="rounded-2xl border border-stone-200 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setExpandColor((v) => !v)}
-            className="w-full p-3 bg-stone-50 flex items-center justify-between text-xs font-bold text-stone-800 cursor-pointer"
-          >
-            <span>Tùy chỉnh màu sắc</span>
-            {expandColor ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-          </button>
+            {/* Quick Add Presets */}
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCanvasHeight(canvasHeight + 300)}
+                className="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-xs cursor-pointer active:scale-95"
+              >
+                <Plus className="size-3" />
+                +300px
+              </button>
+              <button
+                type="button"
+                onClick={() => setCanvasHeight(canvasHeight + 500)}
+                className="py-1.5 px-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-amber-900 text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+              >
+                +500px
+              </button>
+              <button
+                type="button"
+                onClick={() => setCanvasHeight(canvasHeight + 1000)}
+                className="py-1.5 px-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-amber-900 text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+              >
+                +1000px
+              </button>
+            </div>
 
-          {expandColor && (
-            <div className="p-3 space-y-2 bg-white">
-              <div className="grid grid-cols-6 gap-1.5">
-                {["#BE944E", "#8B1E2D", "#B76E79", "#2D5A27", "#4169A1", "#1F2937"].map((c) => (
+            {/* Size Presets */}
+            <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-amber-200/60 text-[10px]">
+              <span className="text-stone-500 font-medium">Mức mẫu:</span>
+              <div className="flex items-center gap-1">
+                {[1200, 1800, 2500, 3500].map((h) => (
                   <button
-                    key={c}
+                    key={h}
                     type="button"
-                    onClick={() => updateFieldById("primary-color", c)}
-                    className="w-8 h-8 rounded-full border border-black/10 shadow-2xs transition hover:scale-110 cursor-pointer"
-                    style={{ backgroundColor: c }}
-                  />
+                    onClick={() => setCanvasHeight(h)}
+                    className={`px-1.5 py-0.5 rounded cursor-pointer transition ${canvasHeight === h ? "bg-amber-600 text-white font-bold" : "text-stone-600 hover:bg-amber-100/70"
+                      }`}
+                  >
+                    {h}px
+                  </button>
                 ))}
               </div>
             </div>
-          )}
-        </div>
+
+            {/* Fit Content Button */}
+            <button
+              type="button"
+              onClick={fitCanvasToContent}
+              className="w-full py-1.5 px-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-stone-900 text-[11px] font-medium transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Maximize2 className="size-3 text-stone-500" />
+              <span>Thu gọn vừa vặn nội dung</span>
+            </button>
+          </div>
+
+          {/* Share Link */}
+          <div className="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
+            <div className="flex items-center gap-2">
+              <Share2 className="size-4 text-amber-700" />
+              <span className="text-xs font-bold text-amber-950">Thiệp cưới online</span>
+            </div>
+            <p className="text-[11px] text-stone-600">
+              Khách mời có thể xem trên điện thoại và gửi lời chúc trực tiếp:
+            </p>
+            <div className="flex items-center gap-1 text-[11px] font-mono font-semibold text-amber-800 bg-white px-2 py-1.5 rounded-lg border border-amber-200 truncate">
+              /thiep/{cardSlug || "..."}
+            </div>
+          </div>
+
+          {/* Album 3D & Bìa Sau (Màn Kết) */}
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-rose-50/70 border border-amber-200/90 space-y-2.5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BookOpen className="size-4 text-amber-800" />
+                <span className="text-xs font-bold text-amber-950">Album 3D &amp; Bìa Sau</span>
+              </div>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
+                VIP Màn Kết
+              </span>
+            </div>
+            <p className="text-[11px] text-stone-600 leading-relaxed font-light">
+              Tùy biến màn kết &ldquo;Forever &amp; Always&rdquo;, lời cảm ơn, mẫu viền, và album lật trang 3D.
+            </p>
+
+            {/* Nút Xem Ngay Cuốn Album 3D Trực Tiếp */}
+            <button
+              type="button"
+              onClick={() => setCanvasMode(canvasMode === "album3d" ? "card" : "album3d")}
+              className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${canvasMode === "album3d"
+                  ? "bg-stone-900 text-amber-300 hover:bg-black"
+                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950"
+                }`}
+            >
+              <BookOpen className="size-4" />
+              <span>{canvasMode === "album3d" ? "Quay lại thiết kế thiệp" : "Xem & Lật Album 3D Trực Tiếp"}</span>
+            </button>
+
+            <div className="grid grid-cols-2 gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  openAlbum3DEditor("backCover");
+                }}
+                className="py-1.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+              >
+                <Pencil className="size-3" />
+                <span>Chỉnh Bìa Sau</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  openAlbum3DEditor("frontCover");
+                }}
+                className="py-1.5 px-2 rounded-xl bg-white hover:bg-stone-50 border border-amber-200 text-stone-800 text-xs font-semibold transition cursor-pointer"
+              >
+                Bìa Trước
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                openAlbum3DEditor("drive");
+              }}
+              className="w-full py-1.5 px-2 rounded-xl bg-stone-900 hover:bg-black text-amber-300 text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
+            >
+              <Camera className="size-3 text-amber-400" />
+              <span>Quản Lý Ảnh &amp; Drive</span>
+            </button>
+          </div>
+
+          {/* Bottom Toolbar Toggles */}
+          <div className="p-3.5 rounded-2xl border border-stone-200 bg-stone-50/60 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-stone-800">Thanh công cụ dưới</span>
+              <button
+                type="button"
+                onClick={() => setShowBottomToolbar((v) => !v)}
+                className="text-stone-700 cursor-pointer"
+              >
+                {showBottomToolbar ? (
+                  <ToggleRight className="size-6 text-amber-600" />
+                ) : (
+                  <ToggleLeft className="size-6 text-stone-300" />
+                )}
+              </button>
+            </div>
+            <p className="text-[10px] text-stone-400">
+              Hiển thị thanh công cụ tiện ích ở góc dưới màn hình khi khách xem thiệp.
+            </p>
+
+            {showBottomToolbar && (
+              <div className="space-y-2 pt-2 border-t border-stone-200/80">
+                {/* Lời chúc */}
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-blue-500" />
+                    <span className="font-semibold text-stone-700">Lời chúc</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowWishButton((v) => !v)}
+                    className="cursor-pointer"
+                  >
+                    {showWishButton ? (
+                      <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">BẬT</span>
+                    ) : (
+                      <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded">TẮT</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Hộp quà / QR */}
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                    <span className="font-semibold text-stone-700">Hộp quà / QR</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowGiftQR((v) => !v)}
+                    className="cursor-pointer"
+                  >
+                    {showGiftQR ? (
+                      <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">BẬT</span>
+                    ) : (
+                      <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded">TẮT</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* RSVP */}
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="font-semibold text-stone-700">RSVP Tham dự</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowRSVP((v) => !v)}
+                    className="cursor-pointer"
+                  >
+                    {showRSVP ? (
+                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">BẬT</span>
+                    ) : (
+                      <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded">TẮT</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Cài đặt lời chúc */}
+          <div className="rounded-2xl border border-stone-200 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setExpandWish((v) => !v)}
+              className="w-full p-3 bg-stone-50 flex items-center justify-between text-xs font-bold text-stone-800 cursor-pointer"
+            >
+              <span>Cài đặt lời chúc</span>
+              {expandWish ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+            </button>
+
+            {expandWish && (
+              <div className="p-3 space-y-2 bg-white">
+                <div className="grid grid-cols-3 gap-1 p-0.5 bg-stone-100 rounded-lg text-[10px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setWishTab("content")}
+                    className={`py-1 rounded cursor-pointer ${wishTab === "content" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+                      }`}
+                  >
+                    Nội dung
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWishTab("public")}
+                    className={`py-1 rounded cursor-pointer ${wishTab === "public" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+                      }`}
+                  >
+                    Công khai
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWishTab("private")}
+                    className={`py-1 rounded cursor-pointer ${wishTab === "private" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+                      }`}
+                  >
+                    Kiểm duyệt
+                  </button>
+                </div>
+                <p className="text-[11px] text-stone-500 pt-1">
+                  {wishTab === "content" && "Cho phép khách mời để lại lời chúc mừng và gửi ảnh trực tiếp trên thiệp."}
+                  {wishTab === "public" && "Tất cả khách mời đều nhìn thấy lời chúc của nhau trên sổ lưu bút."}
+                  {wishTab === "private" && "Chỉ hiển thị lời chúc sau khi được cô dâu chú rể duyệt."}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Tùy chỉnh màu sắc nhanh */}
+          <div className="rounded-2xl border border-stone-200 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setExpandColor((v) => !v)}
+              className="w-full p-3 bg-stone-50 flex items-center justify-between text-xs font-bold text-stone-800 cursor-pointer"
+            >
+              <span>Tùy chỉnh màu sắc</span>
+              {expandColor ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+            </button>
+
+            {expandColor && (
+              <div className="p-3 space-y-2 bg-white">
+                <div className="grid grid-cols-6 gap-1.5">
+                  {["#BE944E", "#8B1E2D", "#B76E79", "#2D5A27", "#4169A1", "#1F2937"].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => updateFieldById("primary-color", c)}
+                      className="w-8 h-8 rounded-full border border-black/10 shadow-2xs transition hover:scale-110 cursor-pointer"
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>{/* end p-4 space-y-3 */}
       </div>
 
@@ -608,9 +603,8 @@ function TextInspector({
           <button
             type="button"
             onClick={() => setIsBold((v) => !v)}
-            className={`p-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              isBold ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-            }`}
+            className={`p-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${isBold ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+              }`}
             title="Đậm"
           >
             <Bold className="size-4" />
@@ -618,9 +612,8 @@ function TextInspector({
           <button
             type="button"
             onClick={() => setIsItalic((v) => !v)}
-            className={`p-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              isItalic ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-            }`}
+            className={`p-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${isItalic ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+              }`}
             title="Nghiêng"
           >
             <Italic className="size-4" />
@@ -628,9 +621,8 @@ function TextInspector({
           <button
             type="button"
             onClick={() => setIsUnderline((v) => !v)}
-            className={`p-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              isUnderline ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-            }`}
+            className={`p-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${isUnderline ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+              }`}
             title="Gạch chân"
           >
             <Underline className="size-4" />
@@ -645,36 +637,32 @@ function TextInspector({
           <button
             type="button"
             onClick={() => setAlign("left")}
-            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${
-              align === "left" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-            }`}
+            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${align === "left" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+              }`}
           >
             <AlignLeft className="size-4" />
           </button>
           <button
             type="button"
             onClick={() => setAlign("center")}
-            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${
-              align === "center" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-            }`}
+            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${align === "center" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+              }`}
           >
             <AlignCenter className="size-4" />
           </button>
           <button
             type="button"
             onClick={() => setAlign("right")}
-            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${
-              align === "right" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-            }`}
+            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${align === "right" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+              }`}
           >
             <AlignRight className="size-4" />
           </button>
           <button
             type="button"
             onClick={() => setAlign("justify")}
-            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${
-              align === "justify" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
-            }`}
+            className={`flex-1 p-1.5 rounded-lg flex items-center justify-center transition cursor-pointer ${align === "justify" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500"
+              }`}
           >
             <AlignJustify className="size-4" />
           </button>
@@ -1022,6 +1010,7 @@ function PresetImageUploader({
 function CanvasElementInspector({ element }: { element: CanvasElement }) {
   const {
     updateCanvasElement,
+    replaceSelectedImage,
     selectElement,
     setActiveTool,
     triggerSave,
@@ -1110,12 +1099,13 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
       setIsUploading(true);
       const url = await uploadSingleImage(file);
       if (url) {
-        updateCanvasElement(element.id, { imageUrl: url, content: url });
+        replaceSelectedImage(url);
       }
     } catch (err) {
       console.error("Lỗi đổi ảnh:", err);
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -1655,11 +1645,10 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                       key={item.color}
                       type="button"
                       onClick={() => updateCustomData({ phoenixColor: item.color })}
-                      className={`size-6 rounded-full border-2 transition ${
-                        (element.customData?.phoenixColor || "#6E1719") === item.color
+                      className={`size-6 rounded-full border-2 transition ${(element.customData?.phoenixColor || "#6E1719") === item.color
                           ? "border-stone-800 scale-110 shadow-sm"
                           : "border-transparent hover:scale-105"
-                      }`}
+                        }`}
                       style={{ backgroundColor: item.color }}
                       title={item.label}
                     />
@@ -3282,11 +3271,10 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
             <button
               type="button"
               onClick={() => setKeepAspectRatio((v) => !v)}
-              className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 transition ${
-                keepAspectRatio
+              className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 transition ${keepAspectRatio
                   ? "bg-blue-50 border-blue-200 text-blue-700 font-semibold"
                   : "bg-white border-stone-200 text-stone-500 hover:bg-stone-100"
-              }`}
+                }`}
               title="Khóa giữ nguyên tỷ lệ rộng / cao khi co giãn"
             >
               {keepAspectRatio ? <Lock className="size-2.5" /> : <Unlock className="size-2.5" />}
@@ -3401,9 +3389,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { isBold: !element.isBold })}
-                  className={`p-1.5 rounded-lg text-xs font-bold transition ${
-                    element.isBold ? "bg-white text-stone-900 shadow-2xs font-extrabold" : "text-stone-500 hover:text-stone-900"
-                  }`}
+                  className={`p-1.5 rounded-lg text-xs font-bold transition ${element.isBold ? "bg-white text-stone-900 shadow-2xs font-extrabold" : "text-stone-500 hover:text-stone-900"
+                    }`}
                   title="In đậm (B)"
                 >
                   B
@@ -3411,9 +3398,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { isItalic: !element.isItalic })}
-                  className={`p-1.5 rounded-lg text-xs font-serif italic transition ${
-                    element.isItalic ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-                  }`}
+                  className={`p-1.5 rounded-lg text-xs font-serif italic transition ${element.isItalic ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+                    }`}
                   title="In nghiêng (I)"
                 >
                   I
@@ -3421,9 +3407,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { isUnderline: !element.isUnderline })}
-                  className={`p-1.5 rounded-lg text-xs underline transition ${
-                    element.isUnderline ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-                  }`}
+                  className={`p-1.5 rounded-lg text-xs underline transition ${element.isUnderline ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+                    }`}
                   title="Gạch chân (U)"
                 >
                   U
@@ -3432,27 +3417,24 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { textAlign: "left" })}
-                  className={`p-1.5 rounded-lg transition ${
-                    element.textAlign === "left" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-                  }`}
+                  className={`p-1.5 rounded-lg transition ${element.textAlign === "left" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+                    }`}
                 >
                   <AlignLeft className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { textAlign: "center" })}
-                  className={`p-1.5 rounded-lg transition ${
-                    element.textAlign === "center" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-                  }`}
+                  className={`p-1.5 rounded-lg transition ${element.textAlign === "center" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+                    }`}
                 >
                   <AlignCenter className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { textAlign: "right" })}
-                  className={`p-1.5 rounded-lg transition ${
-                    element.textAlign === "right" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
-                  }`}
+                  className={`p-1.5 rounded-lg transition ${element.textAlign === "right" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-900"
+                    }`}
                 >
                   <AlignRight className="w-3.5 h-3.5" />
                 </button>
@@ -3519,9 +3501,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                       key={c}
                       type="button"
                       onClick={() => updateCanvasElement(element.id, { color: c })}
-                      className={`size-6 rounded-full border transition hover:scale-110 cursor-pointer shadow-2xs ${
-                        element.color === c ? "ring-2 ring-blue-500 ring-offset-1 border-white" : "border-stone-300"
-                      }`}
+                      className={`size-6 rounded-full border transition hover:scale-110 cursor-pointer shadow-2xs ${element.color === c ? "ring-2 ring-blue-500 ring-offset-1 border-white" : "border-stone-300"
+                        }`}
                       style={{ backgroundColor: c }}
                     />
                   ))}
@@ -3599,9 +3580,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { flipX: !element.flipX })}
-                  className={`p-2 rounded-xl border flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                    element.flipX ? "border-[#0091FF] bg-blue-50 text-[#0091FF] font-bold" : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                  }`}
+                  className={`p-2 rounded-xl border flex items-center justify-center gap-1.5 transition cursor-pointer ${element.flipX ? "border-[#0091FF] bg-blue-50 text-[#0091FF] font-bold" : "border-stone-200 text-stone-600 hover:bg-stone-50"
+                    }`}
                 >
                   <FlipHorizontal className="size-4" />
                   <span>Lật ngang</span>
@@ -3609,9 +3589,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 <button
                   type="button"
                   onClick={() => updateCanvasElement(element.id, { flipY: !element.flipY })}
-                  className={`p-2 rounded-xl border flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                    element.flipY ? "border-[#0091FF] bg-blue-50 text-[#0091FF] font-bold" : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                  }`}
+                  className={`p-2 rounded-xl border flex items-center justify-center gap-1.5 transition cursor-pointer ${element.flipY ? "border-[#0091FF] bg-blue-50 text-[#0091FF] font-bold" : "border-stone-200 text-stone-600 hover:bg-stone-50"
+                    }`}
                 >
                   <FlipVertical className="size-4" />
                   <span>Lật dọc</span>
@@ -3652,11 +3631,10 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                       key={p}
                       type="button"
                       onClick={() => updateCanvasElement(element.id, { padding: p })}
-                      className={`py-1 rounded-lg border text-center font-bold text-xs transition cursor-pointer ${
-                        (element.padding || 0) === p
+                      className={`py-1 rounded-lg border text-center font-bold text-xs transition cursor-pointer ${(element.padding || 0) === p
                           ? "border-[#0091FF] bg-blue-50 text-[#0091FF]"
                           : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                      }`}
+                        }`}
                     >
                       {p === 0 ? "0px" : `${p}px`}
                     </button>
@@ -3703,11 +3681,10 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                         key={bw}
                         type="button"
                         onClick={() => updateCanvasElement(element.id, { borderWidth: bw })}
-                        className={`py-1 rounded-lg border text-center font-bold text-xs transition cursor-pointer ${
-                          (element.borderWidth || 0) === bw
+                        className={`py-1 rounded-lg border text-center font-bold text-xs transition cursor-pointer ${(element.borderWidth || 0) === bw
                             ? "border-[#0091FF] bg-blue-50 text-[#0091FF]"
                             : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                        }`}
+                          }`}
                       >
                         {bw === 0 ? "Không" : `${bw}px`}
                       </button>
@@ -3752,9 +3729,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                     key={s.label}
                     type="button"
                     onClick={() => updateCanvasElement(element.id, { shadow: s.val })}
-                    className={`p-1.5 rounded-lg border text-center transition cursor-pointer ${
-                      element.shadow === s.val ? "border-amber-500 bg-amber-50 font-bold text-amber-900" : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                    }`}
+                    className={`p-1.5 rounded-lg border text-center transition cursor-pointer ${element.shadow === s.val ? "border-amber-500 bg-amber-50 font-bold text-amber-900" : "border-stone-200 text-stone-600 hover:bg-stone-50"
+                      }`}
                   >
                     {s.label}
                   </button>
@@ -3816,9 +3792,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                       key={m.label}
                       type="button"
                       onClick={() => updateCanvasElement(element.id, { animation: m.val })}
-                      className={`p-1.5 rounded-lg border text-center transition cursor-pointer text-[10px] ${
-                        element.animation === m.val ? "border-amber-500 bg-amber-50 font-bold text-amber-900" : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                      }`}
+                      className={`p-1.5 rounded-lg border text-center transition cursor-pointer text-[10px] ${element.animation === m.val ? "border-amber-500 bg-amber-50 font-bold text-amber-900" : "border-stone-200 text-stone-600 hover:bg-stone-50"
+                        }`}
                     >
                       {m.label}
                     </button>
@@ -3887,9 +3862,8 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                     key={l.label}
                     type="button"
                     onClick={() => updateCanvasElement(element.id, { loopAnimation: l.val })}
-                    className={`p-1.5 rounded-lg border text-center transition cursor-pointer text-[10px] ${
-                      element.loopAnimation === l.val ? "border-amber-500 bg-amber-50 font-bold text-amber-900" : "border-stone-200 text-stone-600 hover:bg-stone-50"
-                    }`}
+                    className={`p-1.5 rounded-lg border text-center transition cursor-pointer text-[10px] ${element.loopAnimation === l.val ? "border-amber-500 bg-amber-50 font-bold text-amber-900" : "border-stone-200 text-stone-600 hover:bg-stone-50"
+                      }`}
                   >
                     {l.label}
                   </button>
@@ -4054,9 +4028,8 @@ function CanvasCropModal({
                   key={r}
                   type="button"
                   onClick={() => setAspectRatio(r)}
-                  className={`py-1.5 rounded-lg transition cursor-pointer text-center ${
-                    aspectRatio === r ? "bg-white text-stone-900 shadow-2xs font-bold" : "text-stone-500 hover:text-stone-800"
-                  }`}
+                  className={`py-1.5 rounded-lg transition cursor-pointer text-center ${aspectRatio === r ? "bg-white text-stone-900 shadow-2xs font-bold" : "text-stone-500 hover:text-stone-800"
+                    }`}
                 >
                   {r === "free" ? "Tự do" : r}
                 </button>
