@@ -8,6 +8,7 @@ import { WeddingView } from "@/components/wedding/WeddingView";
 import { BirthdayView } from "@/components/birthday/BirthdayView";
 import { NewbornView } from "@/components/newborn/NewbornView";
 import { ApiClient } from "@/lib/api";
+import { ensureUploadedImagesInPayload } from "@/lib/image-upload";
 import { useAuth } from "@/context/AuthContext";
 import { VisualCardEditor } from "@/components/editor/VisualCardEditor";
 import { QuickFillModal, QuickFillData } from "@/components/card/QuickFillModal";
@@ -782,8 +783,8 @@ function CardBuilderContent() {
               address: e.address,
             }));
 
-      const activePhotos = customPhotos
-        .filter((p) => Boolean(p.url && !p.url.startsWith("blob:")))
+      const rawActivePhotos = customPhotos
+        .filter((p) => Boolean(p.url && p.url.trim().length > 0))
         .map((p, idx) => ({
           id: p.id?.startsWith("local-") || p.id?.startsWith("photo-") ? undefined : p.id || undefined,
           url: p.url,
@@ -792,7 +793,7 @@ function CardBuilderContent() {
           isCover: p.isCover ?? idx === 0,
         }));
 
-      const payloadData = {
+      const rawPayloadData = {
         ...categoryDataRef.current,
         ...(category === "WEDDING" ? weddingData : category === "BIRTHDAY" ? birthdayData : newbornData),
         album3d: categoryDataRef.current?.album3d || (weddingData as any)?.album3d,
@@ -800,6 +801,12 @@ function CardBuilderContent() {
         canvasWidth: 390,
         canvasHeight: categoryDataRef.current?.canvasHeight ?? (category === "WEDDING" ? weddingData : category === "BIRTHDAY" ? birthdayData : newbornData).canvasHeight ?? 1200,
       };
+
+      // Tự động tải lên máy chủ mọi ảnh cục bộ (data:image/ hoặc blob:) đã thêm/thay trước khi tạo thiệp
+      const { photos: activePhotos, data: payloadData } = await ensureUploadedImagesInPayload({
+        photos: rawActivePhotos,
+        data: rawPayloadData,
+      });
 
       const payload = {
         slug,

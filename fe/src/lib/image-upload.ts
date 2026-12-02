@@ -57,8 +57,13 @@ export async function uploadSingleImage(file: File): Promise<string> {
 
   // 2. Thử gửi lên backend qua FormData
   try {
+    let uploadFile = file;
+    const lowerMime = (file.type || "").toLowerCase();
+    if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(lowerMime)) {
+      uploadFile = await dataUrlOrBlobToUploadFile(compressedBase64, 0);
+    }
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", uploadFile);
 
     const res = await ApiClient.request<{ url: string }>("/media/upload", {
       method: "POST",
@@ -66,11 +71,13 @@ export async function uploadSingleImage(file: File): Promise<string> {
     });
 
     if (res.success && res.data?.url) {
-      // Nếu server trả về relative path "/uploads/..." thì nối với API URL
+      // Nếu server trả về relative path "/uploads/..." thì chỉ nối origin khi có NEXT_PUBLIC_API_URL
       if (res.data.url.startsWith("/")) {
-        const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-        const origin = apiBase.replace(/\/api\/?$/, "");
-        return `${origin}${res.data.url}`;
+        const apiBase = process.env.NEXT_PUBLIC_API_URL;
+        if (apiBase) {
+          const origin = apiBase.replace(/\/api\/?$/, "");
+          return `${origin}${res.data.url}`;
+        }
       }
       return res.data.url;
     }
@@ -80,4 +87,104 @@ export async function uploadSingleImage(file: File): Promise<string> {
 
   // Fallback an toàn 100% bằng base64 nén siêu nhẹ
   return compressedBase64;
+}
+
+export function isLocalImageUrl(value: unknown): value is string {
+  return typeof value === "string" && (value.startsWith("blob:") || value.startsWith("data:image/"));
+}
+
+const MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+async function dataUrlOrBlobToUploadFile(localUrl: string, index = 0): Promise<File> {
+  const resp = await fetch(localUrl);
+  const blob = await resp.blob();
+  const normalizedMime = (blob.type || "image/webp").toLowerCase().split(";")[0].trim();
+
+  if (MIME_TO_EXT[normalizedMime]) {
+    const ext = MIME_TO_EXT[normalizedMime];
+    return new File([blob], `photo-${Date.now()}-${index}${ext}`, { type: normalizedMime });
+  }
+
+  // Nếu định dạng không nằm trong danh sách hỗ trợ (vd: HEIC/BMP/GIF), nén lại thành WebP chuẩn
+  const rawFile = new File([blob], `photo-${Date.now()}-${index}.png`, { type: normalizedMime || "image/png" });
+  const webpDataUrl = await compressImage(rawFile, 1600, 0.85);
+  const webpResp = await fetch(webpDataUrl);
+  const webpBlob = await webpResp.blob();
+  const webpMime = (webpBlob.type || "image/webp").toLowerCase().split(";")[0].trim();
+  const webpExt = MIME_TO_EXT[webpMime] || ".webp";
+  return new File([webpBlob], `photo-${Date.now()}-${index}${webpExt}`, { type: MIME_TO_EXT[webpMime] ? webpMime : "image/webp" });
+}
+
+/**
+ * Upload bắt buộc 1 URL ảnh cục bộ (blob: hoặc data:image/) lên máy chủ.
+ * Ném lỗi rõ ràng nếu thất bại, tuyệt đối không trả lại data:image/.
+ */
+export async function uploadImageFromUrlStrict(localUrl: string, index = 0): Promise<string> {
+  if (!isLocalImageUrl(localUrl)) return localUrl;
+
+  const file = await dataUrlOrBlobToUploadFile(localUrl, index);
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await ApiClient.request<{ url: string }>("/media/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.success || !res.data?.url) {
+    throw new Error(
+      res.error || "Không thể tải ảnh lên máy chủ. Vui lòng kiểm tra kết nối mạng hoặc thử chọn ảnh khác."
+    );
+  }
+
+  if (res.data.url.startsWith("/") && process.env.NEXT_PUBLIC_API_URL) {
+    const origin = process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "");
+    return `${origin}${res.data.url}`;
+  }
+
+  return res.data.url;
+}
+
+/**
+ * Quét đệ quy toàn bộ payload (photos, categoryData, canvasDocument, canvasElements, album3d...)
+ * để tải mọi ảnh blob: / data:image/ lên máy chủ trước khi lưu hoặc xuất bản.
+ * Tự động chống trùng lặp nếu cùng 1 ảnh xuất hiện ở nhiều vị trí.
+ */
+export async function ensureUploadedImagesInPayload<T>(payload: T): Promise<T> {
+  const uploadCache = new Map<string, Promise<string>>();
+  let counter = 0;
+
+  const getUploadedUrl = (localUrl: string): Promise<string> => {
+    const existing = uploadCache.get(localUrl);
+    if (existing) return existing;
+    const idx = counter++;
+    const promise = uploadImageFromUrlStrict(localUrl, idx);
+    uploadCache.set(localUrl, promise);
+    return promise;
+  };
+
+  const transformNode = async (node: unknown): Promise<unknown> => {
+    if (isLocalImageUrl(node)) {
+      return getUploadedUrl(node);
+    }
+    if (Array.isArray(node)) {
+      return Promise.all(node.map((item) => transformNode(item)));
+    }
+    if (node && typeof node === "object") {
+      if (node instanceof Date) return node;
+      const entries = Object.entries(node as Record<string, unknown>);
+      const resolvedEntries = await Promise.all(
+        entries.map(async ([key, val]) => [key, await transformNode(val)] as const)
+      );
+      return Object.fromEntries(resolvedEntries);
+    }
+    return node;
+  };
+
+  return (await transformNode(payload)) as T;
 }

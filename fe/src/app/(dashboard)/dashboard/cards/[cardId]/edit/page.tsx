@@ -10,7 +10,7 @@ import { BirthdayView } from "@/components/birthday/BirthdayView";
 import { NewbornView } from "@/components/newborn/NewbornView";
 import { VisualCardEditor } from "@/components/editor/VisualCardEditor";
 import { ApiClient } from "@/lib/api";
-import { uploadSingleImage } from "@/lib/image-upload";
+import { uploadSingleImage, ensureUploadedImagesInPayload } from "@/lib/image-upload";
 import { QuickFillModal, QuickFillData } from "@/components/card/QuickFillModal";
 import { ApplyProfileModal, WeddingSectionKey } from "@/components/card/ApplyProfileModal";
 import { WeddingAccordionForm } from "@/components/wedding/form/WeddingAccordionForm";
@@ -1279,6 +1279,9 @@ function EditCardContent() {
     if (nextDraft.greetingMessage !== undefined) setGreetingMessage(nextDraft.greetingMessage || "");
     if (nextDraft.fallingEffect) setFallingEffect(nextDraft.fallingEffect as any);
     if (nextDraft.openingEffect) setOpeningEffect(nextDraft.openingEffect as any);
+    if (Array.isArray(nextDraft.photos)) {
+      setPhotos(nextDraft.photos);
+    }
     if ((nextDraft as any).templateSlug) {
       setTemplateSlug((nextDraft as any).templateSlug);
       setSelectedTemplate((nextDraft as any).templateSlug);
@@ -1414,48 +1417,14 @@ function EditCardContent() {
     const snapHeight = height;
     const snapCeremonyType = ceremonyType;
 
-    // 1. Chuẩn hóa hình ảnh: Tải lên máy chủ nếu ảnh còn là blob: hoặc data:image/ để tránh lỗi 400 BASE64_NOT_ALLOWED
-    const safePhotos = await Promise.all(
-      snapPhotos.map(async (p) => {
-        let safeUrl = p.url;
-        if (safeUrl.startsWith("blob:") || safeUrl.startsWith("data:image/")) {
-          try {
-            const resp = await fetch(safeUrl);
-            const blob = await resp.blob();
-            const file = new File([blob], `photo-${Date.now()}.webp`, { type: blob.type || "image/webp" });
-            const formData = new FormData();
-            formData.append("file", file);
-            const uploadRes = await ApiClient.request<{ url: string }>("/media/upload", {
-              method: "POST",
-              body: formData,
-            });
-            if (uploadRes.success && uploadRes.data?.url) {
-              safeUrl = uploadRes.data.url;
-            } else {
-              console.warn("Upload fallback fail for photo:", p.id);
-            }
-          } catch (err) {
-            console.warn("Lỗi khi upload ảnh blob:", err);
-          }
-        }
-        return {
-          id: p.id?.startsWith("local-") || p.id?.startsWith("photo-") ? undefined : p.id || undefined,
-          url: safeUrl,
-          thumbUrl: p.thumbUrl || undefined,
-          caption: p.caption?.trim() || undefined,
-          isCover: Boolean(p.isCover),
-        };
-      })
-    );
-
-    // Lọc các ảnh rỗng hoặc không hợp lệ, loại bỏ hoàn toàn các trường null và blob chưa upload
-    const validPhotos = safePhotos
-      .filter((p) => Boolean(p.url && !p.url.startsWith("blob:")))
+    // 1. Chuẩn hóa hình ảnh: lọc ảnh rỗng và giữ nguyên thứ tự
+    const validPhotos = snapPhotos
+      .filter((p) => Boolean(p.url && p.url.trim().length > 0))
       .map((p, idx) => ({
-        id: p.id || undefined,
+        id: p.id?.startsWith("local-") || p.id?.startsWith("photo-") ? undefined : p.id || undefined,
         url: p.url,
         thumbUrl: p.thumbUrl || undefined,
-        caption: p.caption || undefined,
+        caption: p.caption?.trim() || undefined,
         isCover: p.isCover ?? idx === 0,
       }));
 
@@ -1670,6 +1639,16 @@ function EditCardContent() {
     }
 
     try {
+      // Đảm bảo mọi ảnh blob:/data:image/ trong photos và categoryData (canvasDocument, cover, avatar, album3d...)
+      // đều được tải lên máy chủ trước khi lưu để tránh lỗi 400 BASE64_NOT_ALLOWED
+      const uploadedBundle = await ensureUploadedImagesInPayload({
+        photos: payload.photos,
+        categoryData: payload.categoryData,
+      });
+      payload.photos = uploadedBundle.photos;
+      payload.categoryData = uploadedBundle.categoryData;
+      payload.data = uploadedBundle.categoryData;
+
       const res = await ApiClient.request<{ id: string; slug: string; updatedAt?: string }>(`/cards/${cardId}`, {
         method: "PUT",
         body: JSON.stringify(payload),

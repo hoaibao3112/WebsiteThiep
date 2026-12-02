@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useMemo } from "react";
 import { useEditor } from "./EditorContext";
-import { Plus, Image as ImageIcon, Star, Trash2, Loader2, Sparkles } from "lucide-react";
+import { Plus, Image as ImageIcon, Star, Trash2, Loader2, Sparkles, Check } from "lucide-react";
 import { uploadSingleImage } from "@/lib/image-upload";
 
 export function BottomPhotoStrip() {
@@ -11,17 +11,17 @@ export function BottomPhotoStrip() {
     selectedField,
     selectedCanvasElement,
     canvasMode,
-    fields,
     replaceSelectedImage,
     setCoverPhoto,
-    addPhotoToGallery,
+    updatePhotos,
     removePhotoFromGallery,
-    selectField,
   } = useEditor();
 
   const fileRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccessMsg, setUploadSuccessMsg] = useState<string | null>(null);
 
   // Extract photos list with fallback to coverPhotoUrl if list is empty
   const rawPhotos = useMemo(() => {
@@ -82,30 +82,43 @@ export function BottomPhotoStrip() {
     removePhotoFromGallery(photoIdOrUrl);
   };
 
-  const handleUploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const processUploadFiles = async (files: FileList | File[]) => {
+    const imageFiles = Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|heic|heif)$/i.test(f.name));
+    if (imageFiles.length === 0) return;
 
     setIsUploading(true);
     setUploadError(null);
+    setUploadSuccessMsg(null);
 
     try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+      const uploadedItems: Array<{ id: string; url: string; caption?: string; isCover?: boolean }> = [];
+      for (let i = 0; i < imageFiles.length; i++) {
+        const file = imageFiles[i];
         const uploadedUrl = await uploadSingleImage(file);
         if (uploadedUrl) {
-          addPhotoToGallery({
-            id: `photo-${Date.now()}-${i}`,
+          uploadedItems.push({
+            id: `photo-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
             url: uploadedUrl,
             caption: file.name.replace(/\.[^/.]+$/, ""),
             isCover: photos.length === 0 && i === 0,
           });
-
-          // Automatically apply first uploaded image to currently selected canvas node or field
-          if (i === 0 && hasSelectedImageTarget) {
-            replaceSelectedImage(uploadedUrl);
-          }
         }
+      }
+
+      if (uploadedItems.length > 0) {
+        const nextPhotos = [...photos, ...uploadedItems];
+        updatePhotos(nextPhotos);
+
+        const firstUploadedUrl = uploadedItems[0].url;
+        if (hasSelectedImageTarget) {
+          replaceSelectedImage(firstUploadedUrl);
+          setUploadSuccessMsg("Đã thay ảnh vào vị trí đang chọn");
+        } else {
+          // Tự động áp dụng ảnh vừa thêm vào ảnh bìa thiệp mẫu để người dùng thấy ngay kết quả
+          setCoverPhoto(firstUploadedUrl);
+          setUploadSuccessMsg(`Đã thêm ${uploadedItems.length} ảnh & cập nhật lên thiệp`);
+        }
+        setTimeout(() => setUploadSuccessMsg(null), 3000);
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -118,8 +131,31 @@ export function BottomPhotoStrip() {
     }
   };
 
+  const handleUploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    await processUploadFiles(files);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingOver(false);
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+      await processUploadFiles(e.dataTransfer.files);
+    }
+  };
+
   return (
-    <div className="w-full max-w-[420px] mx-auto mt-2 px-2 select-none">
+    <div
+      className="w-full max-w-[420px] mx-auto mt-2 px-2 select-none"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDraggingOver(true);
+      }}
+      onDragLeave={() => setIsDraggingOver(false)}
+      onDrop={handleDrop}
+    >
       <input
         ref={fileRef}
         type="file"
@@ -129,7 +165,11 @@ export function BottomPhotoStrip() {
         onChange={handleUploadPhoto}
       />
 
-      <div className="bg-white/95 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border border-stone-200/80 transition-all">
+      <div
+        className={`bg-white/95 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border transition-all ${
+          isDraggingOver ? "border-amber-500 ring-2 ring-amber-400/50 bg-amber-50/40" : "border-stone-200/80"
+        }`}
+      >
         {/* Header bar with contextual feedback */}
         <div className="flex items-center justify-between gap-2 px-1 mb-2 text-xs">
           <div className="flex items-center gap-1.5 font-medium">
@@ -160,6 +200,12 @@ export function BottomPhotoStrip() {
         {uploadError && (
           <div className="text-[11px] text-rose-600 bg-rose-50 rounded-lg px-2 py-1 mb-2">
             {uploadError}
+          </div>
+        )}
+        {uploadSuccessMsg && (
+          <div className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-lg px-2 py-1 mb-2 flex items-center gap-1.5">
+            <Check className="size-3 shrink-0" />
+            <span>{uploadSuccessMsg}</span>
           </div>
         )}
 
