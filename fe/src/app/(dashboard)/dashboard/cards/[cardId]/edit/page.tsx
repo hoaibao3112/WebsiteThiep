@@ -1672,11 +1672,18 @@ function EditCardContent() {
           setConflictModalOpen(true);
           return;
         }
-        const errorDetails = (res as any).fieldErrors
+        const fieldErrStr = (res as any).fieldErrors
           ? Object.entries((res as any).fieldErrors)
-              .map(([field, msgs]) => `${field}: ${(msgs as string[]).join(", ")}`)
+              .map(([field, msgs]) => `${field}: ${Array.isArray(msgs) ? msgs.join(", ") : String(msgs)}`)
               .join("; ")
           : "";
+        const detailsErrStr = Array.isArray((res as any).details)
+          ? (res as any).details
+              .map((d: { field?: string; message?: string }) => (d.field ? `${d.field}: ${d.message}` : d.message))
+              .filter(Boolean)
+              .join("; ")
+          : "";
+        const errorDetails = fieldErrStr || detailsErrStr;
         throw new Error(res.error
           ? `${res.error}${errorDetails ? ` (${errorDetails})` : ""}`
           : "Không thể lưu thay đổi. Vui lòng kiểm tra lại thông tin.");
