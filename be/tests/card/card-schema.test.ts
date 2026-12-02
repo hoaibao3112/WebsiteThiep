@@ -99,5 +99,30 @@ describe("CanvasElementSchema", () => {
     expect(parsed.animationDuration).toBe(1200);
     expect(parsed.loopDuration).toBe(2000);
   });
+
+  it("accepts customData with photo arrays, booleans, and numbers", () => {
+    const parsed = CanvasElementSchema.parse({
+      id: "elem-gallery-1",
+      type: "preset",
+      presetId: "p-gallery-editorial-stack",
+      content: "",
+      x: 0,
+      y: 0,
+      width: 390,
+      height: 500,
+      zIndex: 1,
+      customData: {
+        photoUrl: "https://res.cloudinary.com/demo/image/upload/cover.jpg",
+        photos: [
+          "https://res.cloudinary.com/demo/image/upload/1.jpg",
+          "https://res.cloudinary.com/demo/image/upload/2.jpg",
+        ],
+        showTitle: true,
+        columns: 2,
+      },
+    });
+    expect(parsed.customData?.photos).toHaveLength(2);
+    expect(parsed.customData?.showTitle).toBe(true);
+  });
 });
 

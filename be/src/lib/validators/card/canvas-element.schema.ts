@@ -111,7 +111,18 @@ export const CanvasElementSchema = z
       "reminder",
       "guest-signature",
     ]).optional(),
-    customData: z.record(z.string().max(2000)).optional(),
+    customData: z
+      .record(
+        z.union([
+          z.string().max(2000),
+          z.number(),
+          z.boolean(),
+          z.null(),
+          z.array(z.union([z.string().max(2000), z.record(z.unknown())])).max(50),
+          z.record(z.unknown()),
+        ])
+      )
+      .optional(),
     widgetConfig: z.object({
       // --- Common fields ---
       title: z.string().max(160).optional(),

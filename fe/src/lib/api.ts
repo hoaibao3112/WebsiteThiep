@@ -87,7 +87,7 @@ export class ApiClient {
       }
       if (response.ok === false || payload.success === false) {
         if (typeof console !== "undefined" && response.status >= 400) {
-          console.warn(`[API ${response.status}] ${method} ${endpoint}:`, {
+          console.error(`[API ${response.status}] ${method} ${endpoint}:`, {
             error: payload.error || payload.message,
             code: payload.code,
             details: payload.details,
