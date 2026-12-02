@@ -978,6 +978,7 @@ function PresetImageUploader({
       console.error("Lỗi upload ảnh:", err);
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -1089,6 +1090,7 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
       console.error("Lỗi tải mã QR:", err);
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -1404,8 +1406,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Chân Dung Cô Dâu"
                 currentUrl={element.customData?.brideAvatar || element.customData?.bridePhoto || element.imageUrl || "/images/demo/templates/t03-sweet-pink/bride.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ brideAvatar: url, bridePhoto: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), brideAvatar: url, bridePhoto: url },
+                  });
                 }}
               />
               <PresetImageUploader
@@ -1435,8 +1440,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Chân Dung Chú Rể"
                 currentUrl={element.customData?.groomAvatar || element.customData?.groomPhoto || element.imageUrl || "/images/demo/templates/t03-sweet-pink/groom.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ groomAvatar: url, groomPhoto: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), groomAvatar: url, groomPhoto: url },
+                  });
                 }}
               />
               <PresetImageUploader
@@ -1466,8 +1474,10 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Đôi Phía Trên"
                 currentUrl={element.customData?.photoTop || element.imageUrl || "/images/demo/templates/t03-sweet-pink/gallery-1.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoTop: url });
-                  updateCanvasElement(element.id, { imageUrl: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    customData: { ...(element.customData || {}), photoTop: url },
+                  });
                 }}
               />
               <PresetImageUploader
@@ -1490,8 +1500,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Nền Lịch Cưới"
                 currentUrl={element.customData?.photoUrl || element.imageUrl || "/images/demo/templates/t03-sweet-pink/cover.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), photoUrl: url },
+                  });
                 }}
               />
             </div>
@@ -2039,8 +2052,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Cưới Trung Tâm"
                 currentUrl={element.customData?.coverUrl || element.imageUrl || "/images/demo/templates/t10-arch/cover.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ coverUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), coverUrl: url },
+                  });
                 }}
               />
               <input
@@ -2878,8 +2894,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Polaroid"
                 currentUrl={element.customData?.photoUrl || element.imageUrl || "https://images.unsplash.com/photo-1519741497674-611481863552?w=500&auto=format&fit=crop&q=80"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), photoUrl: url },
+                  });
                 }}
               />
               <input
@@ -2942,8 +2961,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Cưới Khung Vòm"
                 currentUrl={element.customData?.photoUrl || element.imageUrl || element.content || "/images/demo/couple-cover.png"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), photoUrl: url },
+                  });
                 }}
               />
               <input
@@ -2968,8 +2990,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh cưới bên trong vòm lan"
                 currentUrl={element.imageUrl || element.customData?.photoUrl || "/images/presets/arch-orchid-sample.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), photoUrl: url },
+                  });
                 }}
               />
             </div>
@@ -2987,8 +3012,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Cưới Trong Thiệp"
                 currentUrl={element.customData?.photoUrl || element.imageUrl || "/images/demo/templates/t03-sweet-pink/cover.jpg"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), photoUrl: url },
+                  });
                 }}
               />
               <div className="grid grid-cols-2 gap-1.5 pt-0.5">
@@ -3069,8 +3097,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Ảnh Cưới Trong Phong Bì"
                 currentUrl={element.customData?.photoUrl || element.imageUrl || "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&auto=format&fit=crop&q=80"}
                 onImageChange={(url) => {
-                  updateCustomData({ photoUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), photoUrl: url },
+                  });
                 }}
               />
               <div className="grid grid-cols-2 gap-1.5 pt-0.5">
@@ -3185,8 +3216,11 @@ function CanvasElementInspector({ element }: { element: CanvasElement }) {
                 label="Mã QR Mừng Cưới"
                 currentUrl={element.customData?.qrUrl || element.imageUrl || "https://api.vietqr.io/image/970422-0988888888-compact2.jpg?amount=0&addInfo=MungCuoi"}
                 onImageChange={(url) => {
-                  updateCustomData({ qrUrl: url });
-                  updateCanvasElement(element.id, { imageUrl: url, content: url });
+                  updateCanvasElement(element.id, {
+                    imageUrl: url,
+                    content: url,
+                    customData: { ...(element.customData || {}), qrUrl: url },
+                  });
                 }}
               />
               <input
