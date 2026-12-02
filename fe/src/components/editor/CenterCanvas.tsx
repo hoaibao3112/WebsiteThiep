@@ -309,9 +309,12 @@ export function CenterCanvas({ children }: CenterCanvasProps) {
   const templateLayerRef = useRef<HTMLDivElement>(null);
   const [inlineEditingId, setInlineEditingId] = useState<string | null>(null);
 
-  // Auto-fit canvas height to rich template content if it exceeds canvasHeight
+  // Auto-fit canvas height ONLY for React-layout templates (without canvasDocument.elements),
+  // because WeddingSceneRenderer templates derive their height from canvasHeight itself
+  // (observing them would create an infinite feedback loop up to 15000px when Flipbook/Pass is present).
+  const hasSceneElements = Array.isArray((draft as any)?.categoryData?.canvasDocument?.elements);
   useEffect(() => {
-    if (typeof ResizeObserver === "undefined" || !templateLayerRef.current) return;
+    if (hasSceneElements || typeof ResizeObserver === "undefined" || !templateLayerRef.current) return;
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const measuredHeight = Math.ceil(entry.contentRect.height);
@@ -322,7 +325,7 @@ export function CenterCanvas({ children }: CenterCanvasProps) {
     });
     observer.observe(templateLayerRef.current);
     return () => observer.disconnect();
-  }, [canvasHeight, setCanvasHeight]);
+  }, [hasSceneElements, canvasHeight, setCanvasHeight]);
   const [activeDraggingId, setActiveDraggingId] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isResizingHeight, setIsResizingHeight] = useState(false);
