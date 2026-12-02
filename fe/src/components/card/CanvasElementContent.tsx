@@ -3083,7 +3083,7 @@ export function CanvasElementContent({ element: el, draft, guestName, onRsvp, on
 
     // 1. Phong bì terracotta mở có thiệp & ảnh cưới
     if (el.presetId === "p-envelope-sweet" || el.presetId === "p-envelope-pink" || el.presetId === "p1") {
-      const photoUrl = el.customData?.photoUrl || el.imageUrl || (typeof (data.photos[0] as { url?: string })?.url === "string" ? (data.photos[0] as { url?: string }).url : "") || data.coverPhotoUrl || "/images/demo/templates/t03-sweet-pink/cover.jpg";
+      const photoUrl = el.customData?.photoUrl || el.imageUrl || data.coverPhotoUrl || (typeof (data.photos[0] as { url?: string })?.url === "string" ? (data.photos[0] as { url?: string }).url : "") || "/images/demo/templates/t03-sweet-pink/cover.jpg";
       const groomShort = el.customData?.groomName || (typeof data.groom.shortName === "string" ? data.groom.shortName : "") || (typeof data.groom.fullName === "string" ? data.groom.fullName : "") || "Quốc Huy";
       const brideShort = el.customData?.brideName || (typeof data.bride.shortName === "string" ? data.bride.shortName : "") || (typeof data.bride.fullName === "string" ? data.bride.fullName : "") || "Mai Anh";
       const title = el.customData?.title || "THIỆP MỜI CƯỚI";
@@ -3190,7 +3190,7 @@ export function CanvasElementContent({ element: el, draft, guestName, onRsvp, on
 
     // 1b. Hero Cover Photo + Countdown + Lời ngỏ
     if (el.presetId === "p-hero-sweet") {
-      const coverPhoto = el.customData?.photoUrl || el.imageUrl || (typeof (data.photos[0] as { url?: string })?.url === "string" ? (data.photos[0] as { url?: string }).url : "") || data.coverPhotoUrl || "/images/demo/templates/t03-sweet-pink/cover.jpg";
+      const coverPhoto = el.customData?.photoUrl || el.imageUrl || data.coverPhotoUrl || (typeof (data.photos[0] as { url?: string })?.url === "string" ? (data.photos[0] as { url?: string }).url : "") || "/images/demo/templates/t03-sweet-pink/cover.jpg";
       const greeting = data.greeting || "Gửi đến gia đình và bạn bè thân mến\nCảm ơn bạn đã dành thời gian quý báu để cùng chúng mình chung vui trong ngày đặc biệt này. Chúng mình vô cùng biết ơn vì luôn có sự đồng hành và ủng hộ của bạn, và thật vinh hạnh khi được chia sẻ niềm hạnh phúc của chúng mình cùng bạn.\nTrân trọng kính mời bạn đến dự Lễ cưới của chúng mình";
       const events = Array.isArray(data.events) ? data.events : [];
       const evDate = parseEventDate((events[0] as Record<string, unknown>) || null);

@@ -2130,16 +2130,38 @@ export function EditorProvider<T extends object>({
             next = applyDraftPatch(next, "categoryData.photos", updated);
           }
         }
-        // Đồng bộ ảnh bìa vào phần tử có binding coverPhotoUrl trong canvasDocument.elements (nếu có)
+        // Đồng bộ ảnh bìa vào phần tử có binding coverPhotoUrl hoặc preset bìa/phong bì trong canvasDocument.elements (nếu có)
+        const COVER_PRESET_IDS = new Set([
+          "p-envelope-sweet",
+          "p-envelope-pink",
+          "p-envelope-songhy",
+          "p-forest-envelope",
+          "p-hero-sweet",
+          "p-sweet-hero",
+          "p-hero-cover",
+          "p-arch-hero",
+        ]);
         const docElements = (next as any)?.categoryData?.canvasDocument?.elements as CanvasElement[] | undefined;
         const docBindings = ((next as any)?.categoryData?.canvasDocument?.bindings || {}) as Record<string, string>;
         if (Array.isArray(docElements) && docElements.length > 0) {
           let changed = false;
           const syncedElements = docElements.map((el) => {
             const binding = docBindings[el.id];
-            if (binding === "coverPhotoUrl" || (el.type === "image" && el.id.includes("cover"))) {
+            const isCoverTarget =
+              binding === "coverPhotoUrl" ||
+              (el.type === "image" && el.id.includes("cover")) ||
+              el.id === "scene-envelope" ||
+              el.id === "scene-hero" ||
+              el.id === "el-envelope" ||
+              (el.presetId ? COVER_PRESET_IDS.has(el.presetId) : false);
+            if (isCoverTarget) {
               changed = true;
-              return { ...el, imageUrl: url, content: url };
+              return {
+                ...el,
+                imageUrl: url,
+                ...(el.type === "image" ? { content: url } : {}),
+                customData: { ...(el.customData || {}), photoUrl: url },
+              };
             }
             return el;
           });
