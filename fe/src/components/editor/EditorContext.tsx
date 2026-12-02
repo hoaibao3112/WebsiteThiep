@@ -326,8 +326,8 @@ export function EditorProvider<T extends object>({
     if (Array.isArray(categoryData.canvasElements)) {
       return categoryData.canvasElements;
     }
-    return categoryData.cardCategory === "WEDDING" ? [] : getDefaultCanvasElements(draft);
-  }, [categoryData.canvasDocument?.elements, categoryData.canvasElements, categoryData.cardCategory, draft]);
+    return [];
+  }, [categoryData.canvasDocument?.elements, categoryData.canvasElements]);
   const fieldOffsets: Record<string, { x: number; y: number }> = useMemo(
     () => categoryData.fieldPositions || {},
     [categoryData.fieldPositions]
@@ -2128,6 +2128,23 @@ export function EditorProvider<T extends object>({
           next = applyDraftPatch(next, "photos", updated);
           if ((draft as any)?.categoryData) {
             next = applyDraftPatch(next, "categoryData.photos", updated);
+          }
+        }
+        // Đồng bộ ảnh bìa vào phần tử có binding coverPhotoUrl trong canvasDocument.elements (nếu có)
+        const docElements = (next as any)?.categoryData?.canvasDocument?.elements as CanvasElement[] | undefined;
+        const docBindings = ((next as any)?.categoryData?.canvasDocument?.bindings || {}) as Record<string, string>;
+        if (Array.isArray(docElements) && docElements.length > 0) {
+          let changed = false;
+          const syncedElements = docElements.map((el) => {
+            const binding = docBindings[el.id];
+            if (binding === "coverPhotoUrl" || (el.type === "image" && el.id.includes("cover"))) {
+              changed = true;
+              return { ...el, imageUrl: url, content: url };
+            }
+            return el;
+          });
+          if (changed) {
+            next = applyDraftPatch(next, "categoryData.canvasDocument.elements", syncedElements);
           }
         }
         if (!interactionDraftRef.current) setPast((items) => [...items.slice(-19), draft]);

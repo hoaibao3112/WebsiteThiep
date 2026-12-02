@@ -889,7 +889,11 @@ export function CenterCanvas({ children }: CenterCanvasProps) {
               style={{ pointerEvents: "none", minHeight: 0 }}
             >
               <div
-                className="[&_a]:pointer-events-none [&_button]:pointer-events-none [&_[data-editable-field]]:pointer-events-auto [&_[data-editable-field]]:cursor-pointer [&_[data-pointer-interactive]]:pointer-events-auto [&_[data-pointer-interactive]_button]:pointer-events-auto [&_[data-pointer-interactive]_button]:cursor-pointer"
+                className={`[&_a]:pointer-events-none [&_button]:pointer-events-none [&_[data-editable-field]]:pointer-events-auto [&_[data-editable-field]]:cursor-pointer [&_[data-pointer-interactive]]:pointer-events-auto [&_[data-pointer-interactive]_button]:pointer-events-auto [&_[data-pointer-interactive]_button]:cursor-pointer ${
+                  Array.isArray((draft as any)?.categoryData?.canvasDocument?.elements)
+                    ? "[&_[data-scene-element]]:invisible"
+                    : ""
+                }`}
                 style={{ minHeight: 0 }}
               >
                 {children}

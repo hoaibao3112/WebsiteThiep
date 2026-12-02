@@ -30,7 +30,13 @@ export function WeddingSceneRenderer({ card, data, scene, guestName, onOpenRsvp,
     if (!binding) return element;
     const value = readBinding(renderData.categoryData, binding);
     if (typeof value !== "string" || !value) return element;
-    if (element.type !== "widget") return { ...element, content: value };
+    if (element.type !== "widget") {
+      return {
+        ...element,
+        content: value,
+        ...(element.imageUrl !== undefined || element.type === "image" ? { imageUrl: value } : {}),
+      };
+    }
     const configKey = binding.endsWith(".eventDate") ? "eventDate" : binding.endsWith(".mapUrl") ? "url" : binding.endsWith(".eventName") ? "title" : "description";
     return { ...element, widgetConfig: { ...element.widgetConfig, [configKey]: value } };
   }).sort((left, right) => (left.zIndex ?? 1) - (right.zIndex ?? 1));
