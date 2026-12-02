@@ -162,6 +162,7 @@ function DefaultInspector() {
     setCanvasMode,
     openAlbum3DEditor,
     setActiveTool,
+    setCoverPhoto,
   } = useEditor();
 
   const [wishTab, setWishTab] = useState<"content" | "public" | "private">("content");
@@ -171,6 +172,12 @@ function DefaultInspector() {
   const [expandAlbum, setExpandAlbum] = useState(false);
 
   const cardSlug = (draft as any).slug || "";
+  const currentCoverUrl =
+    (draft as any)?.categoryData?.coverPhotoUrl ||
+    (draft as any)?.coverPhotoUrl ||
+    (draft as any)?.photos?.find((p: any) => p.isCover)?.url ||
+    (draft as any)?.photos?.[0]?.url ||
+    "";
 
   return (
     <aside className="w-72 sm:w-80 bg-white border-l border-stone-200 flex flex-col justify-between h-full select-none shrink-0 shadow-xs z-20">
@@ -214,6 +221,26 @@ function DefaultInspector() {
         </div>
 
         <div className="p-4 space-y-3">
+
+          {/* ── ĐỔI ẢNH BÌA NHANH (COVER PHOTO) ── */}
+          <div className="p-3.5 rounded-2xl bg-gradient-to-b from-rose-50/70 to-white border border-rose-200/80 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-700">
+                  <ImageIcon className="size-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-stone-800 block">Ảnh bìa thiệp</span>
+                  <span className="text-[10px] text-stone-500">Thay nhanh ảnh bìa & phong bì mở đầu</span>
+                </div>
+              </div>
+            </div>
+            <PresetImageUploader
+              label="Ảnh bìa chính"
+              currentUrl={currentCoverUrl}
+              onImageChange={(url) => setCoverPhoto(url)}
+            />
+          </div>
 
           {/* ── KÍCH THƯỚC & ĐỘ DÀI KHUNG THIỆP (CANVAS HEIGHT) ── */}
           <div className="p-3.5 rounded-2xl bg-gradient-to-b from-amber-50/80 to-white border border-amber-200/90 shadow-xs space-y-3">

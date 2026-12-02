@@ -2218,15 +2218,10 @@ export function EditorProvider<T extends object>({
         updateFieldValue(selectedField, imageUrl);
         return true;
       }
-      const coverPhotoField = fields.find((f) => f.id === "cover-photo");
-      if (coverPhotoField) {
-        updateFieldValue(coverPhotoField, imageUrl);
-        return true;
-      }
       setCoverPhoto(imageUrl);
       return true;
     },
-    [selectedCanvasElement, updateCanvasElement, selectedField, updateFieldValue, fields, setCoverPhoto]
+    [selectedCanvasElement, updateCanvasElement, selectedField, updateFieldValue, setCoverPhoto]
   );
 
   const undo = useCallback(() => {

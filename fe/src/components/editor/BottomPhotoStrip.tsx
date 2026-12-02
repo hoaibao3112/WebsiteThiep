@@ -18,6 +18,7 @@ export function BottomPhotoStrip() {
   } = useEditor();
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const coverFileRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -137,6 +138,33 @@ export function BottomPhotoStrip() {
     await processUploadFiles(files);
   };
 
+  const handleUploadCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    setUploadError(null);
+    setUploadSuccessMsg(null);
+    try {
+      const uploadedUrl = await uploadSingleImage(file);
+      if (uploadedUrl) {
+        const hasExistingCover = photos.some((p) => p.isCover);
+        const nextPhotos = hasExistingCover
+          ? photos.map((p) => (p.isCover ? { ...p, url: uploadedUrl } : p))
+          : [{ id: `photo-${Date.now()}-cover`, url: uploadedUrl, caption: "Ảnh bìa", isCover: true }, ...photos];
+        updatePhotos(nextPhotos);
+        setCoverPhoto(uploadedUrl);
+        setUploadSuccessMsg("Đã đổi ảnh bìa mới thành công");
+        setTimeout(() => setUploadSuccessMsg(null), 3000);
+      }
+    } catch (err) {
+      console.error("Upload cover error:", err);
+      setUploadError("Không thể tải ảnh bìa lên. Vui lòng thử lại.");
+    } finally {
+      setIsUploading(false);
+      e.target.value = "";
+    }
+  };
+
   const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -164,6 +192,13 @@ export function BottomPhotoStrip() {
         className="hidden"
         onChange={handleUploadPhoto}
       />
+      <input
+        ref={coverFileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleUploadCover}
+      />
 
       <div
         className={`bg-white/95 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border transition-all ${
@@ -178,6 +213,16 @@ export function BottomPhotoStrip() {
             <span className="text-[10px] text-stone-400 bg-stone-100 rounded-full px-1.5 py-0.2">
               {photos.length}
             </span>
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => coverFileRef.current?.click()}
+              className="ml-1 px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-semibold transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+              title="Chọn ảnh mới thay trực tiếp làm ảnh bìa thiệp"
+            >
+              <Star className="size-2.5 fill-rose-500 text-rose-500" />
+              <span>Đổi ảnh bìa</span>
+            </button>
           </div>
 
           {canvasMode === "album3d" ? (
