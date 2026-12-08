@@ -46,7 +46,7 @@ import {
   extractGoogleDriveFolderId,
 } from "@/types/album-3d.types";
 import { ApiClient } from "@/lib/api";
-import { uploadSingleImage } from "@/lib/image-upload";
+import { uploadSingleImage, ensureUploadedImagesInPayload } from "@/lib/image-upload";
 import { Wedding3DFlipbook } from "@/components/wedding/Wedding3DFlipbook";
 
 interface Album3DManagerModalProps {
@@ -430,7 +430,10 @@ export function Album3DManagerModal({
   };
 
   // 3. Lưu cấu hình Album 3D vào Backend
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   const handleSave = async () => {
+    setSaveError(null);
     if (isTempDraft) {
       onSaved?.(config);
       onClose();
@@ -439,20 +442,26 @@ export function Album3DManagerModal({
 
     setIsSaving(true);
     try {
+      const uploadedConfig = await ensureUploadedImagesInPayload(config);
+      setConfig(uploadedConfig);
+
       const res = await ApiClient.request<Album3DConfig>(`/cards/${cardId}/album-3d`, {
         method: "PUT",
-        body: JSON.stringify(config),
+        body: JSON.stringify(uploadedConfig),
       });
 
       if (res.success && res.data) {
         onSaved?.(res.data);
+        onClose();
       } else {
-        onSaved?.(config);
+        setSaveError(res.error || "Không thể lưu cấu hình Album 3D. Vui lòng thử lại.");
       }
-      onClose();
-    } catch {
-      onSaved?.(config);
-      onClose();
+    } catch (err) {
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : "Không thể tải ảnh hoặc lưu cấu hình Album 3D. Vui lòng thử lại."
+      );
     } finally {
       setIsSaving(false);
     }
@@ -1499,6 +1508,11 @@ export function Album3DManagerModal({
         </div>
 
         {/* MODAL FOOTER */}
+        {saveError && (
+          <div className="px-6 py-2.5 bg-rose-50 border-t border-rose-200 text-xs font-medium text-rose-700 shrink-0">
+            {saveError}
+          </div>
+        )}
         <div className="px-6 py-4 border-t border-stone-200 bg-stone-50/70 flex items-center justify-between shrink-0">
           <button
             type="button"

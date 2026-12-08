@@ -75,4 +75,18 @@ describe("image-upload payload sanitizer", () => {
       })
     ).rejects.toThrow("Vui lòng đăng nhập để tải ảnh");
   });
+
+  it("converts data:image/webp;base64 without calling fetch (CSP safe)", async () => {
+    vi.mocked(ApiClient.request).mockResolvedValue({
+      success: true,
+      data: { url: "https://res.cloudinary.com/demo/image/upload/album-cover.webp" },
+    });
+
+    const result = await ensureUploadedImagesInPayload({
+      frontCover: { photoUrl: "data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=" },
+    });
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(result.frontCover.photoUrl).toBe("https://res.cloudinary.com/demo/image/upload/album-cover.webp");
+  });
 });

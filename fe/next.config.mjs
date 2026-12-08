@@ -11,7 +11,7 @@ const cspHeader = `
   img-src 'self' https: data: blob: res.cloudinary.com https://*.googleusercontent.com https://*.google.com;
   font-src 'self' https://fonts.gstatic.com data:;
   media-src 'self' https: data: blob: res.cloudinary.com;
-  connect-src 'self' https: wss: https://accounts.google.com ${backendCspOrigin};
+  connect-src 'self' https: wss: data: blob: https://accounts.google.com ${backendCspOrigin};
   frame-src 'self' https://accounts.google.com https://*.google.com https://www.google.com https://recaptcha.google.com https://*.youtube.com https://youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://maps.google.com https://www.google.com/maps;
   object-src 'none';
   base-uri 'self';

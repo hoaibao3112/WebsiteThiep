@@ -101,9 +101,39 @@ const MIME_TO_EXT: Record<string, string> = {
   "image/webp": ".webp",
 };
 
-async function dataUrlOrBlobToUploadFile(localUrl: string, index = 0): Promise<File> {
+function dataUrlToBlob(dataUrl: string): Blob {
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx === -1) {
+    throw new Error("Định dạng dữ liệu ảnh không hợp lệ.");
+  }
+  const header = dataUrl.slice(0, commaIdx);
+  const body = dataUrl.slice(commaIdx + 1);
+  const mimeMatch = header.match(/data:([^;]+)/i);
+  const mime = (mimeMatch?.[1] || "image/webp").toLowerCase().trim();
+  const isBase64 = /;base64/i.test(header);
+
+  if (isBase64) {
+    const binary = atob(body);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  }
+
+  return new Blob([decodeURIComponent(body)], { type: mime });
+}
+
+async function localImageUrlToBlob(localUrl: string): Promise<Blob> {
+  if (localUrl.startsWith("data:")) {
+    return dataUrlToBlob(localUrl);
+  }
   const resp = await fetch(localUrl);
-  const blob = await resp.blob();
+  return resp.blob();
+}
+
+async function dataUrlOrBlobToUploadFile(localUrl: string, index = 0): Promise<File> {
+  const blob = await localImageUrlToBlob(localUrl);
   const normalizedMime = (blob.type || "image/webp").toLowerCase().split(";")[0].trim();
 
   if (MIME_TO_EXT[normalizedMime]) {
@@ -114,8 +144,7 @@ async function dataUrlOrBlobToUploadFile(localUrl: string, index = 0): Promise<F
   // Nếu định dạng không nằm trong danh sách hỗ trợ (vd: HEIC/BMP/GIF), nén lại thành WebP chuẩn
   const rawFile = new File([blob], `photo-${Date.now()}-${index}.png`, { type: normalizedMime || "image/png" });
   const webpDataUrl = await compressImage(rawFile, 1600, 0.85);
-  const webpResp = await fetch(webpDataUrl);
-  const webpBlob = await webpResp.blob();
+  const webpBlob = await localImageUrlToBlob(webpDataUrl);
   const webpMime = (webpBlob.type || "image/webp").toLowerCase().split(";")[0].trim();
   const webpExt = MIME_TO_EXT[webpMime] || ".webp";
   return new File([webpBlob], `photo-${Date.now()}-${index}${webpExt}`, { type: MIME_TO_EXT[webpMime] ? webpMime : "image/webp" });
