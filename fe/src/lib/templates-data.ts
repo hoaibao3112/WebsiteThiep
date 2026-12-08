@@ -337,7 +337,7 @@ export const MASTER_TEMPLATES: MasterTemplateItem[] = [
     name: "Hồng Phấn Nhẹ Nhàng — Soft Blush Luxury",
     category: "WEDDING",
     style: "Lãng Mạn Nhẹ Nhàng",
-    price: "Miễn Phí",
+    price: "0đ",
     imageUrl: "/images/demo/templates/t13-gold-cream/photo-25.webp",
     isNew: true,
     description: "Tông hồng phấn nhẹ nhàng kết hợp thẻ lịch hồng berry nổi bật, hỗ trợ lọc ảnh Studio/Ngoại cảnh, Sổ xác nhận RSVP và Sổ lưu bút trực tiếp trên thiệp.",

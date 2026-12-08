@@ -57,7 +57,7 @@ describe("Template13GoldCreamLuxury Suite", () => {
     expect(screen.getAllByAltText(/Cô dâu|Chú rể/i).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Tất Cả" }));
-    const coverImg = screen.getByAltText("Văn Thái & Thị Lành");
+    const coverImg = screen.getByAltText("Nguyễn Thái & Vũ Lành");
     fireEvent.click(coverImg.parentElement!);
     expect(onSelectPhotoMock).toHaveBeenCalled();
   });
