@@ -35,9 +35,21 @@ vi.mock("framer-motion", () => ({
     {
       get: (_target, tag: string) => {
         if (!motionComponentCache[tag]) {
-          const Comp = ({ children, initial: _initial, animate: _animate, exit: _exit,
-            transition: _transition, whileHover: _whileHover, whileTap: _whileTap,
-            layout: _layout, ...props }: { children: ReactNode; [key: string]: unknown }) =>
+          const Comp = ({
+            children,
+            initial: _initial,
+            animate: _animate,
+            exit: _exit,
+            transition: _transition,
+            whileHover: _whileHover,
+            whileTap: _whileTap,
+            whileInView: _whileInView,
+            viewport: _viewport,
+            variants: _variants,
+            custom: _custom,
+            layout: _layout,
+            ...props
+          }: { children: ReactNode; [key: string]: unknown }) =>
             createElement(tag, props, children);
           Comp.displayName = `motion.${tag}`;
           motionComponentCache[tag] = Comp;
@@ -47,6 +59,11 @@ vi.mock("framer-motion", () => ({
     }
   ),
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
+  MotionConfig: ({ children }: { children: ReactNode }) => children,
+  useScroll: () => ({ scrollYProgress: 0, scrollY: 0, scrollXProgress: 0, scrollX: 0 }),
+  useSpring: <T,>(val: T) => val,
+  useMotionValue: <T,>(val: T) => ({ get: () => val, set: vi.fn(), on: () => () => {} }),
+  useTransform: <T,>(_val: unknown, _in: unknown, out: T[]) => out?.[0] ?? 0,
 }));
 
 import { cleanup } from "@testing-library/react";

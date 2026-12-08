@@ -1,7 +1,8 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { Template13GoldCreamLuxury } from "@/components/wedding/templates/Template13GoldCreamLuxury";
+import { CookieConsent } from "@/components/shared/CookieConsent";
 import { DEMO_TEMPLATES_MAP } from "@/app/(public)/thiep/[slug]/demo-templates-data";
 import type { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { ApiClient } from "@/lib/api";
@@ -104,7 +105,7 @@ describe("Template13GoldCreamLuxury Suite", () => {
     fireEvent.click(screen.getByRole("button", { name: "2 người" }));
     fireEvent.click(screen.getByRole("button", { name: /GỬI XÁC NHẬN THAM DỰ/i }));
 
-    await waitFor(() => {
+      await waitFor(() => {
       expect(ApiClient.request).toHaveBeenCalledWith(
         "/rsvp",
         expect.objectContaining({
@@ -113,5 +114,58 @@ describe("Template13GoldCreamLuxury Suite", () => {
         })
       );
     });
+  });
+
+  it("renders Hero Arch slider with overlay text and clickable bottom dots to switch slides", () => {
+    const { container } = render(
+      <Template13GoldCreamLuxury
+        card={demoCard}
+        data={demoData}
+        onOpenRsvp={onOpenRsvpMock}
+        onOpenGift={onOpenGiftMock}
+        onSelectPhoto={onSelectPhotoMock}
+      />
+    );
+
+    expect(container.textContent).toContain("Forever Begins Today");
+    expect(container.textContent).toContain("HAI TRÁI TIM - MỘT HÀNH TRÌNH HẠNH PHÚC");
+
+    const dotTabs = screen.getAllByRole("tab", { name: /Chọn ảnh bìa/i });
+    expect(dotTabs.length).toBeGreaterThan(1);
+    expect(dotTabs[0]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.click(dotTabs[1]);
+    expect(dotTabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(dotTabs[0]).toHaveAttribute("aria-selected", "false");
+
+    const archContainer = container.querySelector('[data-editable-field="cover-photo"]') as HTMLElement;
+    const activeSrc = archContainer.querySelector("img")?.getAttribute("src") || "";
+    fireEvent.click(archContainer);
+    expect(onSelectPhotoMock).toHaveBeenCalledWith(activeSrc);
+  });
+
+  it("suppresses CookieConsent banner when Template13GoldCreamLuxury is rendered", () => {
+    vi.useFakeTimers();
+    localStorage.clear();
+
+    render(
+      <>
+        <Template13GoldCreamLuxury
+          card={demoCard}
+          data={demoData}
+          onOpenRsvp={onOpenRsvpMock}
+          onOpenGift={onOpenGiftMock}
+          onSelectPhoto={onSelectPhotoMock}
+        />
+        <CookieConsent />
+      </>
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+
+    expect(screen.queryByRole("region", { name: "Thông báo sử dụng cookie" })).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

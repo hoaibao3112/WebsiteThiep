@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, ShieldCheck, X, ChevronRight, Check } from 'lucide-react';
 
@@ -13,8 +14,22 @@ interface CookiePreferences {
 
 const STORAGE_KEY = 'cardvite_cookie_consent';
 
+function shouldSuppressForCurrentDom(pathname: string): boolean {
+  if (pathname.startsWith('/thiep') || pathname.startsWith('/card')) {
+    return true;
+  }
+  if (typeof document !== 'undefined') {
+    return Boolean(document.querySelector('[data-hide-cookie-consent="true"]'));
+  }
+  return false;
+}
+
 export function CookieConsent() {
+  const pathname = usePathname() || '';
+  const isInvitationRoute = pathname.startsWith('/thiep') || pathname.startsWith('/card');
+
   const [isVisible, setIsVisible] = useState(false);
+  const [isHiddenByTemplate, setIsHiddenByTemplate] = useState(false);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
   const [isLearnMoreOpen, setIsLearnMoreOpen] = useState(false);
 
@@ -23,20 +38,59 @@ export function CookieConsent() {
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    // Kiểm tra xem người dùng đã từng lưu lựa chọn cookie chưa
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        // Đợi 700ms sau khi trang tải để animation mượt mà, không giật màn hình
-        const timer = setTimeout(() => {
-          setIsVisible(true);
-        }, 700);
-        return () => clearTimeout(timer);
+    const syncSuppression = () => {
+      const hidden = shouldSuppressForCurrentDom(pathname);
+      setIsHiddenByTemplate(hidden);
+      if (hidden) {
+        setIsVisible(false);
       }
-    } catch {
-      // Bỏ qua nếu môi trường không cho phép truy cập localStorage
+      return hidden;
+    };
+
+    const hiddenNow = syncSuppression();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    if (!hiddenNow) {
+      // Kiểm tra xem người dùng đã từng lưu lựa chọn cookie chưa
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+          // Đợi 700ms sau khi trang tải để animation mượt mà, không giật màn hình
+          timer = setTimeout(() => {
+            if (!shouldSuppressForCurrentDom(pathname)) {
+              setIsVisible(true);
+            }
+          }, 700);
+        }
+      } catch {
+        // Bỏ qua nếu môi trường không cho phép truy cập localStorage
+      }
     }
-  }, []);
+
+    const handleVisibilitySignal = () => {
+      syncSuppression();
+    };
+    window.addEventListener('cardvite:hide-cookie-consent', handleVisibilitySignal);
+
+    const observer =
+      typeof MutationObserver !== 'undefined' && document.body
+        ? new MutationObserver(() => {
+            syncSuppression();
+          })
+        : null;
+    observer?.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-hide-cookie-consent'],
+    });
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('cardvite:hide-cookie-consent', handleVisibilitySignal);
+      observer?.disconnect();
+    };
+  }, [pathname]);
 
   const savePreferences = (prefs: CookiePreferences) => {
     try {
@@ -76,7 +130,7 @@ export function CookieConsent() {
     });
   };
 
-  if (!isVisible) return null;
+  if (isInvitationRoute || isHiddenByTemplate || !isVisible) return null;
 
   return (
     <>

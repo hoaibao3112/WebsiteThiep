@@ -19,7 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 import { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { ApiClient } from "@/lib/api";
 
@@ -64,6 +64,10 @@ const DEFAULT_TIMELINE = [
 
 const WISH_EMOJIS = ["💍", "🥂", "❤️", "✨", "🕊️", "💐", "🎉"];
 
+const HERO_ARCH_MAX_SLIDES = 14;
+const MOBILE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SECTION_VIEWPORT = { once: true, amount: 0.08 as const };
+
 function optimizeGalleryThumb(url: string): string {
   if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) return url;
   if (url.includes("/image/upload/f_auto") || url.includes("/image/upload/w_")) return url;
@@ -79,36 +83,25 @@ function getCalendarGrid(year: number, monthIndex: number): Array<number | null>
   return cells;
 }
 
-interface PortraitCarouselProps {
-  photos: string[];
-  alt: string;
-  editableField: string;
-  onSelectPhoto: (url: string) => void;
-}
-
-const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
-  photos,
-  alt,
-  editableField,
-  onSelectPhoto,
-}) => {
+/**
+ * Hook điều khiển trình chiếu ảnh dùng chung (tự chuyển, vuốt cảm ứng, chọn dấu tròn).
+ */
+function usePhotoSlider(total: number, intervalMs = 4200) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartXRef = React.useRef<number | null>(null);
 
-  const total = photos.length;
   const safeIndex = total > 0 ? index % total : 0;
-  const currentUrl = photos[safeIndex] || "";
 
   useEffect(() => {
     if (total <= 1 || isPaused) return;
     const timer = setInterval(() => {
       setDirection(1);
       setIndex((prev) => (prev + 1) % total);
-    }, 4200);
+    }, intervalMs);
     return () => clearInterval(timer);
-  }, [total, isPaused]);
+  }, [total, isPaused, intervalMs]);
 
   const goPrev = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -124,30 +117,155 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
     setIndex((prev) => (prev + 1) % total);
   };
 
+  const goTo = (targetIdx: number, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (total <= 1) return;
+    setDirection(targetIdx >= safeIndex ? 1 : -1);
+    setIndex(targetIdx);
+  };
+
+  const interactionHandlers = {
+    onMouseEnter: () => setIsPaused(true),
+    onMouseLeave: () => setIsPaused(false),
+    onTouchStart: (e: React.TouchEvent) => {
+      setIsPaused(true);
+      touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      setIsPaused(false);
+      const startX = touchStartXRef.current;
+      const endX = e.changedTouches[0]?.clientX ?? null;
+      touchStartXRef.current = null;
+      if (startX !== null && endX !== null) {
+        const diff = endX - startX;
+        if (Math.abs(diff) > 36) {
+          if (diff < 0) goNext();
+          else goPrev();
+        }
+      }
+    },
+  };
+
+  return { safeIndex, direction, goPrev, goNext, goTo, interactionHandlers };
+}
+
+interface HeroArchCarouselProps {
+  photos: string[];
+  alt: string;
+  onSelectPhoto: (url: string) => void;
+}
+
+const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
+  photos,
+  alt,
+  onSelectPhoto,
+}) => {
+  const total = photos.length;
+  const { safeIndex, direction, goTo, interactionHandlers } = usePhotoSlider(total, 4500);
+  const currentUrl = photos[safeIndex] || "";
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 26, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={SECTION_VIEWPORT}
+      transition={{ duration: 0.6, ease: MOBILE_EASE }}
+      className="px-5 pb-6 text-center"
+    >
+      <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-widest text-[#B67283] shadow-xs -mb-3 relative z-10">
+        <Sparkles className="size-3.5 text-[#DC9FAE]" />
+        <span>HẠNH PHÚC TRĂM NĂM</span>
+        <Sparkles className="size-3.5 text-[#DC9FAE]" />
+      </div>
+
+      <div className="bg-white rounded-[28px] p-3 pb-3.5 border border-[#F4E4E9] shadow-[0_14px_34px_rgba(168,98,116,0.12)]">
+        <div
+          data-editable-field="cover-photo"
+          data-editable-type="image"
+          onClick={() => currentUrl && onSelectPhoto(currentUrl)}
+          {...interactionHandlers}
+          className="relative rounded-t-[180px] rounded-b-2xl overflow-hidden bg-[#FBF4F6] aspect-[3/4] cursor-pointer group select-none"
+        >
+          <AnimatePresence initial={false} custom={direction} mode="popLayout">
+            <motion.img
+              key={`${currentUrl}-${safeIndex}`}
+              src={currentUrl}
+              alt={alt}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 28, scale: 1.04 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: direction * -28, scale: 0.98 }}
+              transition={{ duration: 0.55, ease: MOBILE_EASE }}
+              className="absolute inset-0 w-full h-full object-cover object-top"
+            />
+          </AnimatePresence>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-3 bottom-4 text-center space-y-1">
+            <p className="font-script text-[26px] leading-none text-[#FCE7B2] drop-shadow-md">
+              Forever Begins Today
+            </p>
+            <p className="text-[9.5px] font-semibold tracking-[0.18em] text-white/95 uppercase drop-shadow-xs">
+              HAI TRÁI TIM - MỘT HÀNH TRÌNH HẠNH PHÚC
+            </p>
+          </div>
+        </div>
+
+        {/* Hàng dấu chấm tròn chuyển ảnh bên dưới khung vòm */}
+        {total > 1 && (
+          <div
+            role="tablist"
+            aria-label="Chọn ảnh nổi bật"
+            className="pt-3 pb-0.5 px-2 flex items-center justify-center gap-1.5 flex-wrap"
+          >
+            {photos.map((_, idx) => {
+              const isActive = idx === safeIndex;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Chọn ảnh bìa ${idx + 1}`}
+                  onClick={(e) => goTo(idx, e)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? "w-6 bg-[#B67283] shadow-2xs"
+                      : "w-1.5 bg-[#E9D2DA] hover:bg-[#D494A3]"
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </motion.section>
+  );
+};
+
+interface PortraitCarouselProps {
+  photos: string[];
+  alt: string;
+  editableField: string;
+  onSelectPhoto: (url: string) => void;
+}
+
+const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
+  photos,
+  alt,
+  editableField,
+  onSelectPhoto,
+}) => {
+  const total = photos.length;
+  const { safeIndex, direction, goPrev, goNext, goTo, interactionHandlers } = usePhotoSlider(total, 4200);
+  const currentUrl = photos[safeIndex] || "";
+
   return (
     <div
       data-editable-field={editableField}
       data-editable-type="image"
       onClick={() => currentUrl && onSelectPhoto(currentUrl)}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={(e) => {
-        setIsPaused(true);
-        touchStartXRef.current = e.touches[0]?.clientX ?? null;
-      }}
-      onTouchEnd={(e) => {
-        setIsPaused(false);
-        const startX = touchStartXRef.current;
-        const endX = e.changedTouches[0]?.clientX ?? null;
-        touchStartXRef.current = null;
-        if (startX !== null && endX !== null) {
-          const diff = endX - startX;
-          if (Math.abs(diff) > 36) {
-            if (diff < 0) goNext();
-            else goPrev();
-          }
-        }
-      }}
+      {...interactionHandlers}
       className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] ring-1 ring-[#F2DCE3] cursor-pointer group select-none"
     >
       <AnimatePresence initial={false} custom={direction} mode="popLayout">
@@ -159,7 +277,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
           initial={{ opacity: 0, x: direction * 28, scale: 1.05 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
           exit={{ opacity: 0, x: direction * -28, scale: 0.98 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: MOBILE_EASE }}
           className="absolute inset-0 w-full h-full object-cover object-top"
         />
       </AnimatePresence>
@@ -201,11 +319,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
                   key={idx}
                   type="button"
                   aria-label={`Xem ảnh ${idx + 1}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setDirection(idx >= safeIndex ? 1 : -1);
-                    setIndex(idx);
-                  }}
+                  onClick={(e) => goTo(idx, e)}
                   className={`h-1.5 rounded-full transition-all cursor-pointer ${
                     idx === safeIndex
                       ? "w-5 bg-white shadow-sm"
@@ -234,6 +348,23 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const [menuOpen, setMenuOpen] = useState(false);
   const [galleryTab, setGalleryTab] = useState<"ALL" | "STUDIO" | "OUTDOOR">("ALL");
   const [visiblePhotoCount, setVisiblePhotoCount] = useState(12);
+
+  // Thanh tiến độ cuộn mượt trên mobile
+  const { scrollYProgress } = useScroll();
+  const scrollProgress = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  // Ẩn thông báo Cookie ngay khi Mẫu 13 hiển thị (kể cả chế độ xem trước modal)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent("cardvite:hide-cookie-consent"));
+    return () => {
+      window.dispatchEvent(new CustomEvent("cardvite:hide-cookie-consent"));
+    };
+  }, []);
 
   // Inline RSVP state (khớp chính xác enum Backend RsvpSubmitSchema)
   const [rsvpName, setRsvpName] = useState(guestName || "");
@@ -382,6 +513,20 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     return Array.from(new Set([groomAvatar, ...extras])).slice(0, 5);
   }, [groomAvatar, allPhotos]);
 
+  const heroArchPhotos = useMemo(() => {
+    const pool = [
+      coverPhoto,
+      ...allPhotos.map((p) => p.url),
+      "/images/demo/templates/t13-gold-cream/photo-24.webp",
+      "/images/demo/templates/t13-gold-cream/photo-20.webp",
+      "/images/demo/templates/t13-gold-cream/photo-18.webp",
+      "/images/demo/templates/t13-gold-cream/photo-17.webp",
+      "/images/demo/templates/t13-gold-cream/photo-15.webp",
+      "/images/demo/templates/t13-gold-cream/photo-27.webp",
+    ];
+    return Array.from(new Set(pool.filter(Boolean))).slice(0, HERO_ARCH_MAX_SLIDES);
+  }, [coverPhoto, allPhotos]);
+
   const filteredPhotos = useMemo(() => {
     if (galleryTab === "ALL") return allPhotos;
     const matched = allPhotos.filter((p) => p.category === galleryTab);
@@ -476,385 +621,485 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const groomPartyEvent = events.find((ev) => ev.eventName?.toLowerCase().includes("nhà trai") || ev.eventName?.toLowerCase().includes("thành hôn") || ev.eventName?.toLowerCase().includes("rùa vàng"));
 
   return (
-    <div className="min-h-screen bg-[#FFF9FA] text-[#4A3339] font-sans pb-24">
-      <div className="max-w-[440px] mx-auto bg-[#FFF9FA] shadow-xl relative">
-        {/* ── 1. STICKY TOP HEADER ── */}
-        <header className="sticky top-0 z-30 bg-[#FFF9FA]/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
-          <div className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs">
-            {monogram}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => (isPreview ? onOpenRsvp() : scrollToSection("t13-rsvp"))}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition"
+    <MotionConfig reducedMotion="user">
+      <div
+        data-template-slug="wedding-gold-cream-luxury"
+        data-hide-cookie-consent="true"
+        className="min-h-screen bg-[#FFF9FA] text-[#4A3339] font-sans pb-24 overflow-x-hidden scroll-smooth"
+      >
+        <div className="max-w-[440px] mx-auto bg-[#FFF9FA] shadow-xl relative">
+          {/* ── 1. STICKY TOP HEADER + SCROLL PROGRESS BAR ── */}
+          <header className="sticky top-0 z-30 bg-[#FFF9FA]/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
+            <motion.div
+              whileTap={{ scale: 0.94 }}
+              className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs"
             >
-              <Heart className="size-3 fill-white" />
-              <span>XÁC NHẬN THAM DỰ</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Mở menu điều hướng"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="p-1.5 rounded-lg text-[#664B52] hover:bg-[#F9EBEF] transition cursor-pointer"
-            >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
-        </header>
-
-        {menuOpen && (
-          <nav className="sticky top-[57px] z-20 bg-white/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md">
-            {[
-              { id: "t13-couple", label: "Cô dâu & Chú rể" },
-              { id: "t13-events", label: "Thời gian & Địa điểm" },
-              { id: "t13-gallery", label: "Khoảnh khắc kỷ niệm" },
-              { id: "t13-rsvp", label: "Xác nhận tham dự" },
-              { id: "t13-gift", label: "Hộp mừng cưới" },
-              { id: "t13-wishes", label: "Sổ lưu bút" },
-            ].map((item) => (
-              <button
-                key={item.id}
+              {monogram}
+            </motion.div>
+            <div className="flex items-center gap-2">
+              <motion.button
                 type="button"
-                onClick={() => scrollToSection(item.id)}
-                className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] transition cursor-pointer"
+                whileTap={{ scale: 0.95 }}
+                onClick={() => (isPreview ? onOpenRsvp() : scrollToSection("t13-rsvp"))}
+                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition"
               >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        )}
-
-        {/* ── 2. HERO SAVE THE DATE + LỊCH ĐỎ ĐÔ ── */}
-        <section className="px-5 pt-7 pb-6 text-center space-y-4">
-          <p
-            data-editable-field="hero-subtitle"
-            data-editable-type="text"
-            className="text-[11px] font-bold tracking-[0.22em] text-[#B67283] uppercase"
-          >
-            {data.heroSubtitle || announcementLabel}
-          </p>
-
-          <h1 className="text-3xl font-serif font-semibold tracking-[0.18em] text-[#D494A3]">
-            SAVE THE DATE
-          </h1>
-
-          <div className="flex items-center justify-center gap-2.5 text-3xl font-script text-[#4A3339]">
-            <span data-editable-field="groom-short" data-editable-type="text">{groomShort}</span>
-            <span className="text-[#DC9FAE] text-xl">💍</span>
-            <span data-editable-field="bride-short" data-editable-type="text">{brideShort}</span>
-          </div>
-
-          {guestName && (
-            <div className="inline-block px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-xs text-[#74565E] shadow-2xs">
-              Trân trọng kính mời: <strong className="text-[#A86274]">{guestName}</strong>
+                <Heart className="size-3 fill-white" />
+                <span>XÁC NHẬN THAM DỰ</span>
+              </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                aria-label="Mở menu điều hướng"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="p-1.5 rounded-lg text-[#664B52] hover:bg-[#F9EBEF] transition cursor-pointer"
+              >
+                {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              </motion.button>
             </div>
+            <motion.div
+              aria-hidden="true"
+              style={{ scaleX: scrollProgress }}
+              className="absolute left-0 right-0 bottom-0 h-[2.5px] origin-left bg-gradient-to-r from-[#D494A3] via-[#E5B0BD] to-[#A86274] pointer-events-none"
+            />
+          </header>
+
+          {menuOpen && (
+            <motion.nav
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: MOBILE_EASE }}
+              className="sticky top-[57px] z-20 bg-white/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md"
+            >
+              {[
+                { id: "t13-couple", label: "Cô dâu & Chú rể" },
+                { id: "t13-events", label: "Thời gian & Địa điểm" },
+                { id: "t13-gallery", label: "Khoảnh khắc kỷ niệm" },
+                { id: "t13-rsvp", label: "Xác nhận tham dự" },
+                { id: "t13-gift", label: "Hộp mừng cưới" },
+                { id: "t13-wishes", label: "Sổ lưu bút" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] transition cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </motion.nav>
           )}
 
-          {/* Thẻ Lịch Đỏ Đô Bo Tròn */}
-          <div className="relative mt-6 pt-4">
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center">
-              <Heart className="size-4 fill-[#D494A3] text-[#D494A3]" />
-            </div>
-            <div className="bg-[#A86274] text-[#FDF4F6] rounded-3xl px-5 pt-8 pb-5 shadow-xl border border-[#C68495]">
-              <p className="text-[10px] tracking-[0.2em] uppercase text-[#F8E6EC] mb-1">
-                ĐÁM CƯỚI CỦA CHÚNG MÌNH DIỄN RA VÀO
-              </p>
-              <h2 className="text-xl font-serif tracking-[0.25em] text-[#FFF5F8] mb-4">
-                THÁNG {calMonth + 1}
-              </h2>
+          {/* ── 2. HERO SAVE THE DATE + LỊCH BERRY ── */}
+          <section className="px-5 pt-7 pb-6 text-center space-y-4">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: MOBILE_EASE }}
+              data-editable-field="hero-subtitle"
+              data-editable-type="text"
+              className="text-[11px] font-bold tracking-[0.22em] text-[#B67283] uppercase"
+            >
+              {data.heroSubtitle || announcementLabel}
+            </motion.p>
 
-              <div className="grid grid-cols-7 gap-y-2 text-[11px] font-semibold">
-                {["CN", "T2", "T3", "T4", "T5", "T6", "T7"].map((d) => (
-                  <div key={d} className="text-[#F6D5DF] pb-1">
-                    {d}
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08, ease: MOBILE_EASE }}
+              className="text-3xl font-serif font-semibold tracking-[0.18em] text-[#D494A3]"
+            >
+              SAVE THE DATE
+            </motion.h1>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.55, delay: 0.14, ease: MOBILE_EASE }}
+              className="flex items-center justify-center gap-2.5 text-3xl font-script text-[#4A3339]"
+            >
+              <span data-editable-field="groom-short" data-editable-type="text">{groomShort}</span>
+              <span className="text-[#DC9FAE] text-xl">💍</span>
+              <span data-editable-field="bride-short" data-editable-type="text">{brideShort}</span>
+            </motion.div>
+
+            {guestName && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.2, ease: MOBILE_EASE }}
+                className="inline-block px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-xs text-[#74565E] shadow-2xs"
+              >
+                Trân trọng kính mời: <strong className="text-[#A86274]">{guestName}</strong>
+              </motion.div>
+            )}
+
+            {/* Thẻ Lịch Hồng Berry Bo Tròn */}
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.22, ease: MOBILE_EASE }}
+              className="relative mt-6 pt-4"
+            >
+              <motion.div
+                animate={{ scale: [1, 1.08, 1] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center"
+              >
+                <Heart className="size-4 fill-[#D494A3] text-[#D494A3]" />
+              </motion.div>
+              <div className="bg-[#A86274] text-[#FDF4F6] rounded-3xl px-5 pt-8 pb-5 shadow-xl border border-[#C68495]">
+                <p className="text-[10px] tracking-[0.2em] uppercase text-[#F8E6EC] mb-1">
+                  ĐÁM CƯỚI CỦA CHÚNG MÌNH DIỄN RA VÀO
+                </p>
+                <h2 className="text-xl font-serif tracking-[0.25em] text-[#FFF5F8] mb-4">
+                  THÁNG {calMonth + 1}
+                </h2>
+
+                <div className="grid grid-cols-7 gap-y-2 text-[11px] font-semibold">
+                  {["CN", "T2", "T3", "T4", "T5", "T6", "T7"].map((d) => (
+                    <div key={d} className="text-[#F6D5DF] pb-1">
+                      {d}
+                    </div>
+                  ))}
+                  {calCells.map((day, idx) => {
+                    if (!day) return <div key={`empty-${idx}`} />;
+                    const isHighlighted = highlightedDays.has(day);
+                    return (
+                      <div key={day} className="flex items-center justify-center h-7">
+                        {isHighlighted ? (
+                          <motion.span
+                            animate={{ scale: [1, 1.1, 1] }}
+                            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                            className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70"
+                          >
+                            {day}
+                          </motion.span>
+                        ) : (
+                          <span className="text-[#FDF5F7]/90">{day}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]">
+                  Âm lịch: {mainEvent?.lunarDate || "Ngày 12 Tháng 11 Năm Bính Ngọ"}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* 4 Ô Đếm Ngược */}
+            <div className="grid grid-cols-4 gap-2.5 pt-2" suppressHydrationWarning>
+              {[
+                { val: countdown.days, label: "NGÀY" },
+                { val: countdown.hours, label: "GIỜ" },
+                { val: countdown.minutes, label: "PHÚT" },
+                { val: countdown.seconds, label: "GIÂY" },
+              ].map((item, idx) => (
+                <motion.div
+                  key={item.label}
+                  initial={{ opacity: 0, y: 18, scale: 0.95 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 0.45, delay: idx * 0.07, ease: MOBILE_EASE }}
+                  className="bg-white rounded-2xl py-3 border border-[#EFE0E5] shadow-sm"
+                >
+                  <div className="text-xl font-serif font-bold text-[#4A3339]">
+                    {String(item.val).padStart(2, "0")}
                   </div>
-                ))}
-                {calCells.map((day, idx) => {
-                  if (!day) return <div key={`empty-${idx}`} />;
-                  const isHighlighted = highlightedDays.has(day);
-                  return (
-                    <div key={day} className="flex items-center justify-center h-7">
-                      {isHighlighted ? (
-                        <span className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70">
-                          {day}
+                  <div className="text-[9px] font-bold tracking-widest text-[#967880] mt-0.5">
+                    {item.label}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── 3. HẠNH PHÚC TRĂM NĂM + KHUNG VÒM SLIDER & DẤU TRÒN ── */}
+          <HeroArchCarousel
+            photos={heroArchPhotos}
+            alt={`${groomShort} & ${brideShort}`}
+            onSelectPhoto={onSelectPhoto}
+          />
+
+          {/* ── 4. THẺ CÔ DÂU & CHÚ RỂ ── */}
+          <section id="t13-couple" className="px-5 pb-6 space-y-4">
+            {/* Cô Dâu */}
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SECTION_VIEWPORT}
+              transition={{ duration: 0.55, ease: MOBILE_EASE }}
+              className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3"
+            >
+              <PortraitCarousel
+                photos={bridePortraitPhotos}
+                alt={brideFull}
+                editableField="bride-avatar"
+                onSelectPhoto={onSelectPhoto}
+              />
+              <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
+                CÔ DÂU · {data.bride?.birthOrder || "Con út"}
+              </span>
+              <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
+                {brideFull}
+              </h3>
+              <p className="text-xs italic text-[#755860] leading-relaxed px-2">
+                “{data.bride?.story || "Từ khoảnh khắc đầu tiên anh trao ánh mắt ấy, em biết trái tim mình đã tìm được bến đỗ bình yên."}”
+              </p>
+            </motion.div>
+
+            {/* Chú Rể */}
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SECTION_VIEWPORT}
+              transition={{ duration: 0.55, ease: MOBILE_EASE }}
+              className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3"
+            >
+              <PortraitCarousel
+                photos={groomPortraitPhotos}
+                alt={groomFull}
+                editableField="groom-avatar"
+                onSelectPhoto={onSelectPhoto}
+              />
+              <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
+                CHÚ RỂ · {data.groom?.birthOrder || "Con trưởng"}
+              </span>
+              <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
+                {groomFull}
+              </h3>
+              <p className="text-xs italic text-[#755860] leading-relaxed px-2">
+                “{data.groom?.story || "Cảm ơn em đã đồng hành và nắm tay anh bước vào hành trình hạnh phúc trọn đời."}”
+              </p>
+            </motion.div>
+          </section>
+
+          {/* ── 5. TIỆC CƯỚI NHÀ GÁI & NHÀ TRAI ── */}
+          <section id="t13-events" className="px-5 pb-6 space-y-4">
+            {/* Nhà Gái */}
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SECTION_VIEWPORT}
+              transition={{ duration: 0.55, ease: MOBILE_EASE }}
+              className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3"
+            >
+              <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
+                TIỆC CƯỚI NHÀ GÁI
+              </h3>
+              <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
+                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                  <Calendar className="size-3 text-[#D494A3]" />
+                  {bridePartyEvent?.eventDate ? new Date(bridePartyEvent.eventDate).toLocaleDateString("vi-VN") : "19/12/2026"}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                  <Clock className="size-3 text-[#D494A3]" />
+                  {bridePartyEvent?.welcomingTime || "15:30 Chiều (11/11 Bính Ngọ)"}
+                </span>
+              </div>
+              <div className="py-1 space-y-1">
+                <p data-editable-field="bride-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
+                  {brideFather}
+                </p>
+                <p data-editable-field="bride-mother" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
+                  {brideMother}
+                </p>
+              </div>
+              <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
+                <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
+                  {bridePartyEvent?.venueName || "TƯ GIA NHÀ GÁI"}
+                </p>
+                <p className="text-xs text-[#664B52]">
+                  {bridePartyEvent?.address || `Thôn Đồng Phúc, ${brideAddress}`}
+                </p>
+              </div>
+              <a
+                href={bridePartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bridePartyEvent?.address || brideAddress)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
+              >
+                <MapPin className="size-3.5" />
+                <span>Chỉ Đường</span>
+                <ExternalLink className="size-3 opacity-80" />
+              </a>
+            </motion.div>
+
+            {/* Nhà Trai */}
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SECTION_VIEWPORT}
+              transition={{ duration: 0.55, delay: 0.08, ease: MOBILE_EASE }}
+              className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3"
+            >
+              <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
+                TIỆC CƯỚI NHÀ TRAI
+              </h3>
+              <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
+                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                  <Calendar className="size-3 text-[#D494A3]" />
+                  {groomPartyEvent?.eventDate ? new Date(groomPartyEvent.eventDate).toLocaleDateString("vi-VN") : "20/12/2026"}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                  <Clock className="size-3 text-[#D494A3]" />
+                  {groomPartyEvent?.welcomingTime || "09:30 Lễ · 10:00 Tiệc"}
+                </span>
+              </div>
+              <div className="py-1 space-y-1">
+                <p data-editable-field="groom-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
+                  {groomFather}
+                </p>
+                <p data-editable-field="groom-mother" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
+                  {groomMother}
+                </p>
+              </div>
+              <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
+                <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
+                  {groomPartyEvent?.venueName || "NHÀ HÀNG RÙA VÀNG"}
+                </p>
+                <p className="text-xs text-[#664B52]">
+                  {groomPartyEvent?.address || `Số 3, Đường Hùng Vương 1, ${groomAddress}`}
+                </p>
+              </div>
+              <a
+                href={groomPartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(groomPartyEvent?.address || "Nhà hàng Rùa Vàng Bắc Ninh")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
+              >
+                <MapPin className="size-3.5" />
+                <span>Chỉ Đường</span>
+                <ExternalLink className="size-3 opacity-80" />
+              </a>
+            </motion.div>
+          </section>
+
+          {/* ── 6. CHƯƠNG TRÌNH TIỆC CƯỚI ── */}
+          <motion.section
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SECTION_VIEWPORT}
+            transition={{ duration: 0.55, ease: MOBILE_EASE }}
+            className="px-5 pb-6"
+          >
+            <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
+              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
+                <Clock className="size-4 text-[#D494A3]" />
+                <span>CHƯƠNG TRÌNH TIỆC CƯỚI</span>
+              </h3>
+              <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-[#F2DCE3]">
+                {timelineItems.map((item, i) => (
+                  <motion.div
+                    key={`${item.title}-${i}`}
+                    initial={{ opacity: 0, x: -14 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={SECTION_VIEWPORT}
+                    transition={{ duration: 0.45, delay: Math.min(i * 0.08, 0.32), ease: MOBILE_EASE }}
+                    className="relative space-y-1"
+                  >
+                    <span className="absolute -left-[21px] top-1 size-3 rounded-full bg-white border-2 border-[#D494A3]" />
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-bold text-[#B67283]">
+                        {item.time}
+                      </span>
+                      {item.date && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-semibold text-[#755860]">
+                          {item.date}
                         </span>
-                      ) : (
-                        <span className="text-[#FDF5F7]/90">{day}</span>
                       )}
                     </div>
-                  );
-                })}
+                    <h4 className="text-xs font-bold text-[#4A3339]">{item.title}</h4>
+                    {item.desc && <p className="text-[11px] text-[#755860] leading-relaxed">{item.desc}</p>}
+                  </motion.div>
+                ))}
               </div>
-
-              <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]">
-                Âm lịch: {mainEvent?.lunarDate || "Ngày 12 Tháng 11 Năm Bính Ngọ"}
-              </p>
             </div>
-          </div>
+          </motion.section>
 
-          {/* 4 Ô Đếm Ngược */}
-          <div className="grid grid-cols-4 gap-2.5 pt-2" suppressHydrationWarning>
-            {[
-              { val: countdown.days, label: "NGÀY" },
-              { val: countdown.hours, label: "GIỜ" },
-              { val: countdown.minutes, label: "PHÚT" },
-              { val: countdown.seconds, label: "GIÂY" },
-            ].map((item) => (
-              <div key={item.label} className="bg-white rounded-2xl py-3 border border-[#EFE0E5] shadow-sm">
-                <div className="text-xl font-serif font-bold text-[#4A3339]">
-                  {String(item.val).padStart(2, "0")}
-                </div>
-                <div className="text-[9px] font-bold tracking-widest text-[#967880] mt-0.5">
-                  {item.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── 3. HẠNH PHÚC TRĂM NĂM + KHUNG VÒM ẢNH CƯỚI ── */}
-        <section className="px-5 pb-6 text-center">
-          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-widest text-[#B67283] shadow-xs -mb-3 relative z-10">
-            <Sparkles className="size-3.5 text-[#DC9FAE]" />
-            <span>HẠNH PHÚC TRĂM NĂM</span>
-            <Sparkles className="size-3.5 text-[#DC9FAE]" />
-          </div>
-          <div
-            data-editable-field="cover-photo"
-            data-editable-type="image"
-            onClick={() => onSelectPhoto(coverPhoto)}
-            className="rounded-t-[180px] rounded-b-3xl overflow-hidden border-4 border-white shadow-xl bg-stone-100 aspect-[3/4] cursor-pointer"
+          {/* ── 7. KHOẢNH KHẮC KỶ NIỆM (PHOTO GALLERY + FILTER TABS) ── */}
+          <motion.section
+            id="t13-gallery"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.04 }}
+            transition={{ duration: 0.5, ease: MOBILE_EASE }}
+            className="px-5 pb-6"
           >
-            <img
-              src={coverPhoto}
-              alt={`${groomShort} & ${brideShort}`}
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-        </section>
+            <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
+              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
+                <Camera className="size-4 text-[#D494A3]" />
+                <span>KHOẢNH KHẮC KỶ NIỆM</span>
+              </h3>
 
-        {/* ── 4. THẺ CÔ DÂU & CHÚ RỂ ── */}
-        <section id="t13-couple" className="px-5 pb-6 space-y-4">
-          {/* Cô Dâu */}
-          <div className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3">
-            <PortraitCarousel
-              photos={bridePortraitPhotos}
-              alt={brideFull}
-              editableField="bride-avatar"
-              onSelectPhoto={onSelectPhoto}
-            />
-            <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
-              CÔ DÂU · {data.bride?.birthOrder || "Con út"}
-            </span>
-            <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
-              {brideFull}
-            </h3>
-            <p className="text-xs italic text-[#755860] leading-relaxed px-2">
-              “{data.bride?.story || "Từ khoảnh khắc đầu tiên anh trao ánh mắt ấy, em biết trái tim mình đã tìm được bến đỗ bình yên."}”
-            </p>
-          </div>
+              <div className="flex items-center justify-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">
+                {[
+                  { key: "ALL", label: "Tất Cả" },
+                  { key: "STUDIO", label: "Ảnh Studio" },
+                  { key: "OUTDOOR", label: "Ngoại Cảnh" },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR")}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                      galleryTab === tab.key
+                        ? "bg-[#DC9FAE] text-white shadow-xs"
+                        : "text-[#755860] hover:text-[#4A3339]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
 
-          {/* Chú Rể */}
-          <div className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3">
-            <PortraitCarousel
-              photos={groomPortraitPhotos}
-              alt={groomFull}
-              editableField="groom-avatar"
-              onSelectPhoto={onSelectPhoto}
-            />
-            <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
-              CHÚ RỂ · {data.groom?.birthOrder || "Con trưởng"}
-            </span>
-            <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
-              {groomFull}
-            </h3>
-            <p className="text-xs italic text-[#755860] leading-relaxed px-2">
-              “{data.groom?.story || "Cảm ơn em đã đồng hành và nắm tay anh bước vào hành trình hạnh phúc trọn đời."}”
-            </p>
-          </div>
-        </section>
+              <div className="grid grid-cols-2 gap-2.5">
+                {filteredPhotos.slice(0, visiblePhotoCount).map((photo, idx) => (
+                  <motion.button
+                    key={photo.id || idx}
+                    type="button"
+                    initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, amount: 0.04 }}
+                    transition={{ duration: 0.42, delay: (idx % 4) * 0.05, ease: MOBILE_EASE }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => onSelectPhoto(photo.url)}
+                    className="aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 border border-[#F4E4E9] shadow-xs cursor-pointer group"
+                  >
+                    <img
+                      src={optimizeGalleryThumb(photo.url)}
+                      alt={photo.caption || `Ảnh cưới ${idx + 1}`}
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </motion.button>
+                ))}
+              </div>
 
-        {/* ── 5. TIỆC CƯỚI NHÀ GÁI & NHÀ TRAI ── */}
-        <section id="t13-events" className="px-5 pb-6 space-y-4">
-          {/* Nhà Gái */}
-          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3">
-            <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
-              TIỆC CƯỚI NHÀ GÁI
-            </h3>
-            <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
-              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
-                <Calendar className="size-3 text-[#D494A3]" />
-                {bridePartyEvent?.eventDate ? new Date(bridePartyEvent.eventDate).toLocaleDateString("vi-VN") : "19/12/2026"}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
-                <Clock className="size-3 text-[#D494A3]" />
-                {bridePartyEvent?.welcomingTime || "15:30 Chiều (11/11 Bính Ngọ)"}
-              </span>
-            </div>
-            <div className="py-1 space-y-1">
-              <p data-editable-field="bride-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
-                {brideFather}
-              </p>
-              <p data-editable-field="bride-mother" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
-                {brideMother}
-              </p>
-            </div>
-            <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
-              <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
-                {bridePartyEvent?.venueName || "TƯ GIA NHÀ GÁI"}
-              </p>
-              <p className="text-xs text-[#664B52]">
-                {bridePartyEvent?.address || `Thôn Đồng Phúc, ${brideAddress}`}
-              </p>
-            </div>
-            <a
-              href={bridePartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bridePartyEvent?.address || brideAddress)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 transition"
-            >
-              <MapPin className="size-3.5" />
-              <span>Chỉ Đường</span>
-              <ExternalLink className="size-3 opacity-80" />
-            </a>
-          </div>
-
-          {/* Nhà Trai */}
-          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3">
-            <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
-              TIỆC CƯỚI NHÀ TRAI
-            </h3>
-            <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
-              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
-                <Calendar className="size-3 text-[#D494A3]" />
-                {groomPartyEvent?.eventDate ? new Date(groomPartyEvent.eventDate).toLocaleDateString("vi-VN") : "20/12/2026"}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
-                <Clock className="size-3 text-[#D494A3]" />
-                {groomPartyEvent?.welcomingTime || "09:30 Lễ · 10:00 Tiệc"}
-              </span>
-            </div>
-            <div className="py-1 space-y-1">
-              <p data-editable-field="groom-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
-                {groomFather}
-              </p>
-              <p data-editable-field="groom-mother" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
-                {groomMother}
-              </p>
-            </div>
-            <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
-              <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
-                {groomPartyEvent?.venueName || "NHÀ HÀNG RÙA VÀNG"}
-              </p>
-              <p className="text-xs text-[#664B52]">
-                {groomPartyEvent?.address || `Số 3, Đường Hùng Vương 1, ${groomAddress}`}
-              </p>
-            </div>
-            <a
-              href={groomPartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(groomPartyEvent?.address || "Nhà hàng Rùa Vàng Bắc Ninh")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 transition"
-            >
-              <MapPin className="size-3.5" />
-              <span>Chỉ Đường</span>
-              <ExternalLink className="size-3 opacity-80" />
-            </a>
-          </div>
-        </section>
-
-        {/* ── 6. CHƯƠNG TRÌNH TIỆC CƯỚI ── */}
-        <section className="px-5 pb-6">
-          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
-            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
-              <Clock className="size-4 text-[#D494A3]" />
-              <span>CHƯƠNG TRÌNH TIỆC CƯỚI</span>
-            </h3>
-            <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-[#F2DCE3]">
-              {timelineItems.map((item, i) => (
-                <div key={`${item.title}-${i}`} className="relative space-y-1">
-                  <span className="absolute -left-[21px] top-1 size-3 rounded-full bg-white border-2 border-[#D494A3]" />
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-bold text-[#B67283]">
-                      {item.time}
-                    </span>
-                    {item.date && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-semibold text-[#755860]">
-                        {item.date}
-                      </span>
-                    )}
-                  </div>
-                  <h4 className="text-xs font-bold text-[#4A3339]">{item.title}</h4>
-                  {item.desc && <p className="text-[11px] text-[#755860] leading-relaxed">{item.desc}</p>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 7. KHOẢNH KHẮC KỶ NIỆM (PHOTO GALLERY + FILTER TABS) ── */}
-        <section id="t13-gallery" className="px-5 pb-6">
-          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
-            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
-              <Camera className="size-4 text-[#D494A3]" />
-              <span>KHOẢNH KHẮC KỶ NIỆM</span>
-            </h3>
-
-            <div className="flex items-center justify-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">
-              {[
-                { key: "ALL", label: "Tất Cả" },
-                { key: "STUDIO", label: "Ảnh Studio" },
-                { key: "OUTDOOR", label: "Ngoại Cảnh" },
-              ].map((tab) => (
+              {filteredPhotos.length > visiblePhotoCount && (
                 <button
-                  key={tab.key}
                   type="button"
-                  onClick={() => setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR")}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
-                    galleryTab === tab.key
-                      ? "bg-[#DC9FAE] text-white shadow-xs"
-                      : "text-[#755860] hover:text-[#4A3339]"
-                  }`}
+                  onClick={() => setVisiblePhotoCount((c) => c + 16)}
+                  className="w-full py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer"
                 >
-                  {tab.label}
+                  Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
                 </button>
-              ))}
+              )}
             </div>
+          </motion.section>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              {filteredPhotos.slice(0, visiblePhotoCount).map((photo, idx) => (
-                <button
-                  key={photo.id || idx}
-                  type="button"
-                  onClick={() => onSelectPhoto(photo.url)}
-                  className="aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 border border-[#F4E4E9] shadow-xs cursor-pointer group"
-                >
-                  <img
-                    src={optimizeGalleryThumb(photo.url)}
-                    alt={photo.caption || `Ảnh cưới ${idx + 1}`}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </button>
-              ))}
-            </div>
-
-            {filteredPhotos.length > visiblePhotoCount && (
-              <button
-                type="button"
-                onClick={() => setVisiblePhotoCount((c) => c + 16)}
-                className="w-full py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer"
-              >
-                Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* ── 8. SỔ XÁC NHẬN (RSVP INLINE) ── */}
-        <section id="t13-rsvp" className="px-5 pb-6">
+          {/* ── 8. SỔ XÁC NHẬN (RSVP INLINE) ── */}
+          <motion.section
+            id="t13-rsvp"
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SECTION_VIEWPORT}
+            transition={{ duration: 0.55, ease: MOBILE_EASE }}
+            className="px-5 pb-6"
+          >
           <form onSubmit={handleRsvpSubmit} className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-3.5">
             <div className="text-center space-y-1">
               <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-1.5">
@@ -1007,28 +1252,45 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <span>GỬI XÁC NHẬN THAM DỰ</span>
             </button>
           </form>
-        </section>
+        </motion.section>
 
         {/* ── 9. HỘP MỪNG CƯỚI & SỔ LƯU BÚT ── */}
-        <section id="t13-gift" className="px-5 pb-6">
+        <motion.section
+          id="t13-gift"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SECTION_VIEWPORT}
+          transition={{ duration: 0.55, ease: MOBILE_EASE }}
+          className="px-5 pb-6"
+        >
           <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3">
             <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-1.5">
               <Gift className="size-4 text-[#D494A3]" />
               <span>HỘP MỪNG CƯỚI</span>
             </h3>
-            <button
+            <motion.button
               type="button"
               onClick={onOpenGift}
               aria-label="Mở hộp mừng cưới VietQR"
-              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 active:scale-95 transition cursor-pointer"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              whileTap={{ scale: 0.94 }}
+              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 transition cursor-pointer"
             >
               <Gift className="size-12 stroke-[1.75]" />
-            </button>
+            </motion.button>
             <p className="text-[11px] text-[#967880]">Bấm vào hộp quà để xem thông tin mừng cưới</p>
           </div>
-        </section>
+        </motion.section>
 
-        <section id="t13-wishes" className="px-5 pb-6">
+        <motion.section
+          id="t13-wishes"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SECTION_VIEWPORT}
+          transition={{ duration: 0.55, ease: MOBILE_EASE }}
+          className="px-5 pb-6"
+        >
           <form onSubmit={handleWishSubmit} className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-3">
             <div className="text-center space-y-1">
               <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-1.5">
@@ -1118,12 +1380,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               ))}
             </div>
           </form>
-        </section>
+        </motion.section>
 
         <footer className="px-5 pb-6 text-center text-[11px] text-[#967880]">
           Trân trọng cảm ơn sự hiện diện của quý khách · {groomShort} &amp; {brideShort}
         </footer>
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 };
