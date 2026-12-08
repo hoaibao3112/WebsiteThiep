@@ -225,7 +225,7 @@ async function main() {
       category: "WEDDING" as const,
       thumbnailUrl: "/images/demo/templates/t13-gold-cream/photo-25.webp",
       isPremium: false,
-      configJson: { themeColor: "#C86B85", fontFamily: "Quicksand", style: "Soft Blush Luxury" },
+      configJson: { themeColor: "#D494A3", fontFamily: "Quicksand", style: "Milky White Blush" },
     },
 
     // ── MẪU CŨ ──

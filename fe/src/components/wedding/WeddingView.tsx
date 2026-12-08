@@ -228,6 +228,7 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
             data={data}
             primaryColor={primaryColor}
             guestName={activeGuestName}
+            guestCode={guestCode}
             onOpenRsvp={() => setShowRsvp(true)}
             onOpenGift={() => setShowGift(true)}
             onSelectPhoto={(url) => setSelectedPhoto(url)}

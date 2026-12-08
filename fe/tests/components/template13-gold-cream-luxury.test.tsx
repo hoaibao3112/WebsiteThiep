@@ -1,9 +1,16 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Template13GoldCreamLuxury } from "@/components/wedding/templates/Template13GoldCreamLuxury";
 import { DEMO_TEMPLATES_MAP } from "@/app/(public)/thiep/[slug]/demo-templates-data";
 import type { CardDetail, WeddingDataPayload } from "@/types/card.types";
+import { ApiClient } from "@/lib/api";
+
+vi.mock("@/lib/api", () => ({
+  ApiClient: {
+    request: vi.fn(),
+  },
+}));
 
 describe("Template13GoldCreamLuxury Suite", () => {
   const demoCard = DEMO_TEMPLATES_MAP["wedding-gold-cream-luxury"] as CardDetail;
@@ -75,5 +82,36 @@ describe("Template13GoldCreamLuxury Suite", () => {
     fireEvent.click(screen.getByRole("button", { name: /Gửi Lời Chúc/i }));
 
     expect(container.textContent).toContain("Chúc trăm năm hạnh phúc!");
+  });
+
+  it("submits real RSVP payload with backend enum side (GROOM_SIDE/BRIDE_SIDE/MUTUAL) to POST /rsvp", async () => {
+    vi.mocked(ApiClient.request).mockResolvedValue({ success: true, data: {} });
+    const publishedCard = { ...demoCard, id: "card-real-123" };
+
+    render(
+      <Template13GoldCreamLuxury
+        card={publishedCard}
+        data={demoData}
+        onOpenRsvp={onOpenRsvpMock}
+        onOpenGift={onOpenGiftMock}
+        onSelectPhoto={onSelectPhotoMock}
+        isPreview={false}
+      />
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Nhập họ tên của bạn..."), { target: { value: "Nguyễn Minh Tuấn" } });
+    fireEvent.click(screen.getByRole("button", { name: "Nhà Trai" }));
+    fireEvent.click(screen.getByRole("button", { name: "2 người" }));
+    fireEvent.click(screen.getByRole("button", { name: /GỬI XÁC NHẬN THAM DỰ/i }));
+
+    await waitFor(() => {
+      expect(ApiClient.request).toHaveBeenCalledWith(
+        "/rsvp",
+        expect.objectContaining({
+          method: "POST",
+          body: expect.stringContaining('"side":"GROOM_SIDE"'),
+        })
+      );
+    });
   });
 });

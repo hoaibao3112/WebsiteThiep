@@ -25,6 +25,7 @@ interface Template13GoldCreamLuxuryProps {
   data: WeddingDataPayload;
   primaryColor?: string;
   guestName?: string;
+  guestCode?: string;
   onOpenRsvp: () => void;
   onOpenGift: () => void;
   onSelectPhoto: (url: string) => void;
@@ -79,6 +80,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   card,
   data,
   guestName,
+  guestCode,
   onOpenRsvp,
   onOpenGift,
   onSelectPhoto,
@@ -88,15 +90,33 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const [galleryTab, setGalleryTab] = useState<"ALL" | "STUDIO" | "OUTDOOR">("ALL");
   const [visiblePhotoCount, setVisiblePhotoCount] = useState(12);
 
-  // Inline RSVP state
+  // Inline RSVP state (khớp chính xác enum Backend RsvpSubmitSchema)
   const [rsvpName, setRsvpName] = useState(guestName || "");
   const [rsvpPhone, setRsvpPhone] = useState("");
-  const [rsvpSide, setRsvpSide] = useState<"GROOM" | "BRIDE" | "BOTH">("BOTH");
+  const [rsvpSide, setRsvpSide] = useState<"GROOM_SIDE" | "BRIDE_SIDE" | "MUTUAL">("MUTUAL");
   const [rsvpStatus, setRsvpStatus] = useState<"ATTENDING" | "DECLINED">("ATTENDING");
   const [rsvpEvent, setRsvpEvent] = useState("Cả Hai Buổi Tiệc");
   const [rsvpCount, setRsvpCount] = useState(1);
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpFeedback, setRsvpFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  // Tải danh sách lời chúc thật từ DB khi mở thiệp đã xuất bản
+  useEffect(() => {
+    if (isPreview || !card.id || card.id.startsWith("demo-")) return;
+    let active = true;
+    ApiClient.request<Array<{ id?: string; senderName: string; content: string; emoji?: string }>>(
+      `/wishes/${encodeURIComponent(card.id)}`
+    )
+      .then((res) => {
+        if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          setWishesList(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [card.id, isPreview]);
 
   // Inline Guestbook / Wish state
   const [wishName, setWishName] = useState("");
@@ -223,15 +243,21 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     }
     setRsvpSubmitting(true);
     setRsvpFeedback(null);
+    const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const resolvedGuestCode = guestCode || searchParams?.get("g") || undefined;
+    const resolvedGuestToken = searchParams?.get("token") || searchParams?.get("t") || undefined;
+
     const res = await ApiClient.request("/rsvp", {
       method: "POST",
       body: JSON.stringify({
         cardId: card.id,
+        ...(resolvedGuestCode ? { guestCode: resolvedGuestCode } : {}),
+        ...(resolvedGuestToken ? { guestToken: resolvedGuestToken } : {}),
         fullName: rsvpName.trim(),
         phone: rsvpPhone.trim() || undefined,
         side: rsvpSide,
         status: rsvpStatus,
-        guestCount: rsvpCount,
+        guestCount: rsvpStatus === "DECLINED" ? 0 : rsvpCount,
         note: `Tham dự: ${rsvpEvent}`,
       }),
     });
@@ -285,18 +311,18 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const groomPartyEvent = events.find((ev) => ev.eventName?.toLowerCase().includes("nhà trai") || ev.eventName?.toLowerCase().includes("thành hôn") || ev.eventName?.toLowerCase().includes("rùa vàng"));
 
   return (
-    <div className="min-h-screen bg-[#FDF2F5] text-[#4A2530] font-sans pb-24">
-      <div className="max-w-[440px] mx-auto bg-[#FDF2F5] shadow-xl relative">
+    <div className="min-h-screen bg-[#FFF9FA] text-[#4A3339] font-sans pb-24">
+      <div className="max-w-[440px] mx-auto bg-[#FFF9FA] shadow-xl relative">
         {/* ── 1. STICKY TOP HEADER ── */}
-        <header className="sticky top-0 z-30 bg-[#FDF2F5]/95 backdrop-blur-md border-b border-[#F3D4DE] px-4 py-2.5 flex items-center justify-between">
-          <div className="size-9 rounded-full border-2 border-[#C86B85] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#9E425D] shadow-2xs">
+        <header className="sticky top-0 z-30 bg-[#FFF9FA]/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
+          <div className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs">
             {monogram}
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => (isPreview ? onOpenRsvp() : scrollToSection("t13-rsvp"))}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#C86B85] to-[#E08BA3] text-white text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition"
+              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition"
             >
               <Heart className="size-3 fill-white" />
               <span>XÁC NHẬN THAM DỰ</span>
@@ -305,7 +331,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               type="button"
               aria-label="Mở menu điều hướng"
               onClick={() => setMenuOpen((v) => !v)}
-              className="p-1.5 rounded-lg text-[#6B3D4B] hover:bg-[#FCE4EC] transition cursor-pointer"
+              className="p-1.5 rounded-lg text-[#664B52] hover:bg-[#F9EBEF] transition cursor-pointer"
             >
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -313,7 +339,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         </header>
 
         {menuOpen && (
-          <nav className="sticky top-[57px] z-20 bg-white/95 backdrop-blur-md border-b border-[#F3D4DE] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#6B3D4B] shadow-md">
+          <nav className="sticky top-[57px] z-20 bg-white/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md">
             {[
               { id: "t13-couple", label: "Cô dâu & Chú rể" },
               { id: "t13-events", label: "Thời gian & Địa điểm" },
@@ -326,7 +352,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="text-left px-3 py-2 rounded-xl hover:bg-[#FDF2F5] transition cursor-pointer"
+                className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] transition cursor-pointer"
               >
                 {item.label}
               </button>
@@ -339,43 +365,43 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
           <p
             data-editable-field="hero-subtitle"
             data-editable-type="text"
-            className="text-[11px] font-bold tracking-[0.22em] text-[#B4536F] uppercase"
+            className="text-[11px] font-bold tracking-[0.22em] text-[#B67283] uppercase"
           >
             {data.heroSubtitle || announcementLabel}
           </p>
 
-          <h1 className="text-3xl font-serif font-semibold tracking-[0.18em] text-[#C86B85]">
+          <h1 className="text-3xl font-serif font-semibold tracking-[0.18em] text-[#D494A3]">
             SAVE THE DATE
           </h1>
 
-          <div className="flex items-center justify-center gap-2.5 text-3xl font-script text-[#4A2530]">
+          <div className="flex items-center justify-center gap-2.5 text-3xl font-script text-[#4A3339]">
             <span data-editable-field="groom-short" data-editable-type="text">{groomShort}</span>
-            <span className="text-[#D67A94] text-xl">💍</span>
+            <span className="text-[#DC9FAE] text-xl">💍</span>
             <span data-editable-field="bride-short" data-editable-type="text">{brideShort}</span>
           </div>
 
           {guestName && (
-            <div className="inline-block px-4 py-1.5 rounded-full bg-white border border-[#F5CFD9] text-xs text-[#7A4756] shadow-2xs">
-              Trân trọng kính mời: <strong className="text-[#8E3B55]">{guestName}</strong>
+            <div className="inline-block px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-xs text-[#74565E] shadow-2xs">
+              Trân trọng kính mời: <strong className="text-[#A86274]">{guestName}</strong>
             </div>
           )}
 
           {/* Thẻ Lịch Đỏ Đô Bo Tròn */}
           <div className="relative mt-6 pt-4">
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#D67A94] shadow-md flex items-center justify-center">
-              <Heart className="size-4 fill-[#C86B85] text-[#C86B85]" />
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center">
+              <Heart className="size-4 fill-[#D494A3] text-[#D494A3]" />
             </div>
-            <div className="bg-[#8E3B55] text-[#FFF5F8] rounded-3xl px-5 pt-8 pb-5 shadow-xl border border-[#B55B76]">
-              <p className="text-[10px] tracking-[0.2em] uppercase text-[#FADCE6] mb-1">
+            <div className="bg-[#A86274] text-[#FDF4F6] rounded-3xl px-5 pt-8 pb-5 shadow-xl border border-[#C68495]">
+              <p className="text-[10px] tracking-[0.2em] uppercase text-[#F8E6EC] mb-1">
                 ĐÁM CƯỚI CỦA CHÚNG MÌNH DIỄN RA VÀO
               </p>
-              <h2 className="text-xl font-serif tracking-[0.25em] text-[#FFE6EE] mb-4">
+              <h2 className="text-xl font-serif tracking-[0.25em] text-[#FFF5F8] mb-4">
                 THÁNG {calMonth + 1}
               </h2>
 
               <div className="grid grid-cols-7 gap-y-2 text-[11px] font-semibold">
                 {["CN", "T2", "T3", "T4", "T5", "T6", "T7"].map((d) => (
-                  <div key={d} className="text-[#F9C6D7] pb-1">
+                  <div key={d} className="text-[#F6D5DF] pb-1">
                     {d}
                   </div>
                 ))}
@@ -385,18 +411,18 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   return (
                     <div key={day} className="flex items-center justify-center h-7">
                       {isHighlighted ? (
-                        <span className="size-6 rounded-full bg-[#E11D48] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFE6EE]/70">
+                        <span className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70">
                           {day}
                         </span>
                       ) : (
-                        <span className="text-[#FCEBF0]/90">{day}</span>
+                        <span className="text-[#FDF5F7]/90">{day}</span>
                       )}
                     </div>
                   );
                 })}
               </div>
 
-              <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#FADCE6]">
+              <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]">
                 Âm lịch: {mainEvent?.lunarDate || "Ngày 12 Tháng 11 Năm Bính Ngọ"}
               </p>
             </div>
@@ -410,11 +436,11 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               { val: countdown.minutes, label: "PHÚT" },
               { val: countdown.seconds, label: "GIÂY" },
             ].map((item) => (
-              <div key={item.label} className="bg-white rounded-2xl py-3 border border-[#F3D4DE] shadow-sm">
-                <div className="text-xl font-serif font-bold text-[#4A2530]">
+              <div key={item.label} className="bg-white rounded-2xl py-3 border border-[#EFE0E5] shadow-sm">
+                <div className="text-xl font-serif font-bold text-[#4A3339]">
                   {String(item.val).padStart(2, "0")}
                 </div>
-                <div className="text-[9px] font-bold tracking-widest text-[#9A6373] mt-0.5">
+                <div className="text-[9px] font-bold tracking-widest text-[#967880] mt-0.5">
                   {item.label}
                 </div>
               </div>
@@ -424,10 +450,10 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
         {/* ── 3. HẠNH PHÚC TRĂM NĂM + KHUNG VÒM ẢNH CƯỚI ── */}
         <section className="px-5 pb-6 text-center">
-          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F5CFD9] text-[11px] font-bold tracking-widest text-[#B4536F] shadow-xs -mb-3 relative z-10">
-            <Sparkles className="size-3.5 text-[#D67A94]" />
+          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-widest text-[#B67283] shadow-xs -mb-3 relative z-10">
+            <Sparkles className="size-3.5 text-[#DC9FAE]" />
             <span>HẠNH PHÚC TRĂM NĂM</span>
-            <Sparkles className="size-3.5 text-[#D67A94]" />
+            <Sparkles className="size-3.5 text-[#DC9FAE]" />
           </div>
           <div
             data-editable-field="cover-photo"
@@ -446,7 +472,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         {/* ── 4. THẺ CÔ DÂU & CHÚ RỂ ── */}
         <section id="t13-couple" className="px-5 pb-6 space-y-4">
           {/* Cô Dâu */}
-          <div className="bg-white rounded-3xl p-4 border border-[#F7DCE4] shadow-sm text-center space-y-3">
+          <div className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3">
             <div
               data-editable-field="bride-avatar"
               data-editable-type="image"
@@ -455,19 +481,19 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             >
               <img src={brideAvatar} alt={brideFull} className="w-full h-full object-cover object-top" />
             </div>
-            <span className="inline-block px-3 py-0.5 rounded-full bg-[#FCE6ED] text-[#B4536F] text-[10px] font-bold tracking-widest uppercase">
+            <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
               CÔ DÂU · {data.bride?.birthOrder || "Con út"}
             </span>
-            <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#C86B85]">
+            <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
               {brideFull}
             </h3>
-            <p className="text-xs italic text-[#7A4C59] leading-relaxed px-2">
+            <p className="text-xs italic text-[#755860] leading-relaxed px-2">
               “{data.bride?.story || "Từ khoảnh khắc đầu tiên anh trao ánh mắt ấy, em biết trái tim mình đã tìm được bến đỗ bình yên."}”
             </p>
           </div>
 
           {/* Chú Rể */}
-          <div className="bg-white rounded-3xl p-4 border border-[#F7DCE4] shadow-sm text-center space-y-3">
+          <div className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3">
             <div
               data-editable-field="groom-avatar"
               data-editable-type="image"
@@ -476,13 +502,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             >
               <img src={groomAvatar} alt={groomFull} className="w-full h-full object-cover object-top" />
             </div>
-            <span className="inline-block px-3 py-0.5 rounded-full bg-[#FCE6ED] text-[#B4536F] text-[10px] font-bold tracking-widest uppercase">
+            <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
               CHÚ RỂ · {data.groom?.birthOrder || "Con trưởng"}
             </span>
-            <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#C86B85]">
+            <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
               {groomFull}
             </h3>
-            <p className="text-xs italic text-[#7A4C59] leading-relaxed px-2">
+            <p className="text-xs italic text-[#755860] leading-relaxed px-2">
               “{data.groom?.story || "Cảm ơn em đã đồng hành và nắm tay anh bước vào hành trình hạnh phúc trọn đời."}”
             </p>
           </div>
@@ -491,33 +517,33 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         {/* ── 5. TIỆC CƯỚI NHÀ GÁI & NHÀ TRAI ── */}
         <section id="t13-events" className="px-5 pb-6 space-y-4">
           {/* Nhà Gái */}
-          <div className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm text-center space-y-3">
-            <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#C86B85] uppercase">
+          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3">
+            <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
               TIỆC CƯỚI NHÀ GÁI
             </h3>
-            <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#7A4C59]">
-              <span className="px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F3D4DE] inline-flex items-center gap-1">
-                <Calendar className="size-3 text-[#C86B85]" />
+            <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
+              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                <Calendar className="size-3 text-[#D494A3]" />
                 {bridePartyEvent?.eventDate ? new Date(bridePartyEvent.eventDate).toLocaleDateString("vi-VN") : "19/12/2026"}
               </span>
-              <span className="px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F3D4DE] inline-flex items-center gap-1">
-                <Clock className="size-3 text-[#C86B85]" />
+              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                <Clock className="size-3 text-[#D494A3]" />
                 {bridePartyEvent?.welcomingTime || "15:30 Chiều (11/11 Bính Ngọ)"}
               </span>
             </div>
             <div className="py-1 space-y-1">
-              <p data-editable-field="bride-father" data-editable-type="text" className="text-2xl font-script text-[#4A2530]">
+              <p data-editable-field="bride-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
                 {brideFather}
               </p>
-              <p data-editable-field="bride-mother" data-editable-type="text" className="text-2xl font-script text-[#4A2530]">
+              <p data-editable-field="bride-mother" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
                 {brideMother}
               </p>
             </div>
-            <div className="pt-2 border-t border-[#FCEBF0] space-y-1">
-              <p className="text-[10px] font-bold tracking-widest text-[#9A6373] uppercase">
+            <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
+              <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
                 {bridePartyEvent?.venueName || "TƯ GIA NHÀ GÁI"}
               </p>
-              <p className="text-xs text-[#6B3D4B]">
+              <p className="text-xs text-[#664B52]">
                 {bridePartyEvent?.address || `Thôn Đồng Phúc, ${brideAddress}`}
               </p>
             </div>
@@ -525,7 +551,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               href={bridePartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bridePartyEvent?.address || brideAddress)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#C86B85] to-[#E08BA3] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 transition"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 transition"
             >
               <MapPin className="size-3.5" />
               <span>Chỉ Đường</span>
@@ -534,33 +560,33 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
           </div>
 
           {/* Nhà Trai */}
-          <div className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm text-center space-y-3">
-            <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#C86B85] uppercase">
+          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3">
+            <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
               TIỆC CƯỚI NHÀ TRAI
             </h3>
-            <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#7A4C59]">
-              <span className="px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F3D4DE] inline-flex items-center gap-1">
-                <Calendar className="size-3 text-[#C86B85]" />
+            <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
+              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                <Calendar className="size-3 text-[#D494A3]" />
                 {groomPartyEvent?.eventDate ? new Date(groomPartyEvent.eventDate).toLocaleDateString("vi-VN") : "20/12/2026"}
               </span>
-              <span className="px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F3D4DE] inline-flex items-center gap-1">
-                <Clock className="size-3 text-[#C86B85]" />
+              <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                <Clock className="size-3 text-[#D494A3]" />
                 {groomPartyEvent?.welcomingTime || "09:30 Lễ · 10:00 Tiệc"}
               </span>
             </div>
             <div className="py-1 space-y-1">
-              <p data-editable-field="groom-father" data-editable-type="text" className="text-2xl font-script text-[#4A2530]">
+              <p data-editable-field="groom-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
                 {groomFather}
               </p>
-              <p data-editable-field="groom-mother" data-editable-type="text" className="text-2xl font-script text-[#4A2530]">
+              <p data-editable-field="groom-mother" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
                 {groomMother}
               </p>
             </div>
-            <div className="pt-2 border-t border-[#FCEBF0] space-y-1">
-              <p className="text-[10px] font-bold tracking-widest text-[#9A6373] uppercase">
+            <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
+              <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
                 {groomPartyEvent?.venueName || "NHÀ HÀNG RÙA VÀNG"}
               </p>
-              <p className="text-xs text-[#6B3D4B]">
+              <p className="text-xs text-[#664B52]">
                 {groomPartyEvent?.address || `Số 3, Đường Hùng Vương 1, ${groomAddress}`}
               </p>
             </div>
@@ -568,7 +594,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               href={groomPartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(groomPartyEvent?.address || "Nhà hàng Rùa Vàng Bắc Ninh")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#C86B85] to-[#E08BA3] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 transition"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 transition"
             >
               <MapPin className="size-3.5" />
               <span>Chỉ Đường</span>
@@ -579,27 +605,27 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
         {/* ── 6. CHƯƠNG TRÌNH TIỆC CƯỚI ── */}
         <section className="px-5 pb-6">
-          <div className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm space-y-4">
-            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B4536F] uppercase flex items-center justify-center gap-2">
-              <Clock className="size-4 text-[#C86B85]" />
+          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
+            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
+              <Clock className="size-4 text-[#D494A3]" />
               <span>CHƯƠNG TRÌNH TIỆC CƯỚI</span>
             </h3>
-            <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-[#F5CFD9]">
+            <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-[#F2DCE3]">
               {timelineItems.map((item, i) => (
                 <div key={`${item.title}-${i}`} className="relative space-y-1">
-                  <span className="absolute -left-[21px] top-1 size-3 rounded-full bg-white border-2 border-[#C86B85]" />
+                  <span className="absolute -left-[21px] top-1 size-3 rounded-full bg-white border-2 border-[#D494A3]" />
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF5F8] border border-[#F3D4DE] text-[10px] font-bold text-[#B4536F]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-bold text-[#B67283]">
                       {item.time}
                     </span>
                     {item.date && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFF5F8] border border-[#F3D4DE] text-[10px] font-semibold text-[#7A4C59]">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-semibold text-[#755860]">
                         {item.date}
                       </span>
                     )}
                   </div>
-                  <h4 className="text-xs font-bold text-[#4A2530]">{item.title}</h4>
-                  {item.desc && <p className="text-[11px] text-[#7A4C59] leading-relaxed">{item.desc}</p>}
+                  <h4 className="text-xs font-bold text-[#4A3339]">{item.title}</h4>
+                  {item.desc && <p className="text-[11px] text-[#755860] leading-relaxed">{item.desc}</p>}
                 </div>
               ))}
             </div>
@@ -608,13 +634,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
         {/* ── 7. KHOẢNH KHẮC KỶ NIỆM (PHOTO GALLERY + FILTER TABS) ── */}
         <section id="t13-gallery" className="px-5 pb-6">
-          <div className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm space-y-4">
-            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B4536F] uppercase flex items-center justify-center gap-2">
-              <Camera className="size-4 text-[#C86B85]" />
+          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
+            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
+              <Camera className="size-4 text-[#D494A3]" />
               <span>KHOẢNH KHẮC KỶ NIỆM</span>
             </h3>
 
-            <div className="flex items-center justify-center gap-1.5 bg-[#FFF5F8] p-1 rounded-full border border-[#F3D4DE]">
+            <div className="flex items-center justify-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">
               {[
                 { key: "ALL", label: "Tất Cả" },
                 { key: "STUDIO", label: "Ảnh Studio" },
@@ -626,8 +652,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   onClick={() => setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR")}
                   className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
                     galleryTab === tab.key
-                      ? "bg-[#D67A94] text-white shadow-xs"
-                      : "text-[#7A4C59] hover:text-[#4A2530]"
+                      ? "bg-[#DC9FAE] text-white shadow-xs"
+                      : "text-[#755860] hover:text-[#4A3339]"
                   }`}
                 >
                   {tab.label}
@@ -641,7 +667,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   key={photo.id || idx}
                   type="button"
                   onClick={() => onSelectPhoto(photo.url)}
-                  className="aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 border border-[#F7DCE4] shadow-xs cursor-pointer group"
+                  className="aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 border border-[#F4E4E9] shadow-xs cursor-pointer group"
                 >
                   <img
                     src={optimizeGalleryThumb(photo.url)}
@@ -658,7 +684,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <button
                 type="button"
                 onClick={() => setVisiblePhotoCount((c) => c + 16)}
-                className="w-full py-2.5 rounded-xl border border-[#F5CFD9] bg-[#FFF5F8] hover:bg-[#FADCE6] text-[#9E425D] text-xs font-bold transition cursor-pointer"
+                className="w-full py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer"
               >
                 Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
               </button>
@@ -668,19 +694,19 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
         {/* ── 8. SỔ XÁC NHẬN (RSVP INLINE) ── */}
         <section id="t13-rsvp" className="px-5 pb-6">
-          <form onSubmit={handleRsvpSubmit} className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm space-y-3.5">
+          <form onSubmit={handleRsvpSubmit} className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-3.5">
             <div className="text-center space-y-1">
-              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B4536F] uppercase flex items-center justify-center gap-1.5">
-                <Heart className="size-4 fill-[#C86B85] text-[#C86B85]" />
+              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-1.5">
+                <Heart className="size-4 fill-[#D494A3] text-[#D494A3]" />
                 <span>SỔ XÁC NHẬN</span>
               </h3>
-              <p className="text-[11px] italic text-[#7A4C59]">
+              <p className="text-[11px] italic text-[#755860]">
                 “Sự hiện diện của bạn là món quà quý nhất! Xác nhận tham dự giúp hai gia đình chuẩn bị chu đáo đón tiếp quý khách.”
               </p>
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1">
                 Họ và tên khách mời *
               </label>
               <input
@@ -688,12 +714,12 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 value={rsvpName}
                 onChange={(e) => setRsvpName(e.target.value)}
                 placeholder="Nhập họ tên của bạn..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3D4DE] bg-[#FFFAFC] text-xs focus:outline-none focus:ring-2 focus:ring-[#D67A94]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1">
                 Số điện thoại liên hệ
               </label>
               <input
@@ -701,28 +727,28 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 value={rsvpPhone}
                 onChange={(e) => setRsvpPhone(e.target.value)}
                 placeholder="09xx..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3D4DE] bg-[#FFFAFC] text-xs focus:outline-none focus:ring-2 focus:ring-[#D67A94]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
               />
             </div>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1.5">
                 Bạn là khách mời của ai?
               </span>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
-                  { key: "GROOM", label: "Nhà Trai" },
-                  { key: "BRIDE", label: "Nhà Gái" },
-                  { key: "BOTH", label: "Bạn Chung" },
+                  { key: "GROOM_SIDE", label: "Nhà Trai" },
+                  { key: "BRIDE_SIDE", label: "Nhà Gái" },
+                  { key: "MUTUAL", label: "Bạn Chung" },
                 ].map((opt) => (
                   <button
                     key={opt.key}
                     type="button"
-                    onClick={() => setRsvpSide(opt.key as "GROOM" | "BRIDE" | "BOTH")}
+                    onClick={() => setRsvpSide(opt.key as "GROOM_SIDE" | "BRIDE_SIDE" | "MUTUAL")}
                     className={`py-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                       rsvpSide === opt.key
-                        ? "bg-[#D67A94] text-white border-[#D67A94]"
-                        : "bg-white text-[#6B3D4B] border-[#F3D4DE]"
+                        ? "bg-[#DC9FAE] text-white border-[#DC9FAE]"
+                        : "bg-white text-[#664B52] border-[#EFE0E5]"
                     }`}
                   >
                     {opt.label}
@@ -732,7 +758,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             </div>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1.5">
                 Khả năng tham dự *
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -741,8 +767,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   onClick={() => setRsvpStatus("ATTENDING")}
                   className={`py-2.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                     rsvpStatus === "ATTENDING"
-                      ? "bg-[#D67A94] text-white border-[#D67A94]"
-                      : "bg-white text-[#6B3D4B] border-[#F3D4DE]"
+                      ? "bg-[#DC9FAE] text-white border-[#DC9FAE]"
+                      : "bg-white text-[#664B52] border-[#EFE0E5]"
                   }`}
                 >
                   ✓ Chắc chắn tham dự
@@ -752,8 +778,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   onClick={() => setRsvpStatus("DECLINED")}
                   className={`py-2.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                     rsvpStatus === "DECLINED"
-                      ? "bg-[#8E3B55] text-white border-[#8E3B55]"
-                      : "bg-white text-[#6B3D4B] border-[#F3D4DE]"
+                      ? "bg-[#A86274] text-white border-[#A86274]"
+                      : "bg-white text-[#664B52] border-[#EFE0E5]"
                   }`}
                 >
                   ✕ Rất tiếc không thể đến
@@ -762,13 +788,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1">
                 Tham dự sự kiện
               </label>
               <select
                 value={rsvpEvent}
                 onChange={(e) => setRsvpEvent(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3D4DE] bg-[#FFFAFC] text-xs focus:outline-none focus:ring-2 focus:ring-[#D67A94]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
               >
                 <option value="Cả Hai Buổi Tiệc">Cả Hai Buổi Tiệc</option>
                 <option value="Tiệc Cưới Nhà Trai (Nhà hàng Rùa Vàng)">Tiệc Cưới Nhà Trai (Nhà hàng Rùa Vàng)</option>
@@ -777,7 +803,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             </div>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1.5">
                 Số lượng người tham dự (kể cả bạn)
               </span>
               <div className="grid grid-cols-4 gap-1.5">
@@ -788,8 +814,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                     onClick={() => setRsvpCount(num)}
                     className={`py-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                       rsvpCount === num
-                        ? "bg-[#C86B85] text-white border-[#C86B85]"
-                        : "bg-white text-[#6B3D4B] border-[#F3D4DE]"
+                        ? "bg-[#D494A3] text-white border-[#D494A3]"
+                        : "bg-white text-[#664B52] border-[#EFE0E5]"
                     }`}
                   >
                     {num} người
@@ -814,7 +840,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             <button
               type="submit"
               disabled={rsvpSubmitting}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#C86B85] to-[#E08BA3] text-white text-xs font-bold tracking-wider uppercase shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold tracking-wider uppercase shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {rsvpSubmitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-3.5" />}
               <span>GỬI XÁC NHẬN THAM DỰ</span>
@@ -824,31 +850,31 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
         {/* ── 9. HỘP MỪNG CƯỚI & SỔ LƯU BÚT ── */}
         <section id="t13-gift" className="px-5 pb-6">
-          <div className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm text-center space-y-3">
-            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B4536F] uppercase flex items-center justify-center gap-1.5">
-              <Gift className="size-4 text-[#C86B85]" />
+          <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3">
+            <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-1.5">
+              <Gift className="size-4 text-[#D494A3]" />
               <span>HỘP MỪNG CƯỚI</span>
             </h3>
             <button
               type="button"
               onClick={onOpenGift}
               aria-label="Mở hộp mừng cưới VietQR"
-              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#F0A1B8] to-[#C86B85] border-2 border-[#B4536F] shadow-lg flex items-center justify-center text-[#6E263D] hover:scale-105 active:scale-95 transition cursor-pointer"
+              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 active:scale-95 transition cursor-pointer"
             >
               <Gift className="size-12 stroke-[1.75]" />
             </button>
-            <p className="text-[11px] text-[#9A6373]">Bấm vào hộp quà để xem thông tin mừng cưới</p>
+            <p className="text-[11px] text-[#967880]">Bấm vào hộp quà để xem thông tin mừng cưới</p>
           </div>
         </section>
 
         <section id="t13-wishes" className="px-5 pb-6">
-          <form onSubmit={handleWishSubmit} className="bg-white rounded-3xl p-5 border border-[#F7DCE4] shadow-sm space-y-3">
+          <form onSubmit={handleWishSubmit} className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-3">
             <div className="text-center space-y-1">
-              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B4536F] uppercase flex items-center justify-center gap-1.5">
-                <MessageSquareHeart className="size-4 text-[#C86B85]" />
+              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-1.5">
+                <MessageSquareHeart className="size-4 text-[#D494A3]" />
                 <span>SỔ LƯU BÚT</span>
               </h3>
-              <p className="text-[11px] italic text-[#7A4C59]">
+              <p className="text-[11px] italic text-[#755860]">
                 “Hãy để lại những lời yêu thương! Từng dòng chữ bạn gửi hôm nay là kỷ niệm quý giá theo chúng tôi suốt cuộc đời.”
               </p>
             </div>
@@ -858,18 +884,18 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               value={wishName}
               onChange={(e) => setWishName(e.target.value)}
               placeholder="Tên của bạn *"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3D4DE] bg-[#FFFAFC] text-xs focus:outline-none focus:ring-2 focus:ring-[#D67A94]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
             />
             <input
               type="text"
               value={wishRelation}
               onChange={(e) => setWishRelation(e.target.value)}
               placeholder="Mối quan hệ (VD: Bạn đại học, Đồng nghiệp...)"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3D4DE] bg-[#FFFAFC] text-xs focus:outline-none focus:ring-2 focus:ring-[#D67A94]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
             />
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A4C59] block mb-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1.5">
                 Chọn biểu tượng cảm xúc
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -880,8 +906,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                     onClick={() => setWishEmoji(em)}
                     className={`size-9 rounded-xl border text-base flex items-center justify-center transition cursor-pointer ${
                       wishEmoji === em
-                        ? "bg-[#D67A94] border-[#C86B85] shadow-xs scale-105"
-                        : "bg-white border-[#F3D4DE]"
+                        ? "bg-[#DC9FAE] border-[#D494A3] shadow-xs scale-105"
+                        : "bg-white border-[#EFE0E5]"
                     }`}
                   >
                     {em}
@@ -895,7 +921,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               value={wishContent}
               onChange={(e) => setWishContent(e.target.value)}
               placeholder="Nội dung lời chúc *"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3D4DE] bg-[#FFFAFC] text-xs focus:outline-none focus:ring-2 focus:ring-[#D67A94]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
             />
 
             {wishFeedback && (
@@ -913,7 +939,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             <button
               type="submit"
               disabled={wishSubmitting}
-              className="w-full py-2.5 rounded-xl bg-[#8E3B55] hover:bg-[#A34865] text-white text-xs font-bold tracking-wider uppercase shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-2.5 rounded-xl bg-[#A86274] hover:bg-[#B97385] text-white text-xs font-bold tracking-wider uppercase shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {wishSubmitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-3.5" />}
               <span>Gửi Lời Chúc</span>
@@ -921,19 +947,19 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
             <div className="pt-2 space-y-2 max-h-56 overflow-y-auto">
               {wishesList.map((w, idx) => (
-                <div key={w.id || idx} className="p-3 rounded-2xl bg-[#FDF2F5] border border-[#F7DCE4] text-left space-y-0.5">
-                  <div className="flex items-center justify-between text-xs font-bold text-[#8E3B55]">
+                <div key={w.id || idx} className="p-3 rounded-2xl bg-[#FFF9FA] border border-[#F4E4E9] text-left space-y-0.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#A86274]">
                     <span>{w.senderName}</span>
                     <span>{w.emoji || "❤️"}</span>
                   </div>
-                  <p className="text-[11px] text-[#6B3D4B] leading-relaxed">{w.content}</p>
+                  <p className="text-[11px] text-[#664B52] leading-relaxed">{w.content}</p>
                 </div>
               ))}
             </div>
           </form>
         </section>
 
-        <footer className="px-5 pb-6 text-center text-[11px] text-[#9A6373]">
+        <footer className="px-5 pb-6 text-center text-[11px] text-[#967880]">
           Trân trọng cảm ơn sự hiện diện của quý khách · {groomShort} &amp; {brideShort}
         </footer>
       </div>
