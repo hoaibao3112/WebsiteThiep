@@ -1322,7 +1322,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
         venueName: "Tại Tư Gia Nhà Gái",
         address: "Thôn Đồng Phúc, Xã Đồng Việt, Thành phố Bắc Ninh",
         welcomingTime: "15:30 Chiều (11/11 Bính Ngọ)",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Xã+Đồng+Việt+Bắc+Ninh",
+        mapUrl: "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz",
       },
       {
         id: "gc-ev-2",
@@ -1332,7 +1332,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
         venueName: "Nhà Hàng Rùa Vàng",
         address: "Số 3, Đường Hùng Vương 1, Phường Bắc Giang, Thành phố Bắc Ninh",
         welcomingTime: "09:30 Lễ · 10:00 Tiệc (12/11 Bính Ngọ)",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Nhà+hàng+Rùa+Vàng+Bắc+Giang",
+        mapUrl: "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz",
       },
     ],
     photos: [

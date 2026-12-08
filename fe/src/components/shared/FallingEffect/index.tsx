@@ -82,7 +82,12 @@ export const FallingEffect: React.FC<FallingEffectProps> = ({
         ? ["#FFFFFF", "#E0F2FE", "#BAE6FD"]
         : ["#38BDF8", "#F472B6", "#FBBF24", "#34D399"]; // Balloon
 
-    const maxItems = effect === "SNOW" ? 65 : 38;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      return;
+    }
+
+    const baseMaxItems = effect === "SNOW" ? 65 : 38;
+    const maxItems = width < 640 ? Math.max(14, Math.round(baseMaxItems * 0.45)) : baseMaxItems;
 
     for (let i = 0; i < maxItems; i++) {
       items.push({
@@ -99,6 +104,10 @@ export const FallingEffect: React.FC<FallingEffectProps> = ({
     }
 
     const draw = () => {
+      if (typeof document !== "undefined" && document.hidden) {
+        animationFrameId = requestAnimationFrame(draw);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       items.forEach((item) => {

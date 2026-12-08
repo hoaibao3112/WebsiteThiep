@@ -44,7 +44,12 @@ export const BirthdayView: React.FC<{
           effect={card.openingEffect || "GIFT_BOX"}
           title={`${t("birthdayTitle")} - ${data.celebrantName}`}
           guestName={guestName}
-          onOpenStart={() => setAudioStarted(true)}
+          onOpenStart={() => {
+            setAudioStarted(true);
+            if (typeof window !== "undefined" && (card.isAutoPlay ?? true)) {
+              window.dispatchEvent(new CustomEvent("wedding-card-unlock-audio"));
+            }
+          }}
           onOpened={() => setOpened(true)}
         />
       )}
@@ -64,8 +69,8 @@ export const BirthdayView: React.FC<{
       {!isPreview && (
         <AudioPlayer
           musicUrl={card.musicUrl}
-          autoPlay={(!opened && (card.openingEffect === "WAX_SEAL" || card.openingEffect === "GATE_OPEN" || Boolean(guestName))) ? false : (card.isAutoPlay ?? true)}
-          startOnGesture={(!opened && (card.openingEffect === "WAX_SEAL" || card.openingEffect === "GATE_OPEN" || Boolean(guestName))) ? audioStarted : (card.isAutoPlay ?? true)}
+          autoPlay={card.isAutoPlay ?? true}
+          startOnGesture={card.isAutoPlay ?? true}
         />
       )}
 

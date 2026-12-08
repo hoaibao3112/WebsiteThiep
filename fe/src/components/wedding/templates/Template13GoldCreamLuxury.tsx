@@ -67,11 +67,28 @@ const WISH_EMOJIS = ["💍", "🥂", "❤️", "✨", "🕊️", "💐", "🎉"]
 const HERO_ARCH_MAX_SLIDES = 14;
 const MOBILE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const SECTION_VIEWPORT = { once: true, amount: 0.08 as const };
+const preloadedUrlSet = new Set<string>();
 
-function optimizeGalleryThumb(url: string): string {
+function optimizeGalleryThumb(url: string, width = 800): string {
   if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) return url;
   if (url.includes("/image/upload/f_auto") || url.includes("/image/upload/w_")) return url;
-  return url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_800/");
+  return url.replace("/image/upload/", `/image/upload/f_auto,q_auto:good,w_${width},c_limit/`);
+}
+
+function preloadImageUrls(urls: Array<string | undefined>, width = 800): void {
+  if (typeof window === "undefined" || typeof window.Image === "undefined") return;
+  for (const rawUrl of urls) {
+    if (!rawUrl) continue;
+    const optimized = optimizeGalleryThumb(rawUrl, width);
+    if (preloadedUrlSet.has(optimized)) continue;
+    preloadedUrlSet.add(optimized);
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = optimized;
+    if (typeof img.decode === "function") {
+      void img.decode().catch(() => {});
+    }
+  }
 }
 
 function getCalendarGrid(year: number, monthIndex: number): Array<number | null> {
@@ -84,15 +101,30 @@ function getCalendarGrid(year: number, monthIndex: number): Array<number | null>
 }
 
 /**
- * Hook điều khiển trình chiếu ảnh dùng chung (tự chuyển, vuốt cảm ứng, chọn dấu tròn).
+ * Hook điều khiển trình chiếu ảnh dùng chung (tự chuyển, vuốt cảm ứng, preload ảnh kế tiếp).
  */
-function usePhotoSlider(total: number, intervalMs = 4200) {
+function usePhotoSlider(photos: string[], intervalMs = 4200, preloadWidth = 800) {
+  const total = photos.length;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartXRef = React.useRef<number | null>(null);
 
   const safeIndex = total > 0 ? index % total : 0;
+
+  // Tải trước & giải mã sẵn 2 ảnh kế tiếp và 1 ảnh trước đó để lướt không bị giật/chớp
+  useEffect(() => {
+    if (total <= 1) return;
+    preloadImageUrls(
+      [
+        photos[safeIndex],
+        photos[(safeIndex + 1) % total],
+        photos[(safeIndex + 2) % total],
+        photos[(safeIndex - 1 + total) % total],
+      ],
+      preloadWidth
+    );
+  }, [photos, total, safeIndex, preloadWidth]);
 
   useEffect(() => {
     if (total <= 1 || isPaused) return;
@@ -161,15 +193,16 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
   onSelectPhoto,
 }) => {
   const total = photos.length;
-  const { safeIndex, direction, goTo, interactionHandlers } = usePhotoSlider(total, 4500);
-  const currentUrl = photos[safeIndex] || "";
+  const { safeIndex, direction, goTo, interactionHandlers } = usePhotoSlider(photos, 4500, 900);
+  const rawCurrentUrl = photos[safeIndex] || "";
+  const currentUrl = optimizeGalleryThumb(rawCurrentUrl, 900);
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 26, scale: 0.98 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={SECTION_VIEWPORT}
-      transition={{ duration: 0.6, ease: MOBILE_EASE }}
+      transition={{ duration: 0.45, ease: MOBILE_EASE }}
       className="px-5 pb-6 text-center"
     >
       <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-widest text-[#B67283] shadow-xs -mb-3 relative z-10">
@@ -182,20 +215,23 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
         <div
           data-editable-field="cover-photo"
           data-editable-type="image"
-          onClick={() => currentUrl && onSelectPhoto(currentUrl)}
+          onClick={() => rawCurrentUrl && onSelectPhoto(rawCurrentUrl)}
           {...interactionHandlers}
-          className="relative rounded-t-[180px] rounded-b-2xl overflow-hidden bg-[#FBF4F6] aspect-[3/4] cursor-pointer group select-none"
+          className="relative rounded-t-[180px] rounded-b-2xl overflow-hidden bg-[#FBF4F6] aspect-[3/4] cursor-pointer group select-none touch-pan-y will-change-transform"
         >
-          <AnimatePresence initial={false} custom={direction} mode="popLayout">
+          <AnimatePresence initial={false} custom={direction} mode="sync">
             <motion.img
-              key={`${currentUrl}-${safeIndex}`}
+              key={`${rawCurrentUrl}-${safeIndex}`}
               src={currentUrl}
               alt={alt}
+              loading="eager"
+              decoding="async"
+              fetchPriority={safeIndex === 0 ? "high" : "auto"}
               custom={direction}
-              initial={{ opacity: 0, x: direction * 28, scale: 1.04 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: direction * -28, scale: 0.98 }}
-              transition={{ duration: 0.55, ease: MOBILE_EASE }}
+              initial={{ opacity: 0, x: direction * 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -20 }}
+              transition={{ duration: 0.36, ease: MOBILE_EASE }}
               className="absolute inset-0 w-full h-full object-cover object-top"
             />
           </AnimatePresence>
@@ -228,7 +264,7 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
                   aria-selected={isActive}
                   aria-label={`Chọn ảnh bìa ${idx + 1}`}
                   onClick={(e) => goTo(idx, e)}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer touch-manipulation ${
                     isActive
                       ? "w-6 bg-[#B67283] shadow-2xs"
                       : "w-1.5 bg-[#E9D2DA] hover:bg-[#D494A3]"
@@ -257,27 +293,30 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
   onSelectPhoto,
 }) => {
   const total = photos.length;
-  const { safeIndex, direction, goPrev, goNext, goTo, interactionHandlers } = usePhotoSlider(total, 4200);
-  const currentUrl = photos[safeIndex] || "";
+  const { safeIndex, direction, goPrev, goNext, goTo, interactionHandlers } = usePhotoSlider(photos, 4200, 720);
+  const rawCurrentUrl = photos[safeIndex] || "";
+  const currentUrl = optimizeGalleryThumb(rawCurrentUrl, 720);
 
   return (
     <div
       data-editable-field={editableField}
       data-editable-type="image"
-      onClick={() => currentUrl && onSelectPhoto(currentUrl)}
+      onClick={() => rawCurrentUrl && onSelectPhoto(rawCurrentUrl)}
       {...interactionHandlers}
-      className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] ring-1 ring-[#F2DCE3] cursor-pointer group select-none"
+      className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] ring-1 ring-[#F2DCE3] cursor-pointer group select-none touch-pan-y will-change-transform"
     >
-      <AnimatePresence initial={false} custom={direction} mode="popLayout">
+      <AnimatePresence initial={false} custom={direction} mode="sync">
         <motion.img
-          key={`${currentUrl}-${safeIndex}`}
+          key={`${rawCurrentUrl}-${safeIndex}`}
           src={currentUrl}
           alt={alt}
+          loading="eager"
+          decoding="async"
           custom={direction}
-          initial={{ opacity: 0, x: direction * 28, scale: 1.05 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: direction * -28, scale: 0.98 }}
-          transition={{ duration: 0.55, ease: MOBILE_EASE }}
+          initial={{ opacity: 0, x: direction * 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: direction * -20 }}
+          transition={{ duration: 0.36, ease: MOBILE_EASE }}
           className="absolute inset-0 w-full h-full object-cover object-top"
         />
       </AnimatePresence>
@@ -291,7 +330,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
             type="button"
             onClick={goPrev}
             aria-label="Ảnh trước"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/80 hover:bg-white text-[#A86274] shadow-md backdrop-blur-xs flex items-center justify-center transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/90 hover:bg-white text-[#A86274] shadow-md flex items-center justify-center transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer touch-manipulation"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -300,7 +339,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
             type="button"
             onClick={goNext}
             aria-label="Ảnh tiếp theo"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/80 hover:bg-white text-[#A86274] shadow-md backdrop-blur-xs flex items-center justify-center transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/90 hover:bg-white text-[#A86274] shadow-md flex items-center justify-center transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer touch-manipulation"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -310,7 +349,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="absolute bottom-2.5 inset-x-3 flex items-center justify-between"
           >
-            <span className="px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-xs text-[10px] font-semibold text-white/95">
+            <span className="px-2 py-0.5 rounded-full bg-black/50 text-[10px] font-semibold text-white">
               {safeIndex + 1}/{total}
             </span>
             <div className="flex items-center gap-1.5">
@@ -320,7 +359,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
                   type="button"
                   aria-label={`Xem ảnh ${idx + 1}`}
                   onClick={(e) => goTo(idx, e)}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer touch-manipulation ${
                     idx === safeIndex
                       ? "w-5 bg-white shadow-sm"
                       : "w-1.5 bg-white/55 hover:bg-white/85"
@@ -533,6 +572,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     return matched.length > 0 ? matched : allPhotos;
   }, [allPhotos, galleryTab]);
 
+  // Tải trước các ảnh đầu tiên ngay khi vào thiệp để cuộn xuống là ảnh đã hiện tức thì
+  useEffect(() => {
+    preloadImageUrls([coverPhoto, ...heroArchPhotos.slice(0, 4)], 900);
+    preloadImageUrls([brideAvatar, groomAvatar], 720);
+    preloadImageUrls(allPhotos.slice(0, 4).map((p) => p.url), 560);
+  }, [coverPhoto, heroArchPhotos, brideAvatar, groomAvatar, allPhotos]);
+
   const monogram = `${groomShort.trim().split(/\s+/).pop()?.[0] || "T"} & ${brideShort.trim().split(/\s+/).pop()?.[0] || "L"}`;
 
   const scrollToSection = (id: string) => {
@@ -629,37 +675,32 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       >
         <div className="max-w-[440px] mx-auto bg-[#FFF9FA] shadow-xl relative">
           {/* ── 1. STICKY TOP HEADER + SCROLL PROGRESS BAR ── */}
-          <header className="sticky top-0 z-30 bg-[#FFF9FA]/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
-            <motion.div
-              whileTap={{ scale: 0.94 }}
-              className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs"
-            >
+          <header className="sticky top-0 z-30 bg-[#FFF9FA]/96 border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
+            <div className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs">
               {monogram}
-            </motion.div>
+            </div>
             <div className="flex items-center gap-2">
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.95 }}
                 onClick={() => (isPreview ? onOpenRsvp() : scrollToSection("t13-rsvp"))}
-                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition"
+                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5 cursor-pointer hover:opacity-95 active:scale-95 transition-transform touch-manipulation"
               >
                 <Heart className="size-3 fill-white" />
                 <span>XÁC NHẬN THAM DỰ</span>
-              </motion.button>
-              <motion.button
+              </button>
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
                 aria-label="Mở menu điều hướng"
                 onClick={() => setMenuOpen((v) => !v)}
-                className="p-1.5 rounded-lg text-[#664B52] hover:bg-[#F9EBEF] transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[#664B52] hover:bg-[#F9EBEF] active:scale-95 transition cursor-pointer touch-manipulation"
               >
                 {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-              </motion.button>
+              </button>
             </div>
             <motion.div
               aria-hidden="true"
               style={{ scaleX: scrollProgress }}
-              className="absolute left-0 right-0 bottom-0 h-[2.5px] origin-left bg-gradient-to-r from-[#D494A3] via-[#E5B0BD] to-[#A86274] pointer-events-none"
+              className="absolute left-0 right-0 bottom-0 h-[2.5px] origin-left bg-gradient-to-r from-[#D494A3] via-[#E5B0BD] to-[#A86274] pointer-events-none will-change-transform"
             />
           </header>
 
@@ -667,8 +708,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             <motion.nav
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, ease: MOBILE_EASE }}
-              className="sticky top-[57px] z-20 bg-white/95 backdrop-blur-md border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md"
+              transition={{ duration: 0.2, ease: MOBILE_EASE }}
+              className="sticky top-[57px] z-20 bg-white/98 border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md"
             >
               {[
                 { id: "t13-couple", label: "Cô dâu & Chú rể" },
@@ -682,7 +723,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   key={item.id}
                   type="button"
                   onClick={() => scrollToSection(item.id)}
-                  className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] transition cursor-pointer"
+                  className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] active:scale-[0.98] transition cursor-pointer touch-manipulation"
                 >
                   {item.label}
                 </button>
@@ -736,18 +777,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
             {/* Thẻ Lịch Hồng Berry Bo Tròn */}
             <motion.div
-              initial={{ opacity: 0, y: 22 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.22, ease: MOBILE_EASE }}
+              transition={{ duration: 0.5, delay: 0.16, ease: MOBILE_EASE }}
               className="relative mt-6 pt-4"
             >
-              <motion.div
-                animate={{ scale: [1, 1.08, 1] }}
-                transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center"
-              >
+              <div className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center">
                 <Heart className="size-4 fill-[#D494A3] text-[#D494A3]" />
-              </motion.div>
+              </div>
               <div className="bg-[#A86274] text-[#FDF4F6] rounded-3xl px-5 pt-8 pb-5 shadow-xl border border-[#C68495]">
                 <p className="text-[10px] tracking-[0.2em] uppercase text-[#F8E6EC] mb-1">
                   ĐÁM CƯỚI CỦA CHÚNG MÌNH DIỄN RA VÀO
@@ -768,13 +805,9 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                     return (
                       <div key={day} className="flex items-center justify-center h-7">
                         {isHighlighted ? (
-                          <motion.span
-                            animate={{ scale: [1, 1.1, 1] }}
-                            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-                            className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70"
-                          >
+                          <span className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70">
                             {day}
-                          </motion.span>
+                          </span>
                         ) : (
                           <span className="text-[#FDF5F7]/90">{day}</span>
                         )}
@@ -916,7 +949,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 </p>
               </div>
               <a
-                href={bridePartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bridePartyEvent?.address || brideAddress)}`}
+                href={bridePartyEvent?.mapUrl || "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
@@ -965,7 +998,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 </p>
               </div>
               <a
-                href={groomPartyEvent?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(groomPartyEvent?.address || "Nhà hàng Rùa Vàng Bắc Ninh")}`}
+                href={groomPartyEvent?.mapUrl || "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
@@ -1057,25 +1090,20 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
               <div className="grid grid-cols-2 gap-2.5">
                 {filteredPhotos.slice(0, visiblePhotoCount).map((photo, idx) => (
-                  <motion.button
+                  <button
                     key={photo.id || idx}
                     type="button"
-                    initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.04 }}
-                    transition={{ duration: 0.42, delay: (idx % 4) * 0.05, ease: MOBILE_EASE }}
-                    whileTap={{ scale: 0.96 }}
                     onClick={() => onSelectPhoto(photo.url)}
-                    className="aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 border border-[#F4E4E9] shadow-xs cursor-pointer group"
+                    className="aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] border border-[#F4E4E9] shadow-xs cursor-pointer group active:scale-[0.97] transition-transform duration-200 touch-manipulation"
                   >
                     <img
-                      src={optimizeGalleryThumb(photo.url)}
+                      src={optimizeGalleryThumb(photo.url, 560)}
                       alt={photo.caption || `Ảnh cưới ${idx + 1}`}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                      loading={idx < 4 ? "eager" : "lazy"}
                       decoding="async"
                     />
-                  </motion.button>
+                  </button>
                 ))}
               </div>
 
@@ -1268,17 +1296,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <Gift className="size-4 text-[#D494A3]" />
               <span>HỘP MỪNG CƯỚI</span>
             </h3>
-            <motion.button
+            <button
               type="button"
               onClick={onOpenGift}
               aria-label="Mở hộp mừng cưới VietQR"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              whileTap={{ scale: 0.94 }}
-              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 transition cursor-pointer"
+              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer touch-manipulation"
             >
               <Gift className="size-12 stroke-[1.75]" />
-            </motion.button>
+            </button>
             <p className="text-[11px] text-[#967880]">Bấm vào hộp quà để xem thông tin mừng cưới</p>
           </div>
         </motion.section>

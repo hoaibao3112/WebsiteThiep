@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, Gift, UserCheck, MessageSquare, X } from "lucide-react";
+import { Gift, UserCheck, MessageSquare, X } from "lucide-react";
 import type { CardDetail } from "@/types/card.types";
 import type { CanvasElement } from "@/types/canvas.types";
 import { CanvasElementContent } from "./CanvasElementContent";
@@ -10,6 +10,7 @@ import { canvasElementStyle, canvasElementAnimationClass, readRecord, safeCanvas
 import { RsvpFormModal } from "@/components/shared/RsvpFormModal";
 import { GiftQrBoxModal } from "@/components/shared/GiftQrBoxModal";
 import { GuestbookSection } from "@/components/shared/GuestbookSection";
+import { AudioPlayer } from "@/components/shared/AudioPlayer";
 
 interface CanvasCardViewProps {
   card: CardDetail;
@@ -39,10 +40,15 @@ export function CanvasCardView({ card, guestName, guestPhone, guestCode }: Canva
   const effect = typeof data.canvasFallingEffect === "string"
     ? data.canvasFallingEffect
     : typeof legacyCanvas.fallingEffect === "string" ? legacyCanvas.fallingEffect : "none";
+  const canvasDoc = readRecord(data.canvasDocument);
+  const resolvedMusicUrl =
+    card.musicUrl ||
+    (typeof data.musicUrl === "string" && data.musicUrl.trim() ? data.musicUrl : undefined) ||
+    (typeof legacyCanvas.musicUrl === "string" && legacyCanvas.musicUrl.trim() ? legacyCanvas.musicUrl : undefined) ||
+    (typeof canvasDoc.musicUrl === "string" && canvasDoc.musicUrl.trim() ? canvasDoc.musicUrl : undefined) ||
+    "/music/le-duong.mp3";
   const containerRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [scale, setScale] = useState(1);
-  const [playing, setPlaying] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const [wishesOpen, setWishesOpen] = useState(false);
@@ -56,16 +62,6 @@ export function CanvasCardView({ card, guestName, guestPhone, guestCode }: Canva
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (!card.musicUrl) return;
-    const audio = new Audio(card.musicUrl);
-    audio.loop = true;
-    audioRef.current = audio;
-    const play = () => { void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false)); };
-    if (card.isAutoPlay) window.addEventListener("pointerdown", play, { once: true });
-    return () => { audio.pause(); audioRef.current = null; window.removeEventListener("pointerdown", play); };
-  }, [card.musicUrl, card.isAutoPlay]);
 
   useEffect(() => {
     if (!wishesOpen) return;
@@ -95,7 +91,11 @@ export function CanvasCardView({ card, guestName, guestPhone, guestCode }: Canva
       {data.showGiftQR !== false && <button type="button" onClick={() => setGiftOpen(true)} className="flex min-h-11 items-center gap-2 rounded-full px-3 hover:bg-stone-100"><Gift className="size-4" />Mừng cưới</button>}
       {data.showRSVP !== false && <button type="button" onClick={() => setRsvpOpen(true)} className="flex min-h-11 items-center gap-2 rounded-full px-3 hover:bg-stone-100"><UserCheck className="size-4" />Xác nhận</button>}
     </nav>}
-    {card.musicUrl && <button type="button" aria-label={playing ? "Tắt nhạc" : "Bật nhạc"} onClick={() => { const audio = audioRef.current; if (!audio) return; if (playing) { audio.pause(); setPlaying(false); } else { void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false)); } }} className="fixed bottom-24 right-4 z-40 flex size-11 items-center justify-center rounded-full bg-stone-900 text-white shadow-lg">{playing ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}</button>}
+    <AudioPlayer
+      musicUrl={resolvedMusicUrl}
+      autoPlay={card.isAutoPlay ?? true}
+      startOnGesture={card.isAutoPlay ?? true}
+    />
     <RsvpFormModal isOpen={rsvpOpen} onClose={() => setRsvpOpen(false)} cardId={card.id} defaultGuestName={guestName} defaultGuestPhone={guestPhone} guestCode={guestCode} primaryColor={card.primaryColor} />
     <GiftQrBoxModal isOpen={giftOpen} onClose={() => setGiftOpen(false)} bankingPrimary={card.bankingPrimary} bankingSecondary={card.bankingSecondary} primaryColor={card.primaryColor} />
     {wishesOpen && <dialog open aria-label="Lời chúc mừng" className="fixed inset-0 z-50 m-auto max-h-[85dvh] w-[min(95vw,32rem)] overflow-auto rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-black/10">

@@ -41,6 +41,11 @@ describe("Template13GoldCreamLuxury Suite", () => {
     expect(container.textContent).toContain("Vũ Thị Lành");
     expect(container.textContent).toContain("Nhà Hàng Rùa Vàng");
     expect(container.textContent).toContain("Thôn Đồng Phúc");
+
+    const mapLinks = screen.getAllByRole("link", { name: /Chỉ Đường/i });
+    expect(mapLinks).toHaveLength(2);
+    expect(mapLinks[0]).toHaveAttribute("href", "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz");
+    expect(mapLinks[1]).toHaveAttribute("href", "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz");
   });
 
   it("filters photo gallery by Studio and Outdoor tabs and opens photo on click", () => {

@@ -95,7 +95,7 @@ export function LiveCardPreviewModal({
     draft?.musicUrl ||
     categoryData?.musicUrl ||
     categoryData?.canvasDocument?.musicUrl ||
-    "";
+    "/music/le-duong.mp3";
 
   // Check envelope & opening effect configuration
   const envelopeConfig =
@@ -104,7 +104,7 @@ export function LiveCardPreviewModal({
   const openingEffect = (draft?.openingEffect as OpeningEffectType) || (hasEnvelope ? "WAX_SEAL" : "NONE");
   const shouldShowOpeningOverlay = Boolean(openingEffect && openingEffect !== "NONE" && !envelopeOpened);
 
-  // Auto setup audio
+  // Auto setup audio (phát ngay hoặc tự phát ngay khi chạm/mở thiệp)
   useEffect(() => {
     if (!isOpen) {
       if (audioRef.current) {
@@ -114,20 +114,37 @@ export function LiveCardPreviewModal({
       return;
     }
 
-    if (musicUrl) {
-      const audio = new Audio(musicUrl);
-      audio.loop = true;
-      audioRef.current = audio;
+    const audio = new Audio(musicUrl);
+    audio.loop = true;
+    audioRef.current = audio;
 
-      if (draft?.isAutoPlay !== false) {
-        audio
-          .play()
-          .then(() => setIsPlayingMusic(true))
-          .catch(() => setIsPlayingMusic(false));
-      }
+    const unlockAndPlay = () => {
+      if (!audioRef.current || draft?.isAutoPlay === false) return;
+      audioRef.current
+        .play()
+        .then(() => {
+          setIsPlayingMusic(true);
+          window.removeEventListener("mousedown", unlockAndPlay, true);
+          window.removeEventListener("touchend", unlockAndPlay, true);
+          window.removeEventListener("click", unlockAndPlay, true);
+          window.removeEventListener("keydown", unlockAndPlay, true);
+        })
+        .catch(() => setIsPlayingMusic(false));
+    };
+
+    if (draft?.isAutoPlay !== false) {
+      unlockAndPlay();
+      window.addEventListener("mousedown", unlockAndPlay, { capture: true, passive: true });
+      window.addEventListener("touchend", unlockAndPlay, { capture: true, passive: true });
+      window.addEventListener("click", unlockAndPlay, { capture: true });
+      window.addEventListener("keydown", unlockAndPlay, { capture: true });
     }
 
     return () => {
+      window.removeEventListener("mousedown", unlockAndPlay, true);
+      window.removeEventListener("touchend", unlockAndPlay, true);
+      window.removeEventListener("click", unlockAndPlay, true);
+      window.removeEventListener("keydown", unlockAndPlay, true);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -461,6 +478,11 @@ export function LiveCardPreviewModal({
                       envelopeConfig={envelopeConfig}
                       weddingData={categoryData}
                       guestName={simulatedGuestName}
+                      onOpenStart={() => {
+                        if (audioRef.current && draft?.isAutoPlay !== false) {
+                          audioRef.current.play().then(() => setIsPlayingMusic(true)).catch(() => {});
+                        }
+                      }}
                       onOpened={() => setEnvelopeOpened(true)}
                     />
                   </div>

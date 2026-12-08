@@ -23,6 +23,8 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   const soundRef = useRef<Howl | null>(null);
   const userGestureAttachedRef = useRef(false);
   const userPausedRef = useRef(false);
+  const isPlayingRef = useRef(false);
+  const prevAutoEnabledRef = useRef(Boolean(autoPlay || startOnGesture));
   const autoPlayRef = useRef(autoPlay);
   const startOnGestureRef = useRef(startOnGesture);
 
@@ -41,10 +43,12 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         soundRef.current.play();
       }
       if (soundRef.current.playing()) {
+        isPlayingRef.current = true;
         setIsPlaying(true);
         setShowPrompt(false);
       }
     } catch {
+      isPlayingRef.current = false;
       setIsPlaying(false);
     }
   }, []);
@@ -54,8 +58,10 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
     userPausedRef.current = true;
     try {
       soundRef.current.pause();
+      isPlayingRef.current = false;
       setIsPlaying(false);
     } catch {
+      isPlayingRef.current = false;
       setIsPlaying(false);
     }
   }, []);
@@ -65,8 +71,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
 
     const removeGestureListeners = () => {
       if (userGestureAttachedRef.current && typeof window !== "undefined") {
-        window.removeEventListener("pointerdown", handleFirstUserGesture, true);
-        window.removeEventListener("touchstart", handleFirstUserGesture, true);
+        window.removeEventListener("mousedown", handleFirstUserGesture, true);
         window.removeEventListener("touchend", handleFirstUserGesture, true);
         window.removeEventListener("click", handleFirstUserGesture, true);
         window.removeEventListener("keydown", handleFirstUserGesture, true);
@@ -79,7 +84,12 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         removeGestureListeners();
         return;
       }
-      if (soundRef.current && !soundRef.current.playing() && (autoPlayRef.current || startOnGestureRef.current)) {
+      if (
+        soundRef.current &&
+        !isPlayingRef.current &&
+        !soundRef.current.playing() &&
+        (autoPlayRef.current || startOnGestureRef.current)
+      ) {
         try {
           soundRef.current.play();
         } catch {
@@ -90,7 +100,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
 
     const handleUnlockEvent = () => {
       if (userPausedRef.current) return;
-      if (soundRef.current && !soundRef.current.playing()) {
+      if (soundRef.current && !isPlayingRef.current && !soundRef.current.playing()) {
         try {
           soundRef.current.play();
         } catch {
@@ -100,6 +110,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
     };
 
     try {
+      isPlayingRef.current = false;
       soundRef.current = new Howl({
         src: [url],
         html5: true,
@@ -108,23 +119,34 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         preload: true,
         onplay: () => {
           if (!isCancelled) {
+            isPlayingRef.current = true;
             setIsPlaying(true);
             setShowPrompt(false);
             removeGestureListeners();
           }
         },
         onpause: () => {
-          if (!isCancelled) setIsPlaying(false);
+          if (!isCancelled) {
+            isPlayingRef.current = false;
+            setIsPlaying(false);
+          }
         },
         onstop: () => {
-          if (!isCancelled) setIsPlaying(false);
+          if (!isCancelled) {
+            isPlayingRef.current = false;
+            setIsPlaying(false);
+          }
         },
         onloaderror: () => {
-          if (!isCancelled) setIsPlaying(false);
+          if (!isCancelled) {
+            isPlayingRef.current = false;
+            setIsPlaying(false);
+          }
         },
         onplayerror: () => {
           // Trình duyệt chặn autoplay âm thanh (Browser Autoplay Policy)
           if (!isCancelled) {
+            isPlayingRef.current = false;
             setIsPlaying(false);
             setShowPrompt(true);
           }
@@ -136,15 +158,18 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         try {
           soundRef.current.play();
           if (soundRef.current.playing()) {
+            isPlayingRef.current = true;
             setIsPlaying(true);
             setShowPrompt(false);
           }
         } catch {
+          isPlayingRef.current = false;
           setIsPlaying(false);
           setShowPrompt(true);
         }
       }
     } catch {
+      isPlayingRef.current = false;
       setIsPlaying(false);
       setShowPrompt(true);
     }
@@ -152,8 +177,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
     if (typeof window !== "undefined") {
       window.addEventListener("wedding-card-unlock-audio", handleUnlockEvent);
       if (autoPlayRef.current || startOnGestureRef.current) {
-        window.addEventListener("pointerdown", handleFirstUserGesture, { capture: true, passive: true });
-        window.addEventListener("touchstart", handleFirstUserGesture, { capture: true, passive: true });
+        window.addEventListener("mousedown", handleFirstUserGesture, { capture: true, passive: true });
         window.addEventListener("touchend", handleFirstUserGesture, { capture: true, passive: true });
         window.addEventListener("click", handleFirstUserGesture, { capture: true });
         window.addEventListener("keydown", handleFirstUserGesture, { capture: true });
@@ -163,6 +187,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
 
     return () => {
       isCancelled = true;
+      isPlayingRef.current = false;
       removeGestureListeners();
       if (typeof window !== "undefined") {
         window.removeEventListener("wedding-card-unlock-audio", handleUnlockEvent);
@@ -176,7 +201,11 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   }, [url]);
 
   useEffect(() => {
-    if ((autoPlay || startOnGesture) && !userPausedRef.current && soundRef.current && !soundRef.current.playing()) {
+    const isAutoEnabled = Boolean(autoPlay || startOnGesture);
+    const wasAutoEnabled = prevAutoEnabledRef.current;
+    prevAutoEnabledRef.current = isAutoEnabled;
+
+    if (!wasAutoEnabled && isAutoEnabled && !userPausedRef.current && soundRef.current && !isPlayingRef.current && !soundRef.current.playing()) {
       try {
         soundRef.current.play();
       } catch {
