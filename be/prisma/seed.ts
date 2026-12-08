@@ -221,11 +221,11 @@ async function main() {
     },
     {
       slug: "wedding-gold-cream-luxury",
-      name: "Hoàng Kim Kem Sang Trọng — Gold Cream Luxury",
+      name: "Hồng Phấn Nhẹ Nhàng — Soft Blush Luxury",
       category: "WEDDING" as const,
       thumbnailUrl: "/images/demo/templates/t13-gold-cream/photo-25.webp",
       isPremium: false,
-      configJson: { themeColor: "#B88B36", fontFamily: "Quicksand", style: "Gold Cream Luxury" },
+      configJson: { themeColor: "#C86B85", fontFamily: "Quicksand", style: "Soft Blush Luxury" },
     },
 
     // ── MẪU CŨ ──

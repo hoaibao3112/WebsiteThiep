@@ -1261,7 +1261,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
     fallingEffect: "HEART",
     musicUrl: "/music/ngay-dau-tien.mp3",
     isAutoPlay: true,
-    primaryColor: "#B88B36",
+    primaryColor: "#C86B85",
     fontFamily: "Quicksand",
     greetingMessage: "Trân trọng kính mời quý khách đến dự lễ thành hôn và chung vui cùng gia đình chúng tôi!",
     template: { slug: "wedding-gold-cream-luxury" },
