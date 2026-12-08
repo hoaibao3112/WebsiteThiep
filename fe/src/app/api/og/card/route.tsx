@@ -255,12 +255,16 @@ export async function GET(req: NextRequest) {
             <div
               style={{
                 color: "#F6E4C4",
-                fontSize: "36px",
+                fontSize: coupleNames.length > 26 ? "30px" : "36px",
                 fontWeight: 700,
                 letterSpacing: "2px",
                 textTransform: "uppercase",
                 marginBottom: "18px",
+                maxWidth: "960px",
                 display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                textAlign: "center",
                 textShadow: "0 2px 8px rgba(0,0,0,0.5)",
               }}
             >
