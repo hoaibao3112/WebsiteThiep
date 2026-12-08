@@ -682,12 +682,48 @@ function EditCardContent() {
   }, []);
 
   const handleApplyQuickFill = useCallback((data: QuickFillData) => {
-    if (data.groomName) setGroomName(data.groomName);
+    const extractShortName = (full: string) => {
+      const parts = full.trim().split(/\s+/);
+      return parts.length >= 2 ? parts.slice(-2).join(" ") : parts[0] || "";
+    };
+
+    if (data.groomName) {
+      setGroomName(data.groomName);
+      setGroomShort(extractShortName(data.groomName));
+    }
     if (data.groomFather) setGroomFather(data.groomFather);
     if (data.groomMother) setGroomMother(data.groomMother);
-    if (data.brideName) setBrideName(data.brideName);
+    if (data.brideName) {
+      setBrideName(data.brideName);
+      setBrideShort(extractShortName(data.brideName));
+    }
     if (data.brideFather) setBrideFather(data.brideFather);
     if (data.brideMother) setBrideMother(data.brideMother);
+
+    // Đồng bộ trực tiếp vào categoryDataRef.current để persistCard và VisualCardEditor nhận tên mới ngay lập tức
+    const prevCat = (categoryDataRef.current || {}) as Record<string, any>;
+    categoryDataRef.current = {
+      ...prevCat,
+      cardCategory: prevCat.cardCategory || category,
+      groom: {
+        ...(prevCat.groom || {}),
+        ...(data.groomName ? { fullName: data.groomName, shortName: extractShortName(data.groomName) } : {}),
+        parents: {
+          ...(prevCat.groom?.parents || {}),
+          ...(data.groomFather ? { fatherName: data.groomFather } : {}),
+          ...(data.groomMother ? { motherName: data.groomMother } : {}),
+        },
+      },
+      bride: {
+        ...(prevCat.bride || {}),
+        ...(data.brideName ? { fullName: data.brideName, shortName: extractShortName(data.brideName) } : {}),
+        parents: {
+          ...(prevCat.bride?.parents || {}),
+          ...(data.brideFather ? { fatherName: data.brideFather } : {}),
+          ...(data.brideMother ? { motherName: data.brideMother } : {}),
+        },
+      },
+    } as CardDetail["categoryData"];
 
     if (data.eventDate) {
       const hour = parseInt(data.eventHour || "10", 10);
