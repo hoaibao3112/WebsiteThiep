@@ -19,18 +19,27 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   startOnGesture = true,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
   const soundRef = useRef<Howl | null>(null);
   const userGestureAttachedRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const autoPlayRef = useRef(autoPlay);
+  const startOnGestureRef = useRef(startOnGesture);
+
+  useEffect(() => {
+    autoPlayRef.current = autoPlay;
+    startOnGestureRef.current = startOnGesture;
+  }, [autoPlay, startOnGesture]);
 
   const url = musicUrl && musicUrl.trim() !== "" ? musicUrl : DEFAULT_WEDDING_SONG;
 
   const playMusic = useCallback(() => {
     if (!soundRef.current) return;
+    userPausedRef.current = false;
     try {
-      const playPromise = soundRef.current.play();
-      // Nếu Howl trả về play ID và audio đã unlock
+      if (!soundRef.current.playing()) {
+        soundRef.current.play();
+      }
       if (soundRef.current.playing()) {
         setIsPlaying(true);
         setShowPrompt(false);
@@ -42,6 +51,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
 
   const pauseMusic = useCallback(() => {
     if (!soundRef.current) return;
+    userPausedRef.current = true;
     try {
       soundRef.current.pause();
       setIsPlaying(false);
@@ -52,6 +62,42 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
 
   useEffect(() => {
     let isCancelled = false;
+
+    const removeGestureListeners = () => {
+      if (userGestureAttachedRef.current && typeof window !== "undefined") {
+        window.removeEventListener("pointerdown", handleFirstUserGesture, true);
+        window.removeEventListener("touchstart", handleFirstUserGesture, true);
+        window.removeEventListener("touchend", handleFirstUserGesture, true);
+        window.removeEventListener("click", handleFirstUserGesture, true);
+        window.removeEventListener("keydown", handleFirstUserGesture, true);
+        userGestureAttachedRef.current = false;
+      }
+    };
+
+    const handleFirstUserGesture = () => {
+      if (userPausedRef.current) {
+        removeGestureListeners();
+        return;
+      }
+      if (soundRef.current && !soundRef.current.playing() && (autoPlayRef.current || startOnGestureRef.current)) {
+        try {
+          soundRef.current.play();
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    const handleUnlockEvent = () => {
+      if (userPausedRef.current) return;
+      if (soundRef.current && !soundRef.current.playing()) {
+        try {
+          soundRef.current.play();
+        } catch {
+          // ignore
+        }
+      }
+    };
 
     try {
       soundRef.current = new Howl({
@@ -64,6 +110,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
           if (!isCancelled) {
             setIsPlaying(true);
             setShowPrompt(false);
+            removeGestureListeners();
           }
         },
         onpause: () => {
@@ -85,10 +132,9 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
       });
 
       // Thử phát ngay lập tức nếu autoPlay = true
-      if (autoPlay || startOnGesture) {
+      if (autoPlayRef.current) {
         try {
-          const playId = soundRef.current.play();
-          // Kiểm tra xem trình duyệt có chặn không
+          soundRef.current.play();
           if (soundRef.current.playing()) {
             setIsPlaying(true);
             setShowPrompt(false);
@@ -103,40 +149,14 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
       setShowPrompt(true);
     }
 
-    // Global listener để tự động phát nhạc ngay khi người dùng tương tác lần đầu
-    const handleFirstUserGesture = () => {
-      setHasInteracted(true);
-      setShowPrompt(false);
-      if (soundRef.current && !soundRef.current.playing() && (autoPlay || startOnGesture)) {
-        try {
-          soundRef.current.play();
-        } catch {
-          // ignore
-        }
-      }
-      removeGestureListeners();
-    };
-
-    const removeGestureListeners = () => {
-      if (userGestureAttachedRef.current && typeof window !== "undefined") {
-        window.removeEventListener("pointerdown", handleFirstUserGesture);
-        window.removeEventListener("touchstart", handleFirstUserGesture);
-        window.removeEventListener("touchend", handleFirstUserGesture);
-        window.removeEventListener("click", handleFirstUserGesture);
-        window.removeEventListener("scroll", handleFirstUserGesture);
-        window.removeEventListener("keydown", handleFirstUserGesture);
-        userGestureAttachedRef.current = false;
-      }
-    };
-
-    if (autoPlay || startOnGesture) {
-      if (typeof window !== "undefined") {
-        window.addEventListener("pointerdown", handleFirstUserGesture, { once: true, passive: true });
-        window.addEventListener("touchstart", handleFirstUserGesture, { once: true, passive: true });
-        window.addEventListener("touchend", handleFirstUserGesture, { once: true, passive: true });
-        window.addEventListener("click", handleFirstUserGesture, { once: true });
-        window.addEventListener("scroll", handleFirstUserGesture, { once: true, passive: true });
-        window.addEventListener("keydown", handleFirstUserGesture, { once: true });
+    if (typeof window !== "undefined") {
+      window.addEventListener("wedding-card-unlock-audio", handleUnlockEvent);
+      if (autoPlayRef.current || startOnGestureRef.current) {
+        window.addEventListener("pointerdown", handleFirstUserGesture, { capture: true, passive: true });
+        window.addEventListener("touchstart", handleFirstUserGesture, { capture: true, passive: true });
+        window.addEventListener("touchend", handleFirstUserGesture, { capture: true, passive: true });
+        window.addEventListener("click", handleFirstUserGesture, { capture: true });
+        window.addEventListener("keydown", handleFirstUserGesture, { capture: true });
         userGestureAttachedRef.current = true;
       }
     }
@@ -144,13 +164,26 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
     return () => {
       isCancelled = true;
       removeGestureListeners();
+      if (typeof window !== "undefined") {
+        window.removeEventListener("wedding-card-unlock-audio", handleUnlockEvent);
+      }
       try {
         soundRef.current?.unload();
       } catch {
         // ignore
       }
     };
-  }, [url, autoPlay, startOnGesture]);
+  }, [url]);
+
+  useEffect(() => {
+    if ((autoPlay || startOnGesture) && !userPausedRef.current && soundRef.current && !soundRef.current.playing()) {
+      try {
+        soundRef.current.play();
+      } catch {
+        // ignore
+      }
+    }
+  }, [autoPlay, startOnGesture]);
 
   const togglePlay = () => {
     if (!soundRef.current) return;

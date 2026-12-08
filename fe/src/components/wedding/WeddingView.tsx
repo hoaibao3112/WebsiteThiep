@@ -154,7 +154,12 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
           envelopeConfig={envelopeConfig}
           weddingData={data}
           guestName={activeGuestName}
-          onOpenStart={() => setAudioStarted(true)}
+          onOpenStart={() => {
+            setAudioStarted(true);
+            if (typeof window !== "undefined" && (card.isAutoPlay ?? true)) {
+              window.dispatchEvent(new CustomEvent("wedding-card-unlock-audio"));
+            }
+          }}
           onOpened={() => setOpened(true)}
         />
       )}
@@ -176,8 +181,8 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
         <>
           <AudioPlayer
             musicUrl={card.musicUrl}
-            autoPlay={shouldShowOpening ? false : (card.isAutoPlay ?? true)}
-            startOnGesture={shouldShowOpening ? audioStarted : (card.isAutoPlay ?? true)}
+            autoPlay={card.isAutoPlay ?? true}
+            startOnGesture={card.isAutoPlay ?? true}
           />
           <FloatingCelebrationWidget primaryColor={primaryColor} />
           {/* 3. NÚT ĐỔI NGÔN NGỮ FLOATING TRÊN ĐẦU THIỆP */}
