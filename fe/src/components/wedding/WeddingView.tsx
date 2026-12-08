@@ -121,13 +121,22 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
       Boolean(effectiveSlug)
     );
 
+  const SCRIPT_FONTS = new Set(["Great Vibes", "Alex Brush", "Dancing Script", "Aquarelle"]);
+  const resolvedBodyFont =
+    card.fontFamily && !SCRIPT_FONTS.has(card.fontFamily)
+      ? card.fontFamily
+      : scene?.tokens.bodyFont ||
+        (config?.defaultFontFamily && !SCRIPT_FONTS.has(config.defaultFontFamily)
+          ? config.defaultFontFamily
+          : "Quicksand");
+
   return (
     <div
       data-template-variant={variant}
       data-scene-template={scene?.templateSlug}
       className={`relative min-h-screen font-sans ${isPreview ? "overflow-hidden" : "overflow-x-hidden"} selection:bg-amber-200`}
       style={{
-        fontFamily: card.fontFamily || scene?.tokens.bodyFont || config?.defaultFontFamily || "inherit",
+        fontFamily: resolvedBodyFont,
         backgroundColor: scene?.background.color || "#fffdf8",
         "--wedding-scene-primary": scene?.tokens.primary || primaryColor,
         "--wedding-scene-secondary": scene?.tokens.secondary || "#f4e8d0",

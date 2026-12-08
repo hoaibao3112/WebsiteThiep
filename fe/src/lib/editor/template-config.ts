@@ -68,7 +68,7 @@ export const TEMPLATE_CONFIGS: Record<string, TemplateConfig> = {
     variant: "wedding-sweet-editorial-romance",
     label: "Sweet Pink Lãng Mạn",
     defaultPrimaryColor: "#B84A39",
-    defaultFontFamily: "Great Vibes",
+    defaultFontFamily: "Quicksand",
     sections: ["hero", "countdown", "parents", "map", "about", "calendar", "timeline", "rsvp", "gift"],
   },
   "wedding-crimson-wine-marsala": {
