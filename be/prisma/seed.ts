@@ -219,6 +219,14 @@ async function main() {
       isPremium: true,
       configJson: { themeColor: "#3B523B", fontFamily: "Playfair Display", style: "Sage Garden Frosted Glass Botanical" },
     },
+    {
+      slug: "wedding-gold-cream-luxury",
+      name: "Hoàng Kim Kem Sang Trọng — Gold Cream Luxury",
+      category: "WEDDING" as const,
+      thumbnailUrl: "/images/demo/templates/t13-gold-cream/photo-25.webp",
+      isPremium: false,
+      configJson: { themeColor: "#B88B36", fontFamily: "Quicksand", style: "Gold Cream Luxury" },
+    },
 
     // ── MẪU CŨ ──
     {

@@ -41,6 +41,7 @@ export const PhotoSchema = z.object({
   thumbUrl: z.union([StoredImageUrlSchema, z.literal("")]).nullable().optional(),
   caption: z.string().trim().max(200).nullable().optional(),
   isCover: z.boolean().nullable().optional(),
+  category: z.enum(["ALL", "STUDIO", "OUTDOOR"]).nullable().optional(),
 });
 
 const DraftEventSchema = z.object({
@@ -79,6 +80,7 @@ const DraftPersonSchema = z.object({
 const DraftCategoryDataSchema = z.discriminatedUnion("cardCategory", [
   z.object({
     cardCategory: z.literal("WEDDING"),
+    ceremonyAnnouncementType: z.enum(["VU_QUY", "TAN_HON", "THANH_HON"]).nullable().optional(),
     heroSubtitle: z.string().trim().max(200).nullable().optional(),
     headerSubtitle: z.string().trim().max(200).nullable().optional(),
     headerDate: z.string().trim().max(50).nullable().optional(),
@@ -108,7 +110,7 @@ const DraftCategoryDataSchema = z.discriminatedUnion("cardCategory", [
     }).optional(),
     weddingPass: WeddingPassSchema.optional(),
     events: z.array(DraftEventSchema).max(10).default([]),
-    photos: z.array(PhotoSchema).max(50).optional(),
+    photos: z.array(PhotoSchema).max(150).optional(),
     album3d: Album3DConfigSchema.optional(),
     canvas: CanvasDocumentSchema.optional(),
     canvasElements: z.array(CanvasElementSchema).max(300).optional(),
@@ -240,7 +242,7 @@ const CommonDraftFields = {
     preload: z.enum(["none", "metadata", "auto"]).default("metadata"),
     lazyLoad: z.boolean().default(true),
   }).nullable().optional(),
-  photos: z.array(PhotoSchema).max(50).default([]),
+  photos: z.array(PhotoSchema).max(150).default([]),
   events: z.array(DraftEventSchema).max(10).default([]),
   data: DraftCategoryDataSchema.optional().default({ cardCategory: "WEDDING" }),
   expectedUpdatedAt: z.union([z.string(), z.date()]).optional(),

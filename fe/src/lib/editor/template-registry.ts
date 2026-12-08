@@ -73,6 +73,7 @@ const REGISTRY: Record<string, readonly EditorField[]> = {
   "wedding-nha-co-hy": WEDDING_FIELDS,
   "wedding-sage-garden-glass": WEDDING_FIELDS,
   "wedding-royal-crimson-velvet": WEDDING_FIELDS,
+  "wedding-gold-cream-luxury": WEDDING_FIELDS,
   // CÁC MẪU CŨ VÀ KHÁC
   "wedding-minimalist-gold": WEDDING_FIELDS,
   "wedding-hong-xanh-luxury": WEDDING_FIELDS,

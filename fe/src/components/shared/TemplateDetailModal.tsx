@@ -257,6 +257,24 @@ const TEMPLATE_REFERENCE_PARTS: Record<
       },
     ],
   },
+  "wedding-gold-cream-luxury": {
+    groom: "Văn Thái",
+    bride: "Thị Lành",
+    date: "20.12.2026",
+    venue: "Nhà hàng Rùa Vàng & Tư gia, TP. Bắc Ninh",
+    parts: [
+      {
+        label: "Phần 1: Save The Date & Lịch Đỏ Đô",
+        url: "/images/demo/templates/t13-gold-cream/photo-25.webp",
+        desc: "Header Save The Date vàng kim, thẻ lịch Đỏ Đô bo tròn hiển thị ngày Âm lịch và 4 ô đếm ngược.",
+      },
+      {
+        label: "Phần 2: Tiệc 2 Gia Đình, Album & RSVP",
+        url: "/images/demo/templates/t13-gold-cream/photo-24.webp",
+        desc: "Thông tin hai họ, bộ lọc ảnh Studio/Ngoại cảnh, Sổ xác nhận RSVP và Sổ lưu bút trực tuyến.",
+      },
+    ],
+  },
 };
 
 export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({

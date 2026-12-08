@@ -23,10 +23,12 @@ export interface PhotoItem {
   thumbUrl?: string;
   caption?: string;
   isCover?: boolean;
+  category?: "ALL" | "STUDIO" | "OUTDOOR";
 }
 
 export interface WeddingDataPayload extends CanvasCategoryData {
   cardCategory: "WEDDING";
+  ceremonyAnnouncementType?: "VU_QUY" | "TAN_HON" | "THANH_HON";
   heroSubtitle?: string;
   headerSubtitle?: string;
   headerDate?: string;

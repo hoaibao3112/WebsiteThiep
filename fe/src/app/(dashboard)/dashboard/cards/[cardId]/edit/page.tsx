@@ -202,6 +202,15 @@ const TEMPLATE_PRESETS = [
     font: "Playfair Display",
     bg: "/images/demo/templates/t12-royal-crimson/cover.jpg",
   },
+  {
+    id: "wedding-gold-cream-luxury",
+    name: "Hoàng Kim Kem",
+    category: "WEDDING",
+    tag: "NEW",
+    color: "#B88B36",
+    font: "Quicksand",
+    bg: "/images/demo/templates/t13-gold-cream/photo-25.webp",
+  },
 ];
 
 const MUSIC_OPTIONS = [
@@ -1141,7 +1150,7 @@ function EditCardContent() {
       setTestPlayingSrc(null);
     } else {
       previewAudioRef.current.src = src;
-      previewAudioRef.current.play().catch(() => {});
+      previewAudioRef.current.play().catch(() => { });
       setTestPlayingSrc(src);
     }
   };
@@ -1169,70 +1178,70 @@ function EditCardContent() {
     categoryData:
       category === "WEDDING"
         ? {
-            ...categoryDataRef.current,
-            album3d: (categoryDataRef.current as any)?.album3d,
-            canvasWidth: 390,
-            canvasHeight:
-              categoryDataRef.current?.canvasHeight ??
-              (categoryDataRef.current?.canvasDocument?.height ? categoryDataRef.current.canvasDocument.height + 750 : undefined) ??
-              categoryDataRef.current?.canvas?.height ??
-              6138,
-            cardCategory: "WEDDING",
-            headerSubtitle: headerSubtitle || (categoryDataRef.current as any)?.headerSubtitle,
-            headerDate: headerDate || (categoryDataRef.current as any)?.headerDate,
-            isReverseOrder,
-            videoUrl: videoUrl || (categoryDataRef.current as any)?.videoUrl,
-            coverPhotoUrl: coverPhotoUrl || photos.find((p) => p.isCover)?.url || photos[0]?.url,
-            groom: {
-              ...((categoryDataRef.current as WeddingDataPayload).groom ?? {}),
-              fullName: groomName || ((categoryDataRef.current as WeddingDataPayload).groom?.fullName) || "Chú Rể",
-              shortName: groomShort || ((categoryDataRef.current as WeddingDataPayload).groom?.shortName),
-              birthOrder: groomBirthOrder || ((categoryDataRef.current as WeddingDataPayload).groom?.birthOrder),
-              avatarUrl: groomAvatar || ((categoryDataRef.current as WeddingDataPayload).groom?.avatarUrl),
-              phone: groomPhone || ((categoryDataRef.current as WeddingDataPayload).groom?.phone),
-              address: groomAddress,
-              parents: { ...((categoryDataRef.current as WeddingDataPayload).groom?.parents ?? {}), fatherName: groomFather, motherName: groomMother, address: groomAddress },
-            },
-            bride: {
-              ...((categoryDataRef.current as WeddingDataPayload).bride ?? {}),
-              fullName: brideName || ((categoryDataRef.current as WeddingDataPayload).bride?.fullName) || "Cô Dâu",
-              shortName: brideShort || ((categoryDataRef.current as WeddingDataPayload).bride?.shortName),
-              birthOrder: brideBirthOrder || ((categoryDataRef.current as WeddingDataPayload).bride?.birthOrder),
-              avatarUrl: brideAvatar || ((categoryDataRef.current as WeddingDataPayload).bride?.avatarUrl),
-              phone: bridePhone || ((categoryDataRef.current as WeddingDataPayload).bride?.phone),
-              address: brideAddress,
-              parents: { ...((categoryDataRef.current as WeddingDataPayload).bride?.parents ?? {}), fatherName: brideFather, motherName: brideMother, address: brideAddress },
-            },
-            loveStory,
-            timelineEvents: timelineEvents.length > 0 ? timelineEvents : ((categoryDataRef.current as any)?.timelineEvents ?? []),
-            photos,
-            events: [],
-            elementAnimations,
-            dressCode: {
-              title: dressCodeTitle,
-              description: dressCodeDescription,
-              colors: dressCodeColors,
-              note: dressCodeNote,
-            },
-            weddingPass: {
-              enabled: weddingPassEnabled,
-              passType,
-              title: passTitle,
-              departing: passDeparting,
-              arriving: passArriving,
-              gate: passGate,
-              seat: passSeat,
-              boardingTime: passBoardingTime || (events[0]?.eventDate ? new Date(events[0].eventDate).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "17:30"),
-              passengerName: `${groomShort || groomName || "Chú Rể"} & ${brideShort || brideName || "Cô Dâu"}`,
-              waxSealStyle: passWaxSealStyle,
-              ribbonStyle: passRibbonStyle,
-              flowerCornerStyle: passFlowerStyle,
-              note: passNote,
-            },
-          }
+          ...categoryDataRef.current,
+          album3d: (categoryDataRef.current as any)?.album3d,
+          canvasWidth: 390,
+          canvasHeight:
+            categoryDataRef.current?.canvasHeight ??
+            (categoryDataRef.current?.canvasDocument?.height ? categoryDataRef.current.canvasDocument.height + 750 : undefined) ??
+            categoryDataRef.current?.canvas?.height ??
+            6138,
+          cardCategory: "WEDDING",
+          headerSubtitle: headerSubtitle || (categoryDataRef.current as any)?.headerSubtitle,
+          headerDate: headerDate || (categoryDataRef.current as any)?.headerDate,
+          isReverseOrder,
+          videoUrl: videoUrl || (categoryDataRef.current as any)?.videoUrl,
+          coverPhotoUrl: coverPhotoUrl || photos.find((p) => p.isCover)?.url || photos[0]?.url,
+          groom: {
+            ...((categoryDataRef.current as WeddingDataPayload).groom ?? {}),
+            fullName: groomName || ((categoryDataRef.current as WeddingDataPayload).groom?.fullName) || "Chú Rể",
+            shortName: groomShort || ((categoryDataRef.current as WeddingDataPayload).groom?.shortName),
+            birthOrder: groomBirthOrder || ((categoryDataRef.current as WeddingDataPayload).groom?.birthOrder),
+            avatarUrl: groomAvatar || ((categoryDataRef.current as WeddingDataPayload).groom?.avatarUrl),
+            phone: groomPhone || ((categoryDataRef.current as WeddingDataPayload).groom?.phone),
+            address: groomAddress,
+            parents: { ...((categoryDataRef.current as WeddingDataPayload).groom?.parents ?? {}), fatherName: groomFather, motherName: groomMother, address: groomAddress },
+          },
+          bride: {
+            ...((categoryDataRef.current as WeddingDataPayload).bride ?? {}),
+            fullName: brideName || ((categoryDataRef.current as WeddingDataPayload).bride?.fullName) || "Cô Dâu",
+            shortName: brideShort || ((categoryDataRef.current as WeddingDataPayload).bride?.shortName),
+            birthOrder: brideBirthOrder || ((categoryDataRef.current as WeddingDataPayload).bride?.birthOrder),
+            avatarUrl: brideAvatar || ((categoryDataRef.current as WeddingDataPayload).bride?.avatarUrl),
+            phone: bridePhone || ((categoryDataRef.current as WeddingDataPayload).bride?.phone),
+            address: brideAddress,
+            parents: { ...((categoryDataRef.current as WeddingDataPayload).bride?.parents ?? {}), fatherName: brideFather, motherName: brideMother, address: brideAddress },
+          },
+          loveStory,
+          timelineEvents: timelineEvents.length > 0 ? timelineEvents : ((categoryDataRef.current as any)?.timelineEvents ?? []),
+          photos,
+          events: [],
+          elementAnimations,
+          dressCode: {
+            title: dressCodeTitle,
+            description: dressCodeDescription,
+            colors: dressCodeColors,
+            note: dressCodeNote,
+          },
+          weddingPass: {
+            enabled: weddingPassEnabled,
+            passType,
+            title: passTitle,
+            departing: passDeparting,
+            arriving: passArriving,
+            gate: passGate,
+            seat: passSeat,
+            boardingTime: passBoardingTime || (events[0]?.eventDate ? new Date(events[0].eventDate).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "17:30"),
+            passengerName: `${groomShort || groomName || "Chú Rể"} & ${brideShort || brideName || "Cô Dâu"}`,
+            waxSealStyle: passWaxSealStyle,
+            ribbonStyle: passRibbonStyle,
+            flowerCornerStyle: passFlowerStyle,
+            note: passNote,
+          },
+        }
         : category === "BIRTHDAY"
-        ? { ...categoryDataRef.current, canvasWidth: 390, canvasHeight: categoryDataRef.current.canvasHeight ?? categoryDataRef.current.canvas?.height ?? 1200, cardCategory: "BIRTHDAY", celebrantName, age, events: [], elementAnimations }
-        : {
+          ? { ...categoryDataRef.current, canvasWidth: 390, canvasHeight: categoryDataRef.current.canvasHeight ?? categoryDataRef.current.canvas?.height ?? 1200, cardCategory: "BIRTHDAY", celebrantName, age, events: [], elementAnimations }
+          : {
             ...categoryDataRef.current,
             canvasWidth: 390,
             canvasHeight: categoryDataRef.current.canvasHeight ?? categoryDataRef.current.canvas?.height ?? 1200,
@@ -1493,20 +1502,20 @@ function EditCardContent() {
     const bankingPrimary = snapBankGroomTouched
       ? hasGroomBank
         ? {
-            bankCode: snapBankCodeGroom?.trim() || "MB",
-            accountNumber: snapAccNumGroom.trim(),
-            accountName: snapAccNameGroom.trim().toUpperCase(),
-          }
+          bankCode: snapBankCodeGroom?.trim() || "MB",
+          accountNumber: snapAccNumGroom.trim(),
+          accountName: snapAccNameGroom.trim().toUpperCase(),
+        }
         : null
       : undefined;
 
     const bankingSecondary = snapBankBrideTouched
       ? hasBrideBank
         ? {
-            bankCode: snapBankCodeBride?.trim() || "VCB",
-            accountNumber: snapAccNumBride.trim(),
-            accountName: snapAccNameBride.trim().toUpperCase(),
-          }
+          bankCode: snapBankCodeBride?.trim() || "VCB",
+          accountNumber: snapAccNumBride.trim(),
+          accountName: snapAccNameBride.trim().toUpperCase(),
+        }
         : null
       : undefined;
 
@@ -1557,82 +1566,82 @@ function EditCardContent() {
       album3d: (categoryDataRef.current as any)?.album3d || (draftSnapshot as any)?.categoryData?.album3d || baseCatData.album3d || undefined,
       ...(category === "WEDDING"
         ? {
-            coverPhotoUrl: snapCoverPhotoUrl || baseCatData.coverPhotoUrl || validPhotos.find((p) => p.isCover)?.url || validPhotos[0]?.url,
-            headerSubtitle: snapHeaderSubtitle.trim() || baseCatData.headerSubtitle || undefined,
-            headerDate: snapHeaderDate.trim() || baseCatData.headerDate || undefined,
-            isReverseOrder: baseCatData.isReverseOrder ?? snapIsReverseOrder,
-            videoUrl: baseCatData.videoUrl?.trim() || snapVideoUrl.trim() || undefined,
-            groom: {
-              ...(baseCatData.groom ?? {}),
-              fullName: resolvedGroomName,
-              shortName: baseCatData.groom?.shortName?.trim() || snapGroomShort.trim() || undefined,
-              birthOrder: baseCatData.groom?.birthOrder?.trim() || snapGroomBirthOrder.trim() || undefined,
-              avatarUrl: baseCatData.groom?.avatarUrl?.trim() || snapGroomAvatar.trim() || undefined,
-              phone: baseCatData.groom?.phone?.trim() || snapGroomPhone.trim() || undefined,
-              address: baseCatData.groom?.address?.trim() || snapGroomAddress.trim() || undefined,
-              parents: (baseCatData.groom?.parents?.fatherName || baseCatData.groom?.parents?.motherName || baseCatData.groom?.parents?.address || snapGroomFather.trim() || snapGroomMother.trim() || snapGroomAddress.trim())
-                ? {
-                    ...(baseCatData.groom?.parents ?? {}),
-                    fatherName: baseCatData.groom?.parents?.fatherName?.trim() || snapGroomFather.trim() || undefined,
-                    motherName: baseCatData.groom?.parents?.motherName?.trim() || snapGroomMother.trim() || undefined,
-                    address: baseCatData.groom?.parents?.address?.trim() || snapGroomAddress.trim() || undefined,
-                  }
-                : undefined,
-            },
-            bride: {
-              ...(baseCatData.bride ?? {}),
-              fullName: resolvedBrideName,
-              shortName: baseCatData.bride?.shortName?.trim() || snapBrideShort.trim() || undefined,
-              birthOrder: baseCatData.bride?.birthOrder?.trim() || snapBrideBirthOrder.trim() || undefined,
-              avatarUrl: baseCatData.bride?.avatarUrl?.trim() || snapBrideAvatar.trim() || undefined,
-              phone: baseCatData.bride?.phone?.trim() || snapBridePhone.trim() || undefined,
-              address: baseCatData.bride?.address?.trim() || snapBrideAddress.trim() || undefined,
-              parents: (baseCatData.bride?.parents?.fatherName || baseCatData.bride?.parents?.motherName || baseCatData.bride?.parents?.address || snapBrideFather.trim() || snapBrideMother.trim() || snapBrideAddress.trim())
-                ? {
-                    ...(baseCatData.bride?.parents ?? {}),
-                    fatherName: baseCatData.bride?.parents?.fatherName?.trim() || snapBrideFather.trim() || undefined,
-                    motherName: baseCatData.bride?.parents?.motherName?.trim() || snapBrideMother.trim() || undefined,
-                    address: baseCatData.bride?.parents?.address?.trim() || snapBrideAddress.trim() || undefined,
-                  }
-                : undefined,
-            },
-            loveStory: (baseCatData.loveStory || snapLoveStory).map((item: any) => ({
-              title: item.title?.trim() || "Kỷ niệm",
-              date: item.date?.trim() || "",
-              description: item.description?.trim() || undefined,
-              imageUrl: item.imageUrl?.startsWith("blob:") ? undefined : item.imageUrl || undefined,
-            })),
-            photos: validPhotos,
-            timelineEvents: snapTimelineEvents.length > 0 ? snapTimelineEvents : (baseCatData.timelineEvents ?? []),
-            dressCode: {
-              title: snapDressCodeTitle.trim() || undefined,
-              description: snapDressCodeDescription.trim() || undefined,
-              colors: snapDressCodeColors.filter((c) => c.trim().length > 0),
-              note: snapDressCodeNote.trim() || undefined,
-            },
-            weddingPass: {
-              enabled: weddingPassEnabled,
-              passType,
-              title: passTitle.trim() || undefined,
-              departing: passDeparting.trim() || undefined,
-              arriving: passArriving.trim() || undefined,
-              gate: passGate.trim() || undefined,
-              seat: passSeat.trim() || undefined,
-              boardingTime: passBoardingTime.trim() || undefined,
-              passengerName: `${resolvedGroomName} & ${resolvedBrideName}`,
-              waxSealStyle: passWaxSealStyle,
-              ribbonStyle: passRibbonStyle,
-              flowerCornerStyle: passFlowerStyle,
-              note: passNote.trim() || undefined,
-            },
-          }
+          coverPhotoUrl: snapCoverPhotoUrl || baseCatData.coverPhotoUrl || validPhotos.find((p) => p.isCover)?.url || validPhotos[0]?.url,
+          headerSubtitle: snapHeaderSubtitle.trim() || baseCatData.headerSubtitle || undefined,
+          headerDate: snapHeaderDate.trim() || baseCatData.headerDate || undefined,
+          isReverseOrder: baseCatData.isReverseOrder ?? snapIsReverseOrder,
+          videoUrl: baseCatData.videoUrl?.trim() || snapVideoUrl.trim() || undefined,
+          groom: {
+            ...(baseCatData.groom ?? {}),
+            fullName: resolvedGroomName,
+            shortName: baseCatData.groom?.shortName?.trim() || snapGroomShort.trim() || undefined,
+            birthOrder: baseCatData.groom?.birthOrder?.trim() || snapGroomBirthOrder.trim() || undefined,
+            avatarUrl: baseCatData.groom?.avatarUrl?.trim() || snapGroomAvatar.trim() || undefined,
+            phone: baseCatData.groom?.phone?.trim() || snapGroomPhone.trim() || undefined,
+            address: baseCatData.groom?.address?.trim() || snapGroomAddress.trim() || undefined,
+            parents: (baseCatData.groom?.parents?.fatherName || baseCatData.groom?.parents?.motherName || baseCatData.groom?.parents?.address || snapGroomFather.trim() || snapGroomMother.trim() || snapGroomAddress.trim())
+              ? {
+                ...(baseCatData.groom?.parents ?? {}),
+                fatherName: baseCatData.groom?.parents?.fatherName?.trim() || snapGroomFather.trim() || undefined,
+                motherName: baseCatData.groom?.parents?.motherName?.trim() || snapGroomMother.trim() || undefined,
+                address: baseCatData.groom?.parents?.address?.trim() || snapGroomAddress.trim() || undefined,
+              }
+              : undefined,
+          },
+          bride: {
+            ...(baseCatData.bride ?? {}),
+            fullName: resolvedBrideName,
+            shortName: baseCatData.bride?.shortName?.trim() || snapBrideShort.trim() || undefined,
+            birthOrder: baseCatData.bride?.birthOrder?.trim() || snapBrideBirthOrder.trim() || undefined,
+            avatarUrl: baseCatData.bride?.avatarUrl?.trim() || snapBrideAvatar.trim() || undefined,
+            phone: baseCatData.bride?.phone?.trim() || snapBridePhone.trim() || undefined,
+            address: baseCatData.bride?.address?.trim() || snapBrideAddress.trim() || undefined,
+            parents: (baseCatData.bride?.parents?.fatherName || baseCatData.bride?.parents?.motherName || baseCatData.bride?.parents?.address || snapBrideFather.trim() || snapBrideMother.trim() || snapBrideAddress.trim())
+              ? {
+                ...(baseCatData.bride?.parents ?? {}),
+                fatherName: baseCatData.bride?.parents?.fatherName?.trim() || snapBrideFather.trim() || undefined,
+                motherName: baseCatData.bride?.parents?.motherName?.trim() || snapBrideMother.trim() || undefined,
+                address: baseCatData.bride?.parents?.address?.trim() || snapBrideAddress.trim() || undefined,
+              }
+              : undefined,
+          },
+          loveStory: (baseCatData.loveStory || snapLoveStory).map((item: any) => ({
+            title: item.title?.trim() || "Kỷ niệm",
+            date: item.date?.trim() || "",
+            description: item.description?.trim() || undefined,
+            imageUrl: item.imageUrl?.startsWith("blob:") ? undefined : item.imageUrl || undefined,
+          })),
+          photos: validPhotos,
+          timelineEvents: snapTimelineEvents.length > 0 ? snapTimelineEvents : (baseCatData.timelineEvents ?? []),
+          dressCode: {
+            title: snapDressCodeTitle.trim() || undefined,
+            description: snapDressCodeDescription.trim() || undefined,
+            colors: snapDressCodeColors.filter((c) => c.trim().length > 0),
+            note: snapDressCodeNote.trim() || undefined,
+          },
+          weddingPass: {
+            enabled: weddingPassEnabled,
+            passType,
+            title: passTitle.trim() || undefined,
+            departing: passDeparting.trim() || undefined,
+            arriving: passArriving.trim() || undefined,
+            gate: passGate.trim() || undefined,
+            seat: passSeat.trim() || undefined,
+            boardingTime: passBoardingTime.trim() || undefined,
+            passengerName: `${resolvedGroomName} & ${resolvedBrideName}`,
+            waxSealStyle: passWaxSealStyle,
+            ribbonStyle: passRibbonStyle,
+            flowerCornerStyle: passFlowerStyle,
+            note: passNote.trim() || undefined,
+          },
+        }
         : category === "BIRTHDAY"
-        ? {
+          ? {
             celebrantName: baseCatData.celebrantName?.trim() || snapCelebrantName.trim() || "Chủ Tiệc",
             age: Number(baseCatData.age) || Number(snapAge) || 18,
             events: formattedEvents,
           }
-        : {
+          : {
             babyName: baseCatData.babyName?.trim() || snapBabyName.trim() || "Bé Yêu",
             nickname: baseCatData.nickname?.trim() || snapNickname.trim() || undefined,
             gender: baseCatData.gender ?? snapGender ?? "OTHER",
@@ -1710,14 +1719,14 @@ function EditCardContent() {
         }
         const fieldErrStr = (res as any).fieldErrors
           ? Object.entries((res as any).fieldErrors)
-              .map(([field, msgs]) => `${field}: ${Array.isArray(msgs) ? msgs.join(", ") : String(msgs)}`)
-              .join("; ")
+            .map(([field, msgs]) => `${field}: ${Array.isArray(msgs) ? msgs.join(", ") : String(msgs)}`)
+            .join("; ")
           : "";
         const detailsErrStr = Array.isArray((res as any).details)
           ? (res as any).details
-              .map((d: { field?: string; message?: string }) => (d.field ? `${d.field}: ${d.message}` : d.message))
-              .filter(Boolean)
-              .join("; ")
+            .map((d: { field?: string; message?: string }) => (d.field ? `${d.field}: ${d.message}` : d.message))
+            .filter(Boolean)
+            .join("; ")
           : "";
         const errorDetails = fieldErrStr || detailsErrStr;
         throw new Error(res.error
@@ -1836,173 +1845,169 @@ function EditCardContent() {
       {editorMode !== "canvas" && (
         <header className="h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-[#E8E2D6] px-3 sm:px-6 flex items-center justify-between sticky top-0 z-40 shadow-2xs">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-              <Link
-                href="/dashboard/cards"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 transition shrink-0"
-                title="Quay lại danh sách thiệp"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
+            <Link
+              href="/dashboard/cards"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 transition shrink-0"
+              title="Quay lại danh sách thiệp"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-serif font-bold text-sm sm:text-lg text-stone-900 tracking-tight flex items-center gap-1.5 truncate">
-                    <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#BE944E] shrink-0" />
-                    <span className="truncate">Chỉnh Sửa Thiệp</span>
-                  </h1>
-                  <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#BE944E]/15 text-[#966E29] text-[11px] font-bold shrink-0">
-                    {category === "WEDDING" ? "Thiệp Cưới" : category === "BIRTHDAY" ? "Sinh Nhật" : "Thôi Nôi"}
-                  </span>
-                </div>
-                <p className="hidden sm:flex items-center gap-2 text-[11px] text-stone-400 font-mono truncate">
-                  <span>/thiep/<span className="text-[#BE944E] font-bold">{slug}</span></span>
-                  <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold uppercase ${
-                    cardStatus === "ACTIVE"
-                      ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                      : "bg-stone-100 text-stone-600 border border-stone-200"
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="font-serif font-bold text-sm sm:text-lg text-stone-900 tracking-tight flex items-center gap-1.5 truncate">
+                  <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#BE944E] shrink-0" />
+                  <span className="truncate">Chỉnh Sửa Thiệp</span>
+                </h1>
+                <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#BE944E]/15 text-[#966E29] text-[11px] font-bold shrink-0">
+                  {category === "WEDDING" ? "Thiệp Cưới" : category === "BIRTHDAY" ? "Sinh Nhật" : "Thôi Nôi"}
+                </span>
+              </div>
+              <p className="hidden sm:flex items-center gap-2 text-[11px] text-stone-400 font-mono truncate">
+                <span>/thiep/<span className="text-[#BE944E] font-bold">{slug}</span></span>
+                <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold uppercase ${cardStatus === "ACTIVE"
+                  ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
+                  : "bg-stone-100 text-stone-600 border border-stone-200"
                   }`}>
-                    {cardStatus === "ACTIVE" ? "Đang hoạt động" : "Bản nháp"}
-                  </span>
-                </p>
-              </div>
+                  {cardStatus === "ACTIVE" ? "Đang hoạt động" : "Bản nháp"}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* CENTER: MODE SWITCHER & DEVICE TOGGLE */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center bg-stone-100 p-0.5 sm:p-1 rounded-xl border border-stone-200 gap-0.5 sm:gap-1">
+              <button
+                type="button"
+                onClick={() => setEditorMode("canvas")}
+                className="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 flex items-center gap-1.5 transition"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span className="hidden xs:inline">Studio</span>
+                <span>Trực Quan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditorMode("form")}
+                className="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-2xs flex items-center gap-1.5 transition"
+              >
+                <Pencil className="w-3.5 h-3.5 text-[#BE944E]" />
+                <span className="hidden xs:inline">Biểu</span>
+                <span>Mẫu</span>
+              </button>
             </div>
 
-            {/* CENTER: MODE SWITCHER & DEVICE TOGGLE */}
-            <div className="flex items-center gap-2">
-              <div className="flex items-center bg-stone-100 p-0.5 sm:p-1 rounded-xl border border-stone-200 gap-0.5 sm:gap-1">
-                <button
-                  type="button"
-                  onClick={() => setEditorMode("canvas")}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 flex items-center gap-1.5 transition"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span className="hidden xs:inline">Studio</span>
-                  <span>Trực Quan</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditorMode("form")}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-2xs flex items-center gap-1.5 transition"
-                >
-                  <Pencil className="w-3.5 h-3.5 text-[#BE944E]" />
-                  <span className="hidden xs:inline">Biểu</span>
-                  <span>Mẫu</span>
-                </button>
-              </div>
-
-              {/* Form mode only on mobile: Edit / Preview Switcher */}
-              <div className="flex lg:hidden items-center bg-stone-100 p-0.5 sm:p-1 rounded-xl border border-stone-200 gap-0.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setMobileViewMode("edit")}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition ${
-                    mobileViewMode === "edit"
-                      ? "bg-white text-stone-900 shadow-2xs"
-                      : "text-stone-500 hover:text-stone-800"
+            {/* Form mode only on mobile: Edit / Preview Switcher */}
+            <div className="flex lg:hidden items-center bg-stone-100 p-0.5 sm:p-1 rounded-xl border border-stone-200 gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileViewMode("edit")}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition ${mobileViewMode === "edit"
+                  ? "bg-white text-stone-900 shadow-2xs"
+                  : "text-stone-500 hover:text-stone-800"
                   }`}
-                >
-                  <span>Nhập Liệu</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileViewMode("preview")}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition ${
-                    mobileViewMode === "preview"
-                      ? "bg-[#BE944E] text-white shadow-2xs"
-                      : "text-stone-500 hover:text-stone-800"
+              >
+                <span>Nhập Liệu</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileViewMode("preview")}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition ${mobileViewMode === "preview"
+                  ? "bg-[#BE944E] text-white shadow-2xs"
+                  : "text-stone-500 hover:text-stone-800"
                   }`}
-                >
-                  <Eye className="w-3 h-3" />
-                  <span>Xem</span>
-                </button>
-              </div>
+              >
+                <Eye className="w-3 h-3" />
+                <span>Xem</span>
+              </button>
+            </div>
 
-              {/* Form mode only on desktop: Device Preview Toggle */}
-              <div className="hidden lg:flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 gap-1">
-                {[
-                  { key: "mobile", icon: <Smartphone className="w-3.5 h-3.5" />, label: "Mobile" },
-                  { key: "tablet", icon: <Tablet className="w-3.5 h-3.5" />, label: "Tablet" },
-                  { key: "desktop", icon: <Laptop className="w-3.5 h-3.5" />, label: "Desktop" },
-                ].map((d) => (
-                  <button
-                    key={d.key}
-                    type="button"
-                    onClick={() => setPreviewDevice(d.key as any)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
-                      previewDevice === d.key ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-800"
+            {/* Form mode only on desktop: Device Preview Toggle */}
+            <div className="hidden lg:flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 gap-1">
+              {[
+                { key: "mobile", icon: <Smartphone className="w-3.5 h-3.5" />, label: "Mobile" },
+                { key: "tablet", icon: <Tablet className="w-3.5 h-3.5" />, label: "Tablet" },
+                { key: "desktop", icon: <Laptop className="w-3.5 h-3.5" />, label: "Desktop" },
+              ].map((d) => (
+                <button
+                  key={d.key}
+                  type="button"
+                  onClick={() => setPreviewDevice(d.key as any)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${previewDevice === d.key ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-800"
                     }`}
-                  >
-                    {d.icon}
-                    <span>{d.label}</span>
-                  </button>
-                ))}
-              </div>
+                >
+                  {d.icon}
+                  <span>{d.label}</span>
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* RIGHT: SAVE & PREVIEW */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {/* NÚT XEM TRƯỚC TOÀN MÀN HÌNH (GUEST SIMULATOR) */}
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setShowFullscreenPreviewModal(true)}
-                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition cursor-pointer shadow-2xs shrink-0"
-                title="Xem trước thiệp cưới thực tế như khách mời trên điện thoại, máy tính"
-              >
-                <Eye className="w-3.5 h-3.5 text-amber-700" />
-                <span>Xem Trước</span>
-              </motion.button>
+          {/* RIGHT: SAVE & PREVIEW */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* NÚT XEM TRƯỚC TOÀN MÀN HÌNH (GUEST SIMULATOR) */}
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setShowFullscreenPreviewModal(true)}
+              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition cursor-pointer shadow-2xs shrink-0"
+              title="Xem trước thiệp cưới thực tế như khách mời trên điện thoại, máy tính"
+            >
+              <Eye className="w-3.5 h-3.5 text-amber-700" />
+              <span>Xem Trước</span>
+            </motion.button>
 
-              <Link
-                href={`/thiep/${slug}`}
-                target="_blank"
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-stone-200 text-stone-600 text-xs font-semibold hover:bg-stone-50 transition"
-                title="Mở liên kết thiệp công khai (tab mới)"
-              >
-                <span>Mở Link</span>
-              </Link>
+            <Link
+              href={`/thiep/${slug}`}
+              target="_blank"
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-stone-200 text-stone-600 text-xs font-semibold hover:bg-stone-50 transition"
+              title="Mở liên kết thiệp công khai (tab mới)"
+            >
+              <span>Mở Link</span>
+            </Link>
 
-              {/* QUICK FILL MODAL TRIGGER */}
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setShowApplyProfileModal(true)}
-                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition cursor-pointer shadow-2xs shrink-0"
-                title="Lấy dữ liệu từ Hồ Sơ Cưới tài khoản đưa vào thiệp"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-                <span>Áp Dụng Từ Hồ Sơ</span>
-              </motion.button>
+            {/* QUICK FILL MODAL TRIGGER */}
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setShowApplyProfileModal(true)}
+              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition cursor-pointer shadow-2xs shrink-0"
+              title="Lấy dữ liệu từ Hồ Sơ Cưới tài khoản đưa vào thiệp"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
+              <span>Áp Dụng Từ Hồ Sơ</span>
+            </motion.button>
 
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setShowQuickFill(true)}
-                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition cursor-pointer shadow-2xs shrink-0"
-              >
-                <span>Điền Nhanh</span>
-              </motion.button>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setShowQuickFill(true)}
+              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition cursor-pointer shadow-2xs shrink-0"
+            >
+              <span>Điền Nhanh</span>
+            </motion.button>
 
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={handleSaveCard}
-                disabled={saving}
-                className="px-3.5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-[#B68837] via-[#D8B062] to-[#A2772A] hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider sm:tracking-widest shadow-md flex items-center gap-1.5 sm:gap-2 cursor-pointer transition disabled:opacity-60 shrink-0"
-              >
-                {saving ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
-                )}
-                <span>{saving ? "Đang lưu..." : "Lưu Thay Đổi"}</span>
-              </motion.button>
-            </div>
-          </header>
-        )}
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handleSaveCard}
+              disabled={saving}
+              className="px-3.5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-[#B68837] via-[#D8B062] to-[#A2772A] hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider sm:tracking-widest shadow-md flex items-center gap-1.5 sm:gap-2 cursor-pointer transition disabled:opacity-60 shrink-0"
+            >
+              {saving ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
+              <span>{saving ? "Đang lưu..." : "Lưu Thay Đổi"}</span>
+            </motion.button>
+          </div>
+        </header>
+      )}
 
       {/* ── SUCCESS TOAST ── */}
       <AnimatePresence>
@@ -2059,1690 +2064,1674 @@ function EditCardContent() {
       ) : (
         <div className="flex-1 flex flex-col lg:flex-row-reverse overflow-hidden">
 
-        {/* ══════════════════════════════════════════════════ */}
-        {/* CỘT PHẢI: FORM CHỈNH SỬA                         */}
-        {/* ══════════════════════════════════════════════════ */}
-        <div className={`w-full lg:w-[500px] xl:w-[580px] bg-white lg:border-l border-[#EAE2D6] flex flex-col h-[calc(100dvh-56px)] sm:h-[calc(100dvh-64px)] shadow-xs ${
-          mobileViewMode === "preview" ? "hidden lg:flex" : "flex"
-        }`}>
-          {/* STICKY TOP TAB BAR */}
-          <div className="border-b border-[#E8E2D6] bg-[#FAF8F5]/95 backdrop-blur-md px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 sticky top-0 z-30 shadow-2xs">
-            {EDIT_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setActiveTab(tab.key as any)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition cursor-pointer min-h-[38px] ${
-                    activeTab === tab.key
+          {/* ══════════════════════════════════════════════════ */}
+          {/* CỘT PHẢI: FORM CHỈNH SỬA                         */}
+          {/* ══════════════════════════════════════════════════ */}
+          <div className={`w-full lg:w-[500px] xl:w-[580px] bg-white lg:border-l border-[#EAE2D6] flex flex-col h-[calc(100dvh-56px)] sm:h-[calc(100dvh-64px)] shadow-xs ${mobileViewMode === "preview" ? "hidden lg:flex" : "flex"
+            }`}>
+            {/* STICKY TOP TAB BAR */}
+            <div className="border-b border-[#E8E2D6] bg-[#FAF8F5]/95 backdrop-blur-md px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 sticky top-0 z-30 shadow-2xs">
+              {EDIT_TABS.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveTab(tab.key as any)}
+                    className={`px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition cursor-pointer min-h-[38px] ${activeTab === tab.key
                       ? "bg-[#BE944E] text-white shadow-xs"
                       : "text-stone-600 bg-white hover:bg-stone-100 hover:text-stone-900 border border-stone-200/80"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+                      }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* TAB CONTENT (SCROLLABLE) */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+            {/* TAB CONTENT (SCROLLABLE) */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
 
-            {/* ══ TAB 1: GIAO DIỆN ══ */}
-            {activeTab === "theme" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <Palette className="w-4 h-4 text-[#BE944E]" />
-                    <span>Chọn Danh Mục & Phong Cách</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">Tùy biến tông màu hoàng gia và hiệu ứng mở phong bì.</p>
-                </div>
-
-                {/* Danh mục */}
-                <div className="flex items-center gap-2">
-                  <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-tr from-[#B68837] to-[#E2BC6A] text-white border border-amber-600 shadow-sm flex items-center gap-2 font-bold text-xs">
-                    <Heart className="w-4 h-4 fill-white/20" />
-                    <span>Thiệp Cưới Hoàng Gia</span>
-                  </div>
-                </div>
-
-                {/* Mẫu thiệp preset */}
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2.5">
-                    Bộ Sưu Tập Mẫu Thiệp
-                  </label>
-                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    {TEMPLATE_PRESETS.map((tpl) => (
-                      <div
-                        key={tpl.id}
-                        onClick={() => {
-                          setSelectedTemplate(tpl.id);
-                          setTemplateSlug(tpl.id);
-                          setPrimaryColor(tpl.color);
-                          setFontFamily(tpl.font);
-                          if (categoryDataRef.current) {
-                            categoryDataRef.current = {
-                              ...categoryDataRef.current,
-                              canvasDocument: undefined,
-                              canvasElements: undefined,
-                            };
-                          }
-                          setHasUnsavedChanges(true);
-                        }}
-                        className={`rounded-2xl border p-3 cursor-pointer transition relative overflow-hidden flex flex-col justify-between h-28 sm:h-32 group ${
-                          selectedTemplate === tpl.id
-                            ? "border-2 border-[#BE944E] ring-2 ring-[#BE944E]/30 bg-amber-50/40 shadow-md"
-                            : "border-stone-200 hover:border-[#BE944E]/50 bg-white"
-                        }`}
-                      >
-                        <div
-                          className="absolute inset-0 opacity-15 bg-cover bg-center group-hover:scale-105 transition-transform"
-                          style={{ backgroundImage: `url(${tpl.bg})` }}
-                        />
-                        <div className="relative z-10 flex items-center justify-between">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/50 text-amber-200 uppercase">{tpl.tag}</span>
-                          <span className="w-3.5 h-3.5 rounded-full border border-white shadow-xs" style={{ backgroundColor: tpl.color }} />
-                        </div>
-                        <div className="relative z-10">
-                          <h4 className="text-xs font-serif font-bold text-stone-900 leading-snug">{tpl.name}</h4>
-                          <span className="text-[10px] text-stone-500 font-mono">{tpl.font}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Màu sắc */}
-                <div className="space-y-3 p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">Màu Chủ Đạo</label>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {COLOR_PRESETS.map((clr) => (
-                      <button
-                        key={clr.hex}
-                        type="button"
-                        onClick={() => setPrimaryColor(clr.hex)}
-                        className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer min-h-[38px] ${
-                          primaryColor === clr.hex
-                            ? "bg-white border-stone-800 text-stone-900 shadow-sm"
-                            : "bg-white/80 border-stone-200 text-stone-600 hover:bg-white"
-                        }`}
-                      >
-                        <span className="w-3 h-3 rounded-full border shrink-0" style={{ backgroundColor: clr.hex }} />
-                        <span className="text-[11px] sm:text-xs">{clr.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-3 pt-1">
-                    <input
-                      type="color"
-                      value={primaryColor}
-                      onChange={(e) => setPrimaryColor(e.target.value)}
-                      className="w-9 h-9 rounded-lg cursor-pointer border border-stone-200 p-0.5"
-                    />
-                    <span className="text-xs font-mono font-bold text-stone-700">Mã màu: {primaryColor}</span>
-                  </div>
-                </div>
-
-                {/* Hiệu ứng */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* ══ TAB 1: GIAO DIỆN ══ */}
+              {activeTab === "theme" && (
+                <div className="space-y-5 sm:space-y-6">
                   <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Hiệu Ứng Phong Bì</label>
-                    <select
-                      value={openingEffect}
-                      onChange={(e) => setOpeningEffect(e.target.value as any)}
-                      className="w-full px-3 py-2.5 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-medium min-h-[44px] sm:min-h-[38px]"
-                    >
-                      <option value="NONE">Không hiệu ứng (Mở trực tiếp)</option>
-                      <option value="WAX_SEAL">Con dấu sáp hoàng gia</option>
-                      <option value="GATE_OPEN">Cổng hoa mở 2 cánh (VIP)</option>
-                      <option value="GIFT_BOX">Hộp quà tình yêu 3D (VIP)</option>
-                      <option value="ROYAL_CURTAIN">Màn nhung sân khấu (VIP)</option>
-                      <option value="ORIENTAL_DOOR">Cửa cung đình Song Hỷ (VIP)</option>
-                    </select>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <Palette className="w-4 h-4 text-[#BE944E]" />
+                      <span>Chọn Danh Mục & Phong Cách</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">Tùy biến tông màu hoàng gia và hiệu ứng mở phong bì.</p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Hiệu Ứng Rơi</label>
-                    <select
-                      value={fallingEffect}
-                      onChange={(e) => setFallingEffect(e.target.value as any)}
-                      className="w-full px-3 py-2.5 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-medium min-h-[44px] sm:min-h-[38px]"
-                    >
-                      <option value="PETAL">Cánh Hoa Hồng Bay</option>
-                      <option value="HEART">Trái Tim Tình Yêu</option>
-                      <option value="SNOW">Tuyết Rơi Lãng Mạn</option>
-                      <option value="CONFETTI">Kim Tuyến Pháo Hoa</option>
-                      <option value="BALLOON">Bóng Bay Rực Rỡ</option>
-                      <option value="NONE">Tắt Hiệu Ứng</option>
-                    </select>
-                  </div>
-                </div>
 
-                {/* Slug */}
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
-                      Đường Dẫn Thiệp (Slug URL)
-                    </label>
-                    {checkingSlug ? (
-                      <span className="text-[11px] text-stone-400 font-normal flex items-center gap-1">
-                        <Loader2 className="w-3 h-3 animate-spin text-[#BE944E]" />
-                        Đang kiểm tra...
-                      </span>
-                    ) : slugAvailable === true ? (
-                      <span className="text-[11px] text-emerald-600 font-bold">✓ Có thể sử dụng</span>
-                    ) : slugAvailable === false && slugError ? (
-                      <span className="text-[11px] text-rose-600 font-medium">✗ {slugError}</span>
-                    ) : null}
-                  </div>
-                  <div className={`flex items-center text-xs rounded-xl border ${
-                    cardStatus === "ACTIVE"
-                      ? "border-stone-200 bg-stone-100 cursor-not-allowed opacity-80"
-                      : slugAvailable === false
-                      ? "border-rose-300 bg-rose-50/40"
-                      : "border-stone-200 bg-stone-50"
-                  } px-3.5 py-2 sm:py-2.5 min-h-[44px] sm:min-h-[38px]`}>
-                    <span className="text-stone-400 font-mono shrink-0">cardvite.vn/thiep/</span>
-                    <input
-                      type="text"
-                      disabled={cardStatus === "ACTIVE"}
-                      value={slug}
-                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
-                      className="font-bold font-mono text-base sm:text-xs text-[#BE944E] bg-transparent focus:outline-none flex-1 ml-1 py-1 disabled:cursor-not-allowed"
-                    />
-                  </div>
-                  {cardStatus === "ACTIVE" && (
-                    <p className="text-[11px] text-amber-700 mt-1.5 font-medium flex items-center gap-1">
-                      ⚠️ Thiệp đã kích hoạt (ACTIVE). Đường dẫn bị khoá để bảo đảm liên kết của khách mời luôn hoạt động.
-                    </p>
-                  )}
-                  {cardStatus !== "ACTIVE" && slugAvailable === false && slugError && (
-                    <p className="text-[11px] text-rose-600 mt-1 font-medium">{slugError}</p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* ══ TAB: HOẠT ẢNH THÀNH PHẦN ══ */}
-            {activeTab === "animations" && (
-              <ElementAnimationsStudio
-                value={elementAnimations}
-                onChange={(val) => {
-                  setElementAnimations(val);
-                  setHasUnsavedChanges(true);
-                }}
-                primaryColor={primaryColor}
-              />
-            )}
-
-            {/* ══ TAB: VÉ CƯỚI & CON DẤU ══ */}
-            {activeTab === "tickets" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <Ticket className="w-4 h-4 text-[#BE944E]" />
-                    <span>Vé Mời VIP, Con Dấu & Phụ Kiện</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">
-                    Bật thẻ vé máy bay cưới, vé xem phim điện ảnh hoặc con dấu sáp niêm phong hoàng gia.
-                  </p>
-                </div>
-
-                {/* Toggle Enable */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/80 to-white border border-amber-200/80 flex items-center justify-between gap-3 shadow-xs">
-                  <div>
-                    <span className="text-xs font-bold text-stone-900 block">Kích Hoạt Vé Mời VIP / Boarding Pass</span>
-                    <span className="text-[11px] text-stone-500">Hiển thị thẻ vé máy bay tình yêu hoặc vé xem phim trong thiệp</span>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input
-                      type="checkbox"
-                      checked={weddingPassEnabled}
-                      onChange={(e) => {
-                        setWeddingPassEnabled(e.target.checked);
-                        setHasUnsavedChanges(true);
-                      }}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#BE944E]"></div>
-                  </label>
-                </div>
-
-                {weddingPassEnabled && (
-                  <div className="space-y-4">
-                    {/* Choose Pass Type */}
-                    <div>
-                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                        Phong Cách Vé Mời
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        {[
-                          {
-                            type: "boarding-pass",
-                            title: "Vé Máy Bay Cưới",
-                            desc: "Boarding Pass First Class",
-                            icon: Plane,
-                          },
-                          {
-                            type: "cinema-ticket",
-                            title: "Vé Xem Phim Cổ Điển",
-                            desc: "Cinema Ticket Vintage",
-                            icon: Film,
-                          },
-                          {
-                            type: "vintage-stamp",
-                            title: "Bưu Thiếp & Tem Thư",
-                            desc: "Love Postage Stamp",
-                            icon: Stamp,
-                          },
-                        ].map((t) => (
-                          <button
-                            key={t.type}
-                            type="button"
-                            onClick={() => {
-                              setPassType(t.type as any);
-                              setHasUnsavedChanges(true);
-                            }}
-                            className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col gap-1 ${
-                              passType === t.type
-                                ? "border-[#BE944E] bg-amber-50/60 ring-2 ring-amber-400/30"
-                                : "border-stone-200 bg-white hover:bg-stone-50"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <t.icon className={`w-4 h-4 ${passType === t.type ? "text-[#BE944E]" : "text-stone-500"}`} />
-                              {passType === t.type && <span className="text-[10px] text-amber-700 font-bold">✓ Đang chọn</span>}
-                            </div>
-                            <span className="text-xs font-bold text-stone-800">{t.title}</span>
-                            <span className="text-[10px] text-stone-400">{t.desc}</span>
-                          </button>
-                        ))}
-                      </div>
+                  {/* Danh mục */}
+                  <div className="flex items-center gap-2">
+                    <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-tr from-[#B68837] to-[#E2BC6A] text-white border border-amber-600 shadow-sm flex items-center gap-2 font-bold text-xs">
+                      <Heart className="w-4 h-4 fill-white/20" />
+                      <span>Thiệp Cưới Hoàng Gia</span>
                     </div>
+                  </div>
 
-                    {/* Ticket details form */}
-                    <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3.5">
-                      <div>
-                        <label className="block text-xs font-bold text-stone-700 mb-1">Tiêu Đề Vé Mời</label>
-                        <input
-                          type="text"
-                          value={passTitle}
-                          onChange={(e) => {
-                            setPassTitle(e.target.value);
+                  {/* Mẫu thiệp preset */}
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2.5">
+                      Bộ Sưu Tập Mẫu Thiệp
+                    </label>
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      {TEMPLATE_PRESETS.map((tpl) => (
+                        <div
+                          key={tpl.id}
+                          onClick={() => {
+                            setSelectedTemplate(tpl.id);
+                            setTemplateSlug(tpl.id);
+                            setPrimaryColor(tpl.color);
+                            setFontFamily(tpl.font);
+                            if (categoryDataRef.current) {
+                              categoryDataRef.current = {
+                                ...categoryDataRef.current,
+                                canvasDocument: undefined,
+                                canvasElements: undefined,
+                              };
+                            }
                             setHasUnsavedChanges(true);
                           }}
-                          placeholder="Boarding Pass to Happily Ever After"
-                          className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-medium"
-                        />
-                      </div>
-
-                      {passType === "boarding-pass" && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-xs font-bold text-stone-700 mb-1">Khởi Hành (Departing)</label>
-                            <input
-                              type="text"
-                              value={passDeparting}
-                              onChange={(e) => {
-                                setPassDeparting(e.target.value);
-                                setHasUnsavedChanges(true);
-                              }}
-                              placeholder="Độc Thân (Single Life)"
-                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200"
-                            />
+                          className={`rounded-2xl border p-3 cursor-pointer transition relative overflow-hidden flex flex-col justify-between h-28 sm:h-32 group ${selectedTemplate === tpl.id
+                            ? "border-2 border-[#BE944E] ring-2 ring-[#BE944E]/30 bg-amber-50/40 shadow-md"
+                            : "border-stone-200 hover:border-[#BE944E]/50 bg-white"
+                            }`}
+                        >
+                          <div
+                            className="absolute inset-0 opacity-15 bg-cover bg-center group-hover:scale-105 transition-transform"
+                            style={{ backgroundImage: `url(${tpl.bg})` }}
+                          />
+                          <div className="relative z-10 flex items-center justify-between">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/50 text-amber-200 uppercase">{tpl.tag}</span>
+                            <span className="w-3.5 h-3.5 rounded-full border border-white shadow-xs" style={{ backgroundColor: tpl.color }} />
                           </div>
-                          <div>
-                            <label className="block text-xs font-bold text-stone-700 mb-1">Điểm Đến (Arriving)</label>
-                            <input
-                              type="text"
-                              value={passArriving}
-                              onChange={(e) => {
-                                setPassArriving(e.target.value);
-                                setHasUnsavedChanges(true);
-                              }}
-                              placeholder="Hôn Nhân (Marriage)"
-                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 text-amber-900 font-bold"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-bold text-stone-700 mb-1">Cửa Khởi Hành (Gate)</label>
-                            <input
-                              type="text"
-                              value={passGate}
-                              onChange={(e) => {
-                                setPassGate(e.target.value);
-                                setHasUnsavedChanges(true);
-                              }}
-                              placeholder="GATE 126"
-                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-mono"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-bold text-stone-700 mb-1">Hàng Ghế (Seat)</label>
-                            <input
-                              type="text"
-                              value={passSeat}
-                              onChange={(e) => {
-                                setPassSeat(e.target.value);
-                                setHasUnsavedChanges(true);
-                              }}
-                              placeholder="SEAT 01A & 01B"
-                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-mono"
-                            />
+                          <div className="relative z-10">
+                            <h4 className="text-xs font-serif font-bold text-stone-900 leading-snug">{tpl.name}</h4>
+                            <span className="text-[10px] text-stone-500 font-mono">{tpl.font}</span>
                           </div>
                         </div>
-                      )}
+                      ))}
+                    </div>
+                  </div>
 
-                      {/* Wax Seal Selector */}
+                  {/* Màu sắc */}
+                  <div className="space-y-3 p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200">
+                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">Màu Chủ Đạo</label>
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                      {COLOR_PRESETS.map((clr) => (
+                        <button
+                          key={clr.hex}
+                          type="button"
+                          onClick={() => setPrimaryColor(clr.hex)}
+                          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer min-h-[38px] ${primaryColor === clr.hex
+                            ? "bg-white border-stone-800 text-stone-900 shadow-sm"
+                            : "bg-white/80 border-stone-200 text-stone-600 hover:bg-white"
+                            }`}
+                        >
+                          <span className="w-3 h-3 rounded-full border shrink-0" style={{ backgroundColor: clr.hex }} />
+                          <span className="text-[11px] sm:text-xs">{clr.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-3 pt-1">
+                      <input
+                        type="color"
+                        value={primaryColor}
+                        onChange={(e) => setPrimaryColor(e.target.value)}
+                        className="w-9 h-9 rounded-lg cursor-pointer border border-stone-200 p-0.5"
+                      />
+                      <span className="text-xs font-mono font-bold text-stone-700">Mã màu: {primaryColor}</span>
+                    </div>
+                  </div>
+
+                  {/* Hiệu ứng */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Hiệu Ứng Phong Bì</label>
+                      <select
+                        value={openingEffect}
+                        onChange={(e) => setOpeningEffect(e.target.value as any)}
+                        className="w-full px-3 py-2.5 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-medium min-h-[44px] sm:min-h-[38px]"
+                      >
+                        <option value="NONE">Không hiệu ứng (Mở trực tiếp)</option>
+                        <option value="WAX_SEAL">Con dấu sáp hoàng gia</option>
+                        <option value="GATE_OPEN">Cổng hoa mở 2 cánh (VIP)</option>
+                        <option value="GIFT_BOX">Hộp quà tình yêu 3D (VIP)</option>
+                        <option value="ROYAL_CURTAIN">Màn nhung sân khấu (VIP)</option>
+                        <option value="ORIENTAL_DOOR">Cửa cung đình Song Hỷ (VIP)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Hiệu Ứng Rơi</label>
+                      <select
+                        value={fallingEffect}
+                        onChange={(e) => setFallingEffect(e.target.value as any)}
+                        className="w-full px-3 py-2.5 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-medium min-h-[44px] sm:min-h-[38px]"
+                      >
+                        <option value="PETAL">Cánh Hoa Hồng Bay</option>
+                        <option value="HEART">Trái Tim Tình Yêu</option>
+                        <option value="SNOW">Tuyết Rơi Lãng Mạn</option>
+                        <option value="CONFETTI">Kim Tuyến Pháo Hoa</option>
+                        <option value="BALLOON">Bóng Bay Rực Rỡ</option>
+                        <option value="NONE">Tắt Hiệu Ứng</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Slug */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Đường Dẫn Thiệp (Slug URL)
+                      </label>
+                      {checkingSlug ? (
+                        <span className="text-[11px] text-stone-400 font-normal flex items-center gap-1">
+                          <Loader2 className="w-3 h-3 animate-spin text-[#BE944E]" />
+                          Đang kiểm tra...
+                        </span>
+                      ) : slugAvailable === true ? (
+                        <span className="text-[11px] text-emerald-600 font-bold">✓ Có thể sử dụng</span>
+                      ) : slugAvailable === false && slugError ? (
+                        <span className="text-[11px] text-rose-600 font-medium">✗ {slugError}</span>
+                      ) : null}
+                    </div>
+                    <div className={`flex items-center text-xs rounded-xl border ${cardStatus === "ACTIVE"
+                      ? "border-stone-200 bg-stone-100 cursor-not-allowed opacity-80"
+                      : slugAvailable === false
+                        ? "border-rose-300 bg-rose-50/40"
+                        : "border-stone-200 bg-stone-50"
+                      } px-3.5 py-2 sm:py-2.5 min-h-[44px] sm:min-h-[38px]`}>
+                      <span className="text-stone-400 font-mono shrink-0">cardvite.vn/thiep/</span>
+                      <input
+                        type="text"
+                        disabled={cardStatus === "ACTIVE"}
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+                        className="font-bold font-mono text-base sm:text-xs text-[#BE944E] bg-transparent focus:outline-none flex-1 ml-1 py-1 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                    {cardStatus === "ACTIVE" && (
+                      <p className="text-[11px] text-amber-700 mt-1.5 font-medium flex items-center gap-1">
+                        ⚠️ Thiệp đã kích hoạt (ACTIVE). Đường dẫn bị khoá để bảo đảm liên kết của khách mời luôn hoạt động.
+                      </p>
+                    )}
+                    {cardStatus !== "ACTIVE" && slugAvailable === false && slugError && (
+                      <p className="text-[11px] text-rose-600 mt-1 font-medium">{slugError}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ══ TAB: HOẠT ẢNH THÀNH PHẦN ══ */}
+              {activeTab === "animations" && (
+                <ElementAnimationsStudio
+                  value={elementAnimations}
+                  onChange={(val) => {
+                    setElementAnimations(val);
+                    setHasUnsavedChanges(true);
+                  }}
+                  primaryColor={primaryColor}
+                />
+              )}
+
+              {/* ══ TAB: VÉ CƯỚI & CON DẤU ══ */}
+              {activeTab === "tickets" && (
+                <div className="space-y-5 sm:space-y-6">
+                  <div>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <Ticket className="w-4 h-4 text-[#BE944E]" />
+                      <span>Vé Mời VIP, Con Dấu & Phụ Kiện</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      Bật thẻ vé máy bay cưới, vé xem phim điện ảnh hoặc con dấu sáp niêm phong hoàng gia.
+                    </p>
+                  </div>
+
+                  {/* Toggle Enable */}
+                  <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/80 to-white border border-amber-200/80 flex items-center justify-between gap-3 shadow-xs">
+                    <div>
+                      <span className="text-xs font-bold text-stone-900 block">Kích Hoạt Vé Mời VIP / Boarding Pass</span>
+                      <span className="text-[11px] text-stone-500">Hiển thị thẻ vé máy bay tình yêu hoặc vé xem phim trong thiệp</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={weddingPassEnabled}
+                        onChange={(e) => {
+                          setWeddingPassEnabled(e.target.checked);
+                          setHasUnsavedChanges(true);
+                        }}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#BE944E]"></div>
+                    </label>
+                  </div>
+
+                  {weddingPassEnabled && (
+                    <div className="space-y-4">
+                      {/* Choose Pass Type */}
                       <div>
-                        <label className="block text-xs font-bold text-stone-700 mb-1">Con Dấu Sáp Niêm Phong (Wax Seal)</label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
+                          Phong Cách Vé Mời
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           {[
-                            { id: "dove-rose-gold", label: "Chim Bồ Câu & Ngọc Trai", img: "/images/decor/wax-seal-dove-rose-gold.png" },
-                            { id: "song-hy-red", label: "Chữ Hỷ Đỏ Son", img: "/images/decor/peony-red-envelope.png" },
-                            { id: "none", label: "Không Dùng Dấu Sáp", img: "" },
-                          ].map((ws) => (
+                            {
+                              type: "boarding-pass",
+                              title: "Vé Máy Bay Cưới",
+                              desc: "Boarding Pass First Class",
+                              icon: Plane,
+                            },
+                            {
+                              type: "cinema-ticket",
+                              title: "Vé Xem Phim Cổ Điển",
+                              desc: "Cinema Ticket Vintage",
+                              icon: Film,
+                            },
+                            {
+                              type: "vintage-stamp",
+                              title: "Bưu Thiếp & Tem Thư",
+                              desc: "Love Postage Stamp",
+                              icon: Stamp,
+                            },
+                          ].map((t) => (
                             <button
-                              key={ws.id}
+                              key={t.type}
                               type="button"
                               onClick={() => {
-                                setPassWaxSealStyle(ws.id as any);
+                                setPassType(t.type as any);
                                 setHasUnsavedChanges(true);
                               }}
-                              className={`p-2 rounded-xl border flex items-center gap-2 text-left transition cursor-pointer ${
-                                passWaxSealStyle === ws.id
-                                  ? "border-amber-400 bg-amber-50/70 ring-1 ring-amber-400"
-                                  : "border-stone-200 bg-white hover:bg-stone-50"
-                              }`}
+                              className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col gap-1 ${passType === t.type
+                                ? "border-[#BE944E] bg-amber-50/60 ring-2 ring-amber-400/30"
+                                : "border-stone-200 bg-white hover:bg-stone-50"
+                                }`}
                             >
-                              {ws.img ? (
-                                <img src={ws.img} alt={ws.label} className="w-8 h-8 object-contain shrink-0" />
-                              ) : (
-                                <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center text-stone-400 text-[10px]">Tắt</div>
-                              )}
-                              <span className="text-[11px] font-bold text-stone-800 line-clamp-1">{ws.label}</span>
+                              <div className="flex items-center justify-between">
+                                <t.icon className={`w-4 h-4 ${passType === t.type ? "text-[#BE944E]" : "text-stone-500"}`} />
+                                {passType === t.type && <span className="text-[10px] text-amber-700 font-bold">✓ Đang chọn</span>}
+                              </div>
+                              <span className="text-xs font-bold text-stone-800">{t.title}</span>
+                              <span className="text-[10px] text-stone-400">{t.desc}</span>
                             </button>
                           ))}
                         </div>
                       </div>
 
-                      {/* Accessories: Silk Ribbon & Floral Corner */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      {/* Ticket details form */}
+                      <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3.5">
                         <div>
-                          <label className="block text-xs font-bold text-stone-700 mb-1">Nơ Lụa Satin Trang Trí</label>
-                          <select
-                            value={passRibbonStyle}
+                          <label className="block text-xs font-bold text-stone-700 mb-1">Tiêu Đề Vé Mời</label>
+                          <input
+                            type="text"
+                            value={passTitle}
                             onChange={(e) => {
-                              setPassRibbonStyle(e.target.value as any);
+                              setPassTitle(e.target.value);
                               setHasUnsavedChanges(true);
                             }}
+                            placeholder="Boarding Pass to Happily Ever After"
                             className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-medium"
-                          >
-                            <option value="silk-champagne">Nơ Lụa Satin Champagne Hoàng Gia</option>
-                            <option value="none">Không Dùng Nơ</option>
-                          </select>
+                          />
                         </div>
+
+                        {passType === "boarding-pass" && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-bold text-stone-700 mb-1">Khởi Hành (Departing)</label>
+                              <input
+                                type="text"
+                                value={passDeparting}
+                                onChange={(e) => {
+                                  setPassDeparting(e.target.value);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                placeholder="Độc Thân (Single Life)"
+                                className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-stone-700 mb-1">Điểm Đến (Arriving)</label>
+                              <input
+                                type="text"
+                                value={passArriving}
+                                onChange={(e) => {
+                                  setPassArriving(e.target.value);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                placeholder="Hôn Nhân (Marriage)"
+                                className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 text-amber-900 font-bold"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-stone-700 mb-1">Cửa Khởi Hành (Gate)</label>
+                              <input
+                                type="text"
+                                value={passGate}
+                                onChange={(e) => {
+                                  setPassGate(e.target.value);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                placeholder="GATE 126"
+                                className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-mono"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-stone-700 mb-1">Hàng Ghế (Seat)</label>
+                              <input
+                                type="text"
+                                value={passSeat}
+                                onChange={(e) => {
+                                  setPassSeat(e.target.value);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                placeholder="SEAT 01A & 01B"
+                                className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-mono"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Wax Seal Selector */}
                         <div>
-                          <label className="block text-xs font-bold text-stone-700 mb-1">Hoa Lá Màu Nước Góc Thiệp</label>
-                          <select
-                            value={passFlowerStyle}
+                          <label className="block text-xs font-bold text-stone-700 mb-1">Con Dấu Sáp Niêm Phong (Wax Seal)</label>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            {[
+                              { id: "dove-rose-gold", label: "Chim Bồ Câu & Ngọc Trai", img: "/images/decor/wax-seal-dove-rose-gold.png" },
+                              { id: "song-hy-red", label: "Chữ Hỷ Đỏ Son", img: "/images/decor/peony-red-envelope.png" },
+                              { id: "none", label: "Không Dùng Dấu Sáp", img: "" },
+                            ].map((ws) => (
+                              <button
+                                key={ws.id}
+                                type="button"
+                                onClick={() => {
+                                  setPassWaxSealStyle(ws.id as any);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                className={`p-2 rounded-xl border flex items-center gap-2 text-left transition cursor-pointer ${passWaxSealStyle === ws.id
+                                  ? "border-amber-400 bg-amber-50/70 ring-1 ring-amber-400"
+                                  : "border-stone-200 bg-white hover:bg-stone-50"
+                                  }`}
+                              >
+                                {ws.img ? (
+                                  <img src={ws.img} alt={ws.label} className="w-8 h-8 object-contain shrink-0" />
+                                ) : (
+                                  <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center text-stone-400 text-[10px]">Tắt</div>
+                                )}
+                                <span className="text-[11px] font-bold text-stone-800 line-clamp-1">{ws.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Accessories: Silk Ribbon & Floral Corner */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          <div>
+                            <label className="block text-xs font-bold text-stone-700 mb-1">Nơ Lụa Satin Trang Trí</label>
+                            <select
+                              value={passRibbonStyle}
+                              onChange={(e) => {
+                                setPassRibbonStyle(e.target.value as any);
+                                setHasUnsavedChanges(true);
+                              }}
+                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-medium"
+                            >
+                              <option value="silk-champagne">Nơ Lụa Satin Champagne Hoàng Gia</option>
+                              <option value="none">Không Dùng Nơ</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-stone-700 mb-1">Hoa Lá Màu Nước Góc Thiệp</label>
+                            <select
+                              value={passFlowerStyle}
+                              onChange={(e) => {
+                                setPassFlowerStyle(e.target.value as any);
+                                setHasUnsavedChanges(true);
+                              }}
+                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-medium"
+                            >
+                              <option value="peony-blush">Cụm Hoa Mẫu Đơn & Mao Lương</option>
+                              <option value="olive-gold">Cành Ô Liu Viền Nhũ Vàng</option>
+                              <option value="none">Không Dùng Hoa Góc</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">Thông Điệp / Lời Nhắn Trên Vé</label>
+                          <textarea
+                            rows={2}
+                            value={passNote}
                             onChange={(e) => {
-                              setPassFlowerStyle(e.target.value as any);
+                              setPassNote(e.target.value);
                               setHasUnsavedChanges(true);
                             }}
-                            className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-medium"
-                          >
-                            <option value="peony-blush">Cụm Hoa Mẫu Đơn & Mao Lương</option>
-                            <option value="olive-gold">Cành Ô Liu Viền Nhũ Vàng</option>
-                            <option value="none">Không Dùng Hoa Góc</option>
-                          </select>
+                            placeholder="Vé mời danh dự dành riêng cho quý khách tham dự ngày hạnh phúc viên mãn..."
+                            className="w-full p-2.5 text-xs rounded-xl bg-white border border-stone-200 leading-relaxed"
+                          />
                         </div>
                       </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-stone-700 mb-1">Thông Điệp / Lời Nhắn Trên Vé</label>
-                        <textarea
-                          rows={2}
-                          value={passNote}
-                          onChange={(e) => {
-                            setPassNote(e.target.value);
-                            setHasUnsavedChanges(true);
-                          }}
-                          placeholder="Vé mời danh dự dành riêng cho quý khách tham dự ngày hạnh phúc viên mãn..."
-                          className="w-full p-2.5 text-xs rounded-xl bg-white border border-stone-200 leading-relaxed"
-                        />
-                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ══ TAB 2: CẶP ĐÔI ══ */}
-            {activeTab === "couple" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <Heart className="w-4 h-4 text-[#BE944E]" />
-                    <span>Thông Tin Cô Dâu & Chú Rể</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">Điền đầy đủ tên tuổi và thông tin phụ mẫu hai bên.</p>
+                  )}
                 </div>
+              )}
 
-                {/* Chú Rể */}
-                <div className="p-3.5 sm:p-5 rounded-2xl bg-amber-50/40 border border-amber-200/60 space-y-3.5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#BE944E]" />
-                    <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider">Nhà Trai • Chú Rể</h4>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Đầy đủ</label>
-                      <input type="text" value={groomName} onChange={(e) => setGroomName(e.target.value)} placeholder="Trần Minh Quân" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Thân Mật</label>
-                      <input type="text" value={groomShort} onChange={(e) => setGroomShort(e.target.value)} placeholder="Minh Quân" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div>
-                      <label className="block text-[10px] text-stone-500 mb-1">Thứ Bậc</label>
-                      <input type="text" value={groomBirthOrder} onChange={(e) => setGroomBirthOrder(e.target.value)} placeholder="Trưởng Nam" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Cha</label>
-                      <input type="text" value={groomFather} onChange={(e) => setGroomFather(e.target.value)} placeholder="Trần Văn Hùng" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Mẹ</label>
-                      <input type="text" value={groomMother} onChange={(e) => setGroomMother(e.target.value)} placeholder="Lê Thị Mai" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-stone-500 mb-1">Địa Chỉ Nhà Trai (Phụ Huynh)</label>
-                    <input type="text" value={groomAddress} onChange={(e) => setGroomAddress(e.target.value)} placeholder="82 Trần Phú, phường Nha Trang, tỉnh Khánh Hòa" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                  </div>
-                </div>
-
-                {/* Cô Dâu */}
-                <div className="p-3.5 sm:p-5 rounded-2xl bg-rose-50/40 border border-rose-200/60 space-y-3.5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider">Nhà Gái • Cô Dâu</h4>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Đầy đủ</label>
-                      <input type="text" value={brideName} onChange={(e) => setBrideName(e.target.value)} placeholder="Nguyễn Thu Hà" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Thân Mật</label>
-                      <input type="text" value={brideShort} onChange={(e) => setBrideShort(e.target.value)} placeholder="Thu Hà" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div>
-                      <label className="block text-[10px] text-stone-500 mb-1">Thứ Bậc</label>
-                      <input type="text" value={brideBirthOrder} onChange={(e) => setBrideBirthOrder(e.target.value)} placeholder="Út Nữ" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Cha</label>
-                      <input type="text" value={brideFather} onChange={(e) => setBrideFather(e.target.value)} placeholder="Nguyễn Văn Dũng" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Mẹ</label>
-                      <input type="text" value={brideMother} onChange={(e) => setBrideMother(e.target.value)} placeholder="Phạm Thu Cúc" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-stone-500 mb-1">Địa Chỉ Nhà Gái (Phụ Huynh)</label>
-                    <input type="text" value={brideAddress} onChange={(e) => setBrideAddress(e.target.value)} placeholder="45 Lê Hồng Phong, phường Tuy Hòa, tỉnh Đắk Lắk" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                  </div>
-                </div>
-
-                {/* Lời ngỏ */}
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Lời Ngỏ & Trích Dẫn Yêu Thương</label>
-                  <textarea
-                    rows={3}
-                    value={greetingMessage}
-                    onChange={(e) => setGreetingMessage(e.target.value)}
-                    className="w-full p-3 text-base sm:text-xs rounded-xl bg-stone-50 border border-stone-200 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE944E]/30 min-h-[88px]"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* ══ TAB 3: CÂU CHUYỆN ══ */}
-            {activeTab === "story" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div className="flex items-center justify-between">
+              {/* ══ TAB 2: CẶP ĐÔI ══ */}
+              {activeTab === "couple" && (
+                <div className="space-y-5 sm:space-y-6">
                   <div>
                     <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                      <BookOpen className="w-4 h-4 text-[#BE944E]" />
-                      <span>Love Story Timeline</span>
+                      <Heart className="w-4 h-4 text-[#BE944E]" />
+                      <span>Thông Tin Cô Dâu & Chú Rể</span>
                     </h3>
-                    <p className="text-xs text-stone-500">Ghi dấu những cột mốc ngọt ngào từ ngày đầu gặp gỡ.</p>
+                    <p className="text-xs text-stone-500">Điền đầy đủ tên tuổi và thông tin phụ mẫu hai bên.</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setLoveStory([...loveStory, { title: "Kỷ Niệm Mới", date: "20 . 10 . 2025", description: "Khoảnh khắc đáng nhớ cùng nhau sẻ chia." }])}
-                    className="px-3.5 py-2 rounded-xl bg-[#FAF5EE] text-[#BE944E] border border-[#EAE0CD] text-xs font-bold flex items-center gap-1.5 hover:bg-[#BE944E] hover:text-white transition cursor-pointer min-h-[40px]"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Thêm Mốc</span>
-                  </button>
-                </div>
 
-                <div className="space-y-4">
-                  {loveStory.map((item, idx) => (
-                    <div key={idx} className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3 relative group">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-[#BE944E] bg-white px-2.5 py-0.5 rounded-full border border-stone-200">
-                          Cột mốc 0{idx + 1}
-                        </span>
-                        {loveStory.length > 1 && (
-                          <button type="button" onClick={() => setLoveStory(loveStory.filter((_, i) => i !== idx))} className="text-stone-400 hover:text-rose-500 p-1.5 min-h-[36px] flex items-center justify-center">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[10px] font-semibold text-stone-500 mb-1">Tiêu Đề</label>
-                          <input type="text" value={item.title} onChange={(e) => { const u = [...loveStory]; u[idx].title = e.target.value; setLoveStory(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] font-semibold text-stone-500 mb-1">Thời Gian</label>
-                          <input type="text" value={item.date} onChange={(e) => { const u = [...loveStory]; u[idx].date = e.target.value; setLoveStory(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                        </div>
+                  {/* Chú Rể */}
+                  <div className="p-3.5 sm:p-5 rounded-2xl bg-amber-50/40 border border-amber-200/60 space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#BE944E]" />
+                      <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider">Nhà Trai • Chú Rể</h4>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Đầy đủ</label>
+                        <input type="text" value={groomName} onChange={(e) => setGroomName(e.target.value)} placeholder="Trần Minh Quân" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-stone-500 mb-1">Nội Dung</label>
-                        <textarea rows={2} value={item.description} onChange={(e) => { const u = [...loveStory]; u[idx].description = e.target.value; setLoveStory(u); }} className="w-full p-2.5 sm:p-3 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[72px]" />
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Thân Mật</label>
+                        <input type="text" value={groomShort} onChange={(e) => setGroomShort(e.target.value)} placeholder="Minh Quân" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="block text-[10px] text-stone-500 mb-1">Thứ Bậc</label>
+                        <input type="text" value={groomBirthOrder} onChange={(e) => setGroomBirthOrder(e.target.value)} placeholder="Trưởng Nam" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Cha</label>
+                        <input type="text" value={groomFather} onChange={(e) => setGroomFather(e.target.value)} placeholder="Trần Văn Hùng" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Mẹ</label>
+                        <input type="text" value={groomMother} onChange={(e) => setGroomMother(e.target.value)} placeholder="Lê Thị Mai" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-stone-500 mb-1">Địa Chỉ Nhà Trai (Phụ Huynh)</label>
+                      <input type="text" value={groomAddress} onChange={(e) => setGroomAddress(e.target.value)} placeholder="82 Trần Phú, phường Nha Trang, tỉnh Khánh Hòa" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                    </div>
+                  </div>
 
-            {/* ══ TAB 4: LỊCH TRÌNH ══ */}
-            {activeTab === "events" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div className="flex items-center justify-between">
+                  {/* Cô Dâu */}
+                  <div className="p-3.5 sm:p-5 rounded-2xl bg-rose-50/40 border border-rose-200/60 space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-rose-500" />
+                      <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider">Nhà Gái • Cô Dâu</h4>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Đầy đủ</label>
+                        <input type="text" value={brideName} onChange={(e) => setBrideName(e.target.value)} placeholder="Nguyễn Thu Hà" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Thân Mật</label>
+                        <input type="text" value={brideShort} onChange={(e) => setBrideShort(e.target.value)} placeholder="Thu Hà" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="block text-[10px] text-stone-500 mb-1">Thứ Bậc</label>
+                        <input type="text" value={brideBirthOrder} onChange={(e) => setBrideBirthOrder(e.target.value)} placeholder="Út Nữ" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Cha</label>
+                        <input type="text" value={brideFather} onChange={(e) => setBrideFather(e.target.value)} placeholder="Nguyễn Văn Dũng" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-stone-500 mb-1">Họ Tên Mẹ</label>
+                        <input type="text" value={brideMother} onChange={(e) => setBrideMother(e.target.value)} placeholder="Phạm Thu Cúc" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-stone-500 mb-1">Địa Chỉ Nhà Gái (Phụ Huynh)</label>
+                      <input type="text" value={brideAddress} onChange={(e) => setBrideAddress(e.target.value)} placeholder="45 Lê Hồng Phong, phường Tuy Hòa, tỉnh Đắk Lắk" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                    </div>
+                  </div>
+
+                  {/* Lời ngỏ */}
                   <div>
-                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                      <Calendar className="w-4 h-4 text-[#BE944E]" />
-                      <span>Lịch Trình & Địa Điểm</span>
-                    </h3>
-                    <p className="text-xs text-stone-500">Cài đặt các buổi lễ và tích hợp Google Maps.</p>
+                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Lời Ngỏ & Trích Dẫn Yêu Thương</label>
+                    <textarea
+                      rows={3}
+                      value={greetingMessage}
+                      onChange={(e) => setGreetingMessage(e.target.value)}
+                      className="w-full p-3 text-base sm:text-xs rounded-xl bg-stone-50 border border-stone-200 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE944E]/30 min-h-[88px]"
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setEvents([...events, { id: `event-${Date.now()}`, eventName: "Tiệc Cưới Báo Hỷ", eventDate: new Date(Date.now() + 16 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16), venueName: "Trung tâm Tiệc Cưới", address: "Địa chỉ tổ chức", mapUrl: "https://maps.google.com" }])}
-                    className="px-3.5 py-2 rounded-xl bg-[#FAF5EE] text-[#BE944E] border border-[#EAE0CD] text-xs font-bold flex items-center gap-1.5 hover:bg-[#BE944E] hover:text-white transition cursor-pointer min-h-[40px]"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Thêm Buổi Lễ</span>
-                  </button>
                 </div>
-                <div className="space-y-4">
-                  {events.map((ev, idx) => (
-                    <div key={ev.id || idx} className="p-3.5 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#BE944E] flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-[#BE944E]" />
-                          <span>Buổi Lễ 0{idx + 1}</span>
-                        </span>
-                        {events.length > 1 && (
-                          <button type="button" onClick={() => setEvents(events.filter((_, i) => i !== idx))} className="text-stone-400 hover:text-rose-500 p-1.5 min-h-[36px] flex items-center justify-center">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Sự Kiện</label>
-                          <input type="text" value={ev.eventName} onChange={(e) => { const u = [...events]; u[idx].eventName = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Thời Gian</label>
-                          <input type="datetime-local" value={typeof ev.eventDate === "string" ? ev.eventDate : new Date(ev.eventDate).toISOString().slice(0, 16)} onChange={(e) => { const u = [...events]; u[idx].eventDate = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Địa Điểm</label>
-                          <input type="text" value={ev.venueName} onChange={(e) => { const u = [...events]; u[idx].venueName = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Ngày Âm Lịch</label>
-                          <input type="text" value={ev.lunarDate || ""} onChange={(e) => { const u = [...events]; u[idx].lunarDate = e.target.value; setEvents(u); }} placeholder="Ngày 16 Tháng 09 Năm..." className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Giờ Đón Khách (Tùy chọn)</label>
-                          <input type="text" value={ev.welcomingTime || ""} onChange={(e) => { const u = [...events]; u[idx].welcomingTime = e.target.value; setEvents(u); }} placeholder="Ví dụ: 17:30" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Link Google Maps (Chỉ đường)</label>
-                          <input type="url" value={ev.mapUrl || ""} onChange={(e) => { const u = [...events]; u[idx].mapUrl = e.target.value; setEvents(u); }} placeholder="https://maps.google.com/..." className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Địa Chỉ Chi Tiết</label>
-                        <input type="text" value={ev.address} onChange={(e) => { const u = [...events]; u[idx].address = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              )}
 
-                {/* ── LỊCH TRÌNH TIỆC CƯỚI (TIMELINE CHI TIẾT) ── */}
-                <div className="pt-4 border-t border-stone-200/80 space-y-3">
+              {/* ══ TAB 3: CÂU CHUYỆN ══ */}
+              {activeTab === "story" && (
+                <div className="space-y-5 sm:space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#BE944E]" />
-                        <span>Lịch Trình Tiệc Cưới (Timeline)</span>
-                      </h4>
-                      <p className="text-[11px] text-stone-500">Cài đặt các mốc thời gian đón khách, khai tiệc, cắt bánh...</p>
+                      <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                        <BookOpen className="w-4 h-4 text-[#BE944E]" />
+                        <span>Love Story Timeline</span>
+                      </h3>
+                      <p className="text-xs text-stone-500">Ghi dấu những cột mốc ngọt ngào từ ngày đầu gặp gỡ.</p>
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
-                        setTimelineEvents([
-                          ...timelineEvents,
-                          { time: "20:00", title: "Giao lưu & Khiêu vũ", icon: "sparkles" },
-                        ])
-                      }
-                      className="px-3 py-1.5 rounded-xl bg-[#FAF5EE] text-[#BE944E] border border-[#EAE0CD] hover:bg-[#BE944E] hover:text-white text-xs font-bold flex items-center gap-1 transition"
+                      onClick={() => setLoveStory([...loveStory, { title: "Kỷ Niệm Mới", date: "20 . 10 . 2025", description: "Khoảnh khắc đáng nhớ cùng nhau sẻ chia." }])}
+                      className="px-3.5 py-2 rounded-xl bg-[#FAF5EE] text-[#BE944E] border border-[#EAE0CD] text-xs font-bold flex items-center gap-1.5 hover:bg-[#BE944E] hover:text-white transition cursor-pointer min-h-[40px]"
                     >
-                      <Plus className="w-3 h-3" />
-                      <span>Thêm mốc</span>
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Thêm Mốc</span>
                     </button>
                   </div>
 
-                  <div className="space-y-2.5">
-                    {timelineEvents.map((tItem, tIdx) => (
-                      <div
-                        key={tIdx}
-                        className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200"
-                      >
-                        <input
-                          type="text"
-                          value={tItem.time}
-                          onChange={(e) => {
-                            const u = [...timelineEvents];
-                            u[tIdx].time = e.target.value;
-                            setTimelineEvents(u);
-                          }}
-                          placeholder="17:30"
-                          className="w-20 px-2.5 py-2 text-xs font-bold font-mono rounded-lg bg-white border border-stone-200 text-center"
-                        />
-                        <input
-                          type="text"
-                          value={tItem.title}
-                          onChange={(e) => {
-                            const u = [...timelineEvents];
-                            u[tIdx].title = e.target.value;
-                            setTimelineEvents(u);
-                          }}
-                          placeholder="Tên hoạt động (Đón khách, Khai tiệc...)"
-                          className="flex-1 px-3 py-2 text-xs font-medium rounded-lg bg-white border border-stone-200"
-                        />
-                        {timelineEvents.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => setTimelineEvents(timelineEvents.filter((_, i) => i !== tIdx))}
-                            className="p-1.5 text-stone-400 hover:text-rose-500 transition"
-                            title="Xoá mốc này"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
+                  <div className="space-y-4">
+                    {loveStory.map((item, idx) => (
+                      <div key={idx} className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3 relative group">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold text-[#BE944E] bg-white px-2.5 py-0.5 rounded-full border border-stone-200">
+                            Cột mốc 0{idx + 1}
+                          </span>
+                          {loveStory.length > 1 && (
+                            <button type="button" onClick={() => setLoveStory(loveStory.filter((_, i) => i !== idx))} className="text-stone-400 hover:text-rose-500 p-1.5 min-h-[36px] flex items-center justify-center">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[10px] font-semibold text-stone-500 mb-1">Tiêu Đề</label>
+                            <input type="text" value={item.title} onChange={(e) => { const u = [...loveStory]; u[idx].title = e.target.value; setLoveStory(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-stone-500 mb-1">Thời Gian</label>
+                            <input type="text" value={item.date} onChange={(e) => { const u = [...loveStory]; u[idx].date = e.target.value; setLoveStory(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-semibold text-stone-500 mb-1">Nội Dung</label>
+                          <textarea rows={2} value={item.description} onChange={(e) => { const u = [...loveStory]; u[idx].description = e.target.value; setLoveStory(u); }} className="w-full p-2.5 sm:p-3 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[72px]" />
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
+              )}
 
-                {/* ── QUY ĐỊNH TRANG PHỤC (DRESS CODE) ── */}
-                <div className="pt-4 border-t border-stone-200/80 space-y-3.5">
+              {/* ══ TAB 4: LỊCH TRÌNH ══ */}
+              {activeTab === "events" && (
+                <div className="space-y-5 sm:space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                        <Palette className="w-3.5 h-3.5 text-[#BE944E]" />
-                        <span>Trang Phục Dự Tiệc (Dress Code)</span>
-                      </h4>
-                      <p className="text-[11px] text-stone-500">Gợi ý tone màu trang phục cho khách mời.</p>
+                      <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                        <Calendar className="w-4 h-4 text-[#BE944E]" />
+                        <span>Lịch Trình & Địa Điểm</span>
+                      </h3>
+                      <p className="text-xs text-stone-500">Cài đặt các buổi lễ và tích hợp Google Maps.</p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setEvents([...events, { id: `event-${Date.now()}`, eventName: "Tiệc Cưới Báo Hỷ", eventDate: new Date(Date.now() + 16 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16), venueName: "Trung tâm Tiệc Cưới", address: "Địa chỉ tổ chức", mapUrl: "https://maps.google.com" }])}
+                      className="px-3.5 py-2 rounded-xl bg-[#FAF5EE] text-[#BE944E] border border-[#EAE0CD] text-xs font-bold flex items-center gap-1.5 hover:bg-[#BE944E] hover:text-white transition cursor-pointer min-h-[40px]"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Thêm Buổi Lễ</span>
+                    </button>
+                  </div>
+                  <div className="space-y-4">
+                    {events.map((ev, idx) => (
+                      <div key={ev.id || idx} className="p-3.5 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#BE944E] flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#BE944E]" />
+                            <span>Buổi Lễ 0{idx + 1}</span>
+                          </span>
+                          {events.length > 1 && (
+                            <button type="button" onClick={() => setEvents(events.filter((_, i) => i !== idx))} className="text-stone-400 hover:text-rose-500 p-1.5 min-h-[36px] flex items-center justify-center">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Sự Kiện</label>
+                            <input type="text" value={ev.eventName} onChange={(e) => { const u = [...events]; u[idx].eventName = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">Thời Gian</label>
+                            <input type="datetime-local" value={typeof ev.eventDate === "string" ? ev.eventDate : new Date(ev.eventDate).toISOString().slice(0, 16)} onChange={(e) => { const u = [...events]; u[idx].eventDate = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Địa Điểm</label>
+                            <input type="text" value={ev.venueName} onChange={(e) => { const u = [...events]; u[idx].venueName = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">Ngày Âm Lịch</label>
+                            <input type="text" value={ev.lunarDate || ""} onChange={(e) => { const u = [...events]; u[idx].lunarDate = e.target.value; setEvents(u); }} placeholder="Ngày 16 Tháng 09 Năm..." className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">Giờ Đón Khách (Tùy chọn)</label>
+                            <input type="text" value={ev.welcomingTime || ""} onChange={(e) => { const u = [...events]; u[idx].welcomingTime = e.target.value; setEvents(u); }} placeholder="Ví dụ: 17:30" className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">Link Google Maps (Chỉ đường)</label>
+                            <input type="url" value={ev.mapUrl || ""} onChange={(e) => { const u = [...events]; u[idx].mapUrl = e.target.value; setEvents(u); }} placeholder="https://maps.google.com/..." className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-stone-600 mb-1">Địa Chỉ Chi Tiết</label>
+                          <input type="text" value={ev.address} onChange={(e) => { const u = [...events]; u[idx].address = e.target.value; setEvents(u); }} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[44px] sm:min-h-[38px]" />
+                        </div>
+                      </div>
+                    ))}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tiêu Đề</label>
-                      <input
-                        type="text"
-                        value={dressCodeTitle}
-                        onChange={(e) => setDressCodeTitle(e.target.value)}
-                        placeholder="DRESS CODE"
-                        className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-semibold"
-                      />
+                  {/* ── LỊCH TRÌNH TIỆC CƯỚI (TIMELINE CHI TIẾT) ── */}
+                  <div className="pt-4 border-t border-stone-200/80 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-[#BE944E]" />
+                          <span>Lịch Trình Tiệc Cưới (Timeline)</span>
+                        </h4>
+                        <p className="text-[11px] text-stone-500">Cài đặt các mốc thời gian đón khách, khai tiệc, cắt bánh...</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTimelineEvents([
+                            ...timelineEvents,
+                            { time: "20:00", title: "Giao lưu & Khiêu vũ", icon: "sparkles" },
+                          ])
+                        }
+                        className="px-3 py-1.5 rounded-xl bg-[#FAF5EE] text-[#BE944E] border border-[#EAE0CD] hover:bg-[#BE944E] hover:text-white text-xs font-bold flex items-center gap-1 transition"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Thêm mốc</span>
+                      </button>
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Mô Tả Phụ</label>
-                      <input
-                        type="text"
-                        value={dressCodeDescription}
-                        onChange={(e) => setDressCodeDescription(e.target.value)}
-                        placeholder="Trang phục dự tiệc"
-                        className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200"
-                      />
-                    </div>
-                  </div>
 
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="block text-[11px] font-semibold text-stone-600">
-                        Bảng Màu Trang Phục ({dressCodeColors.length} màu)
-                      </label>
-                      {dressCodeColors.length < 6 && (
-                        <button
-                          type="button"
-                          onClick={() => setDressCodeColors([...dressCodeColors, "#BE944E"])}
-                          className="text-xs text-[#BE944E] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
-                        >
-                          <Plus className="w-3 h-3" />
-                          Thêm màu
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      {dressCodeColors.map((col, cIdx) => (
+                    <div className="space-y-2.5">
+                      {timelineEvents.map((tItem, tIdx) => (
                         <div
-                          key={cIdx}
-                          className="flex items-center gap-1.5 p-1.5 rounded-xl bg-stone-50 border border-stone-200"
+                          key={tIdx}
+                          className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200"
                         >
                           <input
-                            type="color"
-                            value={col}
+                            type="text"
+                            value={tItem.time}
                             onChange={(e) => {
-                              const updated = [...dressCodeColors];
-                              updated[cIdx] = e.target.value;
-                              setDressCodeColors(updated);
+                              const u = [...timelineEvents];
+                              u[tIdx].time = e.target.value;
+                              setTimelineEvents(u);
                             }}
-                            className="w-7 h-7 rounded-lg cursor-pointer border border-stone-300 p-0.5"
+                            placeholder="17:30"
+                            className="w-20 px-2.5 py-2 text-xs font-bold font-mono rounded-lg bg-white border border-stone-200 text-center"
                           />
                           <input
                             type="text"
-                            value={col}
+                            value={tItem.title}
                             onChange={(e) => {
-                              const updated = [...dressCodeColors];
-                              updated[cIdx] = e.target.value;
-                              setDressCodeColors(updated);
+                              const u = [...timelineEvents];
+                              u[tIdx].title = e.target.value;
+                              setTimelineEvents(u);
                             }}
-                            className="w-20 px-1.5 py-1 text-[11px] font-mono font-bold text-stone-700 bg-white border border-stone-200 rounded"
+                            placeholder="Tên hoạt động (Đón khách, Khai tiệc...)"
+                            className="flex-1 px-3 py-2 text-xs font-medium rounded-lg bg-white border border-stone-200"
                           />
-                          {dressCodeColors.length > 1 && (
+                          {timelineEvents.length > 1 && (
                             <button
                               type="button"
-                              onClick={() => setDressCodeColors(dressCodeColors.filter((_, i) => i !== cIdx))}
-                              className="p-1 text-stone-400 hover:text-rose-500 cursor-pointer"
-                              title="Xóa màu này"
+                              onClick={() => setTimelineEvents(timelineEvents.filter((_, i) => i !== tIdx))}
+                              className="p-1.5 text-stone-400 hover:text-rose-500 transition"
+                              title="Xoá mốc này"
                             >
-                              <X className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
-              </div>
-            )}
 
-            {/* ══ TAB 5: ALBUM ẢNH (với Upload Thực) ══ */}
-            {activeTab === "gallery" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <ImageIcon className="w-4 h-4 text-[#BE944E]" />
-                    <span>Album Ảnh Cưới</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">
-                    Kéo thả hoặc chạm để chọn ảnh tải lên. Hỗ trợ JPG, PNG, WEBP — tối đa 5MB/ảnh.
-                  </p>
-                </div>
+                  {/* ── QUY ĐỊNH TRANG PHỤC (DRESS CODE) ── */}
+                  <div className="pt-4 border-t border-stone-200/80 space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
+                          <Palette className="w-3.5 h-3.5 text-[#BE944E]" />
+                          <span>Trang Phục Dự Tiệc (Dress Code)</span>
+                        </h4>
+                        <p className="text-[11px] text-stone-500">Gợi ý tone màu trang phục cho khách mời.</p>
+                      </div>
+                    </div>
 
-                {/* BANNER ALBUM 3D & BÌA SAU (FOREVER & ALWAYS) */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-rose-50/70 border border-amber-200/90 shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="size-8 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center font-bold shadow-2xs">
-                        <BookOpen className="size-4" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tiêu Đề</label>
+                        <input
+                          type="text"
+                          value={dressCodeTitle}
+                          onChange={(e) => setDressCodeTitle(e.target.value)}
+                          placeholder="DRESS CODE"
+                          className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200 font-semibold"
+                        />
                       </div>
                       <div>
-                        <h4 className="font-bold text-stone-900 text-xs">Cuốn Album 3D &amp; Bìa Màn Kết</h4>
-                        <span className="text-[10px] text-amber-700 font-medium">Lật trang chân thực · VIP</span>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Mô Tả Phụ</label>
+                        <input
+                          type="text"
+                          value={dressCodeDescription}
+                          onChange={(e) => setDressCodeDescription(e.target.value)}
+                          placeholder="Trang phục dự tiệc"
+                          className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-stone-200"
+                        />
                       </div>
                     </div>
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 shadow-2xs">
-                      FOREVER &amp; ALWAYS
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-600 leading-relaxed font-light">
-                    Tùy biến màn kết &ldquo;Forever &amp; Always&rdquo;, lời cảm ơn khách mời, hiệu ứng cánh hoa đào rơi và nhập ảnh hàng loạt từ Google Drive.
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormAlbum3DTab("backCover");
-                        setShowFormAlbum3DModal(true);
-                      }}
-                      className="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                    >
-                      <Pencil className="size-3.5" />
-                      <span>Chỉnh Bìa Sau</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormAlbum3DTab("frontCover");
-                        setShowFormAlbum3DModal(true);
-                      }}
-                      className="py-2 px-3 rounded-xl bg-white hover:bg-stone-50 border border-amber-200 text-stone-800 font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <BookOpen className="size-3.5 text-amber-600" />
-                      <span>Chỉnh Bìa Trước</span>
-                    </button>
-                  </div>
-                </div>
 
-                {/* UPLOAD ZONE */}
-                <div
-                  onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                  onDragLeave={() => setIsDragOver(false)}
-                  onDrop={handlePhotoDrop}
-                  onClick={() => photoInputRef.current?.click()}
-                  className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all ${
-                    isDragOver
-                      ? "border-[#BE944E] bg-amber-50/80 scale-[1.01]"
-                      : "border-stone-300 bg-stone-50 hover:border-[#BE944E]/60 hover:bg-amber-50/30"
-                  }`}
-                >
-                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center transition-all ${isDragOver ? "bg-[#BE944E] text-white" : "bg-white border border-stone-200 text-stone-400"}`}>
-                    {uploadingPhotos ? (
-                      <Loader2 className="w-6 h-6 animate-spin text-[#BE944E]" />
-                    ) : (
-                      <Upload className="w-6 h-6" />
-                    )}
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm font-semibold text-stone-700">
-                      {uploadingPhotos ? "Đang tải ảnh lên..." : isDragOver ? "Thả ảnh vào đây!" : "Chạm để chọn ảnh từ máy"}
-                    </p>
-                    <p className="text-xs text-stone-400 mt-0.5">hoặc kéo thả ảnh vào khung này</p>
-                  </div>
-                  {!uploadingPhotos && (
-                    <span className="text-[11px] px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500">
-                      JPG · PNG · WEBP · Tối đa 5MB/ảnh
-                    </span>
-                  )}
-                </div>
-
-                {/* PHOTO GRID */}
-                {photos.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">{photos.length} Ảnh Đã Tải Lên</span>
-                      <button
-                        type="button"
-                        onClick={() => photoInputRef.current?.click()}
-                        className="text-xs text-[#BE944E] font-semibold hover:underline flex items-center gap-1 min-h-[36px]"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Thêm ảnh
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                      {photos.map((photo, idx) => (
-                        <div
-                          key={photo.id || idx}
-                          className="relative group rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs"
-                        >
-                          {/* Image */}
-                          <div className="w-full aspect-[4/3] bg-stone-100 overflow-hidden">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={photo.url}
-                              alt={photo.caption || "Ảnh cưới"}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="block text-[11px] font-semibold text-stone-600">
+                          Bảng Màu Trang Phục ({dressCodeColors.length} màu)
+                        </label>
+                        {dressCodeColors.length < 6 && (
+                          <button
+                            type="button"
+                            onClick={() => setDressCodeColors([...dressCodeColors, "#BE944E"])}
+                            className="text-xs text-[#BE944E] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            Thêm màu
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {dressCodeColors.map((col, cIdx) => (
+                          <div
+                            key={cIdx}
+                            className="flex items-center gap-1.5 p-1.5 rounded-xl bg-stone-50 border border-stone-200"
+                          >
+                            <input
+                              type="color"
+                              value={col}
+                              onChange={(e) => {
+                                const updated = [...dressCodeColors];
+                                updated[cIdx] = e.target.value;
+                                setDressCodeColors(updated);
+                              }}
+                              className="w-7 h-7 rounded-lg cursor-pointer border border-stone-300 p-0.5"
                             />
-                          </div>
-
-                          {/* Cover badge */}
-                          {photo.isCover && (
-                            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center gap-1 shadow-xs">
-                              <Star className="w-2.5 h-2.5 fill-white" />
-                              Ảnh Bìa
-                            </div>
-                          )}
-
-                          {/* Mobile Action Buttons (Visible for touch screens) */}
-                          <div className="absolute top-2 right-2 flex items-center gap-1.5 sm:hidden">
-                            <button
-                              type="button"
-                              onClick={() => handleSetCover(photo.id!)}
-                              title="Đặt làm ảnh bìa"
-                              className={`w-7 h-7 rounded-full flex items-center justify-center shadow-md transition ${
-                                photo.isCover ? "bg-amber-500 text-white" : "bg-black/60 text-white"
-                              }`}
-                            >
-                              <Star className="w-3.5 h-3.5 fill-white" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePhoto(photo.id!)}
-                              title="Xóa ảnh"
-                              className="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Desktop Action Overlay (Hover) */}
-                          <div className="hidden sm:flex absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                            <button
-                              type="button"
-                              onClick={() => handleSetCover(photo.id!)}
-                              title="Đặt làm ảnh bìa"
-                              className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center hover:bg-amber-600 transition"
-                            >
-                              <Star className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingCaption(editingCaption === photo.id ? null : photo.id!)}
-                              title="Chỉnh caption"
-                              className="w-8 h-8 rounded-full bg-white/90 text-stone-700 flex items-center justify-center hover:bg-white transition"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePhoto(photo.id!)}
-                              title="Xóa ảnh"
-                              className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Caption editor */}
-                          <div className="p-2">
-                            {editingCaption === photo.id ? (
-                              <input
-                                autoFocus
-                                type="text"
-                                value={photo.caption || ""}
-                                onChange={(e) => handleUpdateCaption(photo.id!, e.target.value)}
-                                onBlur={() => setEditingCaption(null)}
-                                onKeyDown={(e) => e.key === "Enter" && setEditingCaption(null)}
-                                className="w-full text-base sm:text-[11px] px-2 py-1 rounded-lg border border-[#BE944E] focus:outline-none bg-amber-50 min-h-[36px]"
-                              />
-                            ) : (
-                              <div
-                                onClick={() => setEditingCaption(photo.id!)}
-                                className="cursor-pointer hover:bg-stone-50 rounded px-1 py-0.5"
+                            <input
+                              type="text"
+                              value={col}
+                              onChange={(e) => {
+                                const updated = [...dressCodeColors];
+                                updated[cIdx] = e.target.value;
+                                setDressCodeColors(updated);
+                              }}
+                              className="w-20 px-1.5 py-1 text-[11px] font-mono font-bold text-stone-700 bg-white border border-stone-200 rounded"
+                            />
+                            {dressCodeColors.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => setDressCodeColors(dressCodeColors.filter((_, i) => i !== cIdx))}
+                                className="p-1 text-stone-400 hover:text-rose-500 cursor-pointer"
+                                title="Xóa màu này"
                               >
-                                <p className="text-[11px] text-stone-500 truncate">
-                                  {photo.caption || <span className="italic text-stone-300">Chạm để thêm caption</span>}
-                                </p>
-                              </div>
+                                <X className="w-3.5 h-3.5" />
+                              </button>
                             )}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Video URL */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
-                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
-                    Video Phim Cưới / Pre-Wedding (YouTube)
-                  </label>
-                  <input
-                    type="text"
-                    value={videoUrl}
-                    onChange={(e) => setVideoUrl(e.target.value)}
-                    placeholder="https://www.youtube.com/watch?v=..."
-                    className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono text-stone-700 min-h-[44px] sm:min-h-[38px]"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* ══ TAB 6.1: ALBUM ẢNH CƯỚI 3D & BÌA MÀN KẾT ══ */}
-            {activeTab === "album3d" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <BookOpen className="w-4 h-4 text-[#BE944E]" />
-                    <span>Album 3D &amp; Bìa Màn Kết (Forever &amp; Always)</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">
-                    Tùy biến màn kết &ldquo;Forever &amp; Always&rdquo;, lời cảm ơn và cuốn album lật trang 3D.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-rose-50/70 border border-amber-200/90 shadow-2xs space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="size-8 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center font-bold shadow-2xs">
-                        <BookOpen className="size-4" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-stone-900 text-xs">Màn Kết Thúc Thiệp &amp; Album 3D</h4>
-                        <span className="text-[10px] text-amber-700 font-medium">Bìa sau &amp; Lật trang</span>
+                        ))}
                       </div>
                     </div>
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 shadow-2xs">
-                      FOREVER &amp; ALWAYS
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-stone-600 leading-relaxed font-light">
-                    Màn kết xuất hiện ở cuối album thiệp cưới với tiêu đề tùy chỉnh, lời cảm ơn sâu sắc gửi tới khách mời và hiệu ứng cánh hoa bay lãng mạn.
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormAlbum3DTab("backCover");
-                        setShowFormAlbum3DModal(true);
-                      }}
-                      className="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                    >
-                      <Pencil className="size-3.5" />
-                      <span>Chỉnh Bìa Sau (Màn Kết)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormAlbum3DTab("frontCover");
-                        setShowFormAlbum3DModal(true);
-                      }}
-                      className="py-2.5 px-3 rounded-xl bg-white hover:bg-stone-50 border border-amber-200 text-stone-800 font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <BookOpen className="size-3.5 text-amber-600" />
-                      <span>Chỉnh Bìa Trước</span>
-                    </button>
-                  </div>
-
-                  <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between">
-                    <span className="text-xs text-stone-600 font-medium">Nhập ảnh từ Google Drive:</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormAlbum3DTab("drive");
-                        setShowFormAlbum3DModal(true);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 text-amber-900 border border-amber-300 font-bold text-xs transition cursor-pointer flex items-center gap-1"
-                    >
-                      <Upload className="size-3 text-amber-700" />
-                      <span>Quét Google Drive</span>
-                    </button>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* ══ TAB 6: NHẠC NỀN (với Upload MP3) ══ */}
-            {activeTab === "music" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <Music className="w-4 h-4 text-[#BE944E]" />
-                    <span>Nhạc Nền Thiệp Cưới</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">Chọn bài có sẵn hoặc tải nhạc MP3 của bạn lên.</p>
-                </div>
+              {/* ══ TAB 5: ALBUM ẢNH (với Upload Thực) ══ */}
+              {activeTab === "gallery" && (
+                <div className="space-y-5 sm:space-y-6">
+                  <div>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <ImageIcon className="w-4 h-4 text-[#BE944E]" />
+                      <span>Album Ảnh Cưới</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      Kéo thả hoặc chạm để chọn ảnh tải lên. Hỗ trợ JPG, PNG, WEBP — tối đa 5MB/ảnh.
+                    </p>
+                  </div>
 
-                {/* MUSIC MODE TOGGLE */}
-                <div className="flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setMusicTab("library")}
-                    className={`flex-1 py-2.5 sm:py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition min-h-[40px] ${
-                      musicTab === "library" ? "bg-white text-stone-900 shadow-xs" : "text-stone-500 hover:text-stone-700"
-                    }`}
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    Kho Nhạc Có Sẵn
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMusicTab("upload")}
-                    className={`flex-1 py-2.5 sm:py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition min-h-[40px] ${
-                      musicTab === "upload" ? "bg-white text-stone-900 shadow-xs" : "text-stone-500 hover:text-stone-700"
-                    }`}
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    Tải Nhạc Lên
-                  </button>
-                </div>
-
-                {/* LIBRARY TAB */}
-                {musicTab === "library" && (
-                  <div className="space-y-2.5 sm:space-y-3">
-                    {MUSIC_OPTIONS.map((track) => {
-                      const isSelected = selectedMusicSrc === track.src;
-                      const isPlayingThis = testPlayingSrc === track.src;
-                      return (
-                        <div
-                          key={track.src}
-                          onClick={() => {
-                            setSelectedMusicSrc(track.src);
-                            setMusicTouched(true);
-                          }}
-                          className={`p-3 sm:p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer min-h-[56px] ${
-                            isSelected
-                              ? "bg-amber-50/60 border-[#BE944E] ring-2 ring-[#BE944E]/20 shadow-xs"
-                              : "bg-white border-stone-200 hover:border-stone-300"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); handleToggleTestMusic(track.src); }}
-                              className={`w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition shadow-xs shrink-0 ${
-                                isPlayingThis ? "bg-[#BE944E] text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                              }`}
-                              title="Nghe thử"
-                            >
-                              {isPlayingThis ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 ml-0.5" />}
-                            </button>
-                            <div className="min-w-0">
-                              <h4 className="text-xs font-bold text-stone-900 truncate">{track.title}</h4>
-                              <span className="text-[11px] text-stone-500 truncate block">{track.artist}</span>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-[11px] font-mono text-stone-400">{track.duration}</span>
-                            <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${isSelected ? "border-[#BE944E] bg-[#BE944E] text-white" : "border-stone-300"}`}>
-                              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                            </div>
-                          </div>
+                  {/* BANNER ALBUM 3D & BÌA SAU (FOREVER & ALWAYS) */}
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-rose-50/70 border border-amber-200/90 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="size-8 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center font-bold shadow-2xs">
+                          <BookOpen className="size-4" />
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* UPLOAD TAB */}
-                {musicTab === "upload" && (
-                  <div className="space-y-4">
-                    {!allowMusicUpload ? (
-                      <div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-center space-y-2.5">
-                        <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-[#BE944E] mx-auto">
-                          <Sparkles className="w-5 h-5" />
+                        <div>
+                          <h4 className="font-bold text-stone-900 text-xs">Cuốn Album 3D &amp; Bìa Màn Kết</h4>
+                          <span className="text-[10px] text-amber-700 font-medium">Lật trang chân thực · VIP</span>
                         </div>
-                        <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider">Tính Năng Dành Cho Gói Trả Phí</h4>
-                        <p className="text-xs text-stone-600 leading-relaxed max-w-sm mx-auto">
-                          Tải nhạc MP3 tự chọn là đặc quyền dành riêng cho gói Tiêu Chuẩn & VIP. Bạn có thể sử dụng miễn phí toàn bộ các bản nhạc tình yêu trong Kho Nhạc Có Sẵn nhé!
-                        </p>
+                      </div>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 shadow-2xs">
+                        FOREVER &amp; ALWAYS
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-600 leading-relaxed font-light">
+                      Tùy biến màn kết &ldquo;Forever &amp; Always&rdquo;, lời cảm ơn khách mời, hiệu ứng cánh hoa đào rơi và nhập ảnh hàng loạt từ Google Drive.
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormAlbum3DTab("backCover");
+                          setShowFormAlbum3DModal(true);
+                        }}
+                        className="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                      >
+                        <Pencil className="size-3.5" />
+                        <span>Chỉnh Bìa Sau</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormAlbum3DTab("frontCover");
+                          setShowFormAlbum3DModal(true);
+                        }}
+                        className="py-2 px-3 rounded-xl bg-white hover:bg-stone-50 border border-amber-200 text-stone-800 font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <BookOpen className="size-3.5 text-amber-600" />
+                        <span>Chỉnh Bìa Trước</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* UPLOAD ZONE */}
+                  <div
+                    onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                    onDragLeave={() => setIsDragOver(false)}
+                    onDrop={handlePhotoDrop}
+                    onClick={() => photoInputRef.current?.click()}
+                    className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all ${isDragOver
+                      ? "border-[#BE944E] bg-amber-50/80 scale-[1.01]"
+                      : "border-stone-300 bg-stone-50 hover:border-[#BE944E]/60 hover:bg-amber-50/30"
+                      }`}
+                  >
+                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center transition-all ${isDragOver ? "bg-[#BE944E] text-white" : "bg-white border border-stone-200 text-stone-400"}`}>
+                      {uploadingPhotos ? (
+                        <Loader2 className="w-6 h-6 animate-spin text-[#BE944E]" />
+                      ) : (
+                        <Upload className="w-6 h-6" />
+                      )}
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-semibold text-stone-700">
+                        {uploadingPhotos ? "Đang tải ảnh lên..." : isDragOver ? "Thả ảnh vào đây!" : "Chạm để chọn ảnh từ máy"}
+                      </p>
+                      <p className="text-xs text-stone-400 mt-0.5">hoặc kéo thả ảnh vào khung này</p>
+                    </div>
+                    {!uploadingPhotos && (
+                      <span className="text-[11px] px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500">
+                        JPG · PNG · WEBP · Tối đa 5MB/ảnh
+                      </span>
+                    )}
+                  </div>
+
+                  {/* PHOTO GRID */}
+                  {photos.length > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">{photos.length} Ảnh Đã Tải Lên</span>
                         <button
                           type="button"
-                          onClick={() => setMusicTab("library")}
-                          className="mt-2 px-4 py-2 rounded-xl bg-[#BE944E] text-white text-xs font-bold shadow-xs hover:bg-[#a8813f] transition"
+                          onClick={() => photoInputRef.current?.click()}
+                          className="text-xs text-[#BE944E] font-semibold hover:underline flex items-center gap-1 min-h-[36px]"
                         >
-                          Chọn Nhạc Có Sẵn Miễn Phí
+                          <Plus className="w-3.5 h-3.5" />
+                          Thêm ảnh
                         </button>
                       </div>
-                    ) : !uploadedMusic ? (
-                      <div
-                        onClick={() => musicInputRef.current?.click()}
-                        className="border-2 border-dashed border-stone-300 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-[#BE944E]/60 hover:bg-amber-50/30 transition"
-                      >
-                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-stone-400">
-                          {uploadingMusic ? (
-                            <Loader2 className="w-6 h-6 animate-spin text-[#BE944E]" />
-                          ) : (
-                            <FileMusic className="w-6 h-6" />
-                          )}
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm font-semibold text-stone-700">
-                            {uploadingMusic ? "Đang xử lý nhạc..." : "Tải file nhạc của bạn lên"}
-                          </p>
-                          <p className="text-xs text-stone-400 mt-0.5">hoặc chạm để chọn từ máy</p>
-                        </div>
-                        <span className="text-[11px] px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500">
-                          MP3 · WAV · OGG · M4A — Tối đa 10MB
-                        </span>
+
+                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                        {photos.map((photo, idx) => (
+                          <div
+                            key={photo.id || idx}
+                            className="relative group rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs"
+                          >
+                            {/* Image */}
+                            <div className="w-full aspect-[4/3] bg-stone-100 overflow-hidden">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={photo.url}
+                                alt={photo.caption || "Ảnh cưới"}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            </div>
+
+                            {/* Cover badge */}
+                            {photo.isCover && (
+                              <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center gap-1 shadow-xs">
+                                <Star className="w-2.5 h-2.5 fill-white" />
+                                Ảnh Bìa
+                              </div>
+                            )}
+
+                            {/* Mobile Action Buttons (Visible for touch screens) */}
+                            <div className="absolute top-2 right-2 flex items-center gap-1.5 sm:hidden">
+                              <button
+                                type="button"
+                                onClick={() => handleSetCover(photo.id!)}
+                                title="Đặt làm ảnh bìa"
+                                className={`w-7 h-7 rounded-full flex items-center justify-center shadow-md transition ${photo.isCover ? "bg-amber-500 text-white" : "bg-black/60 text-white"
+                                  }`}
+                              >
+                                <Star className="w-3.5 h-3.5 fill-white" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePhoto(photo.id!)}
+                                title="Xóa ảnh"
+                                className="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            {/* Desktop Action Overlay (Hover) */}
+                            <div className="hidden sm:flex absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                              <button
+                                type="button"
+                                onClick={() => handleSetCover(photo.id!)}
+                                title="Đặt làm ảnh bìa"
+                                className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center hover:bg-amber-600 transition"
+                              >
+                                <Star className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingCaption(editingCaption === photo.id ? null : photo.id!)}
+                                title="Chỉnh caption"
+                                className="w-8 h-8 rounded-full bg-white/90 text-stone-700 flex items-center justify-center hover:bg-white transition"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePhoto(photo.id!)}
+                                title="Xóa ảnh"
+                                className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            {/* Caption editor */}
+                            <div className="p-2">
+                              {editingCaption === photo.id ? (
+                                <input
+                                  autoFocus
+                                  type="text"
+                                  value={photo.caption || ""}
+                                  onChange={(e) => handleUpdateCaption(photo.id!, e.target.value)}
+                                  onBlur={() => setEditingCaption(null)}
+                                  onKeyDown={(e) => e.key === "Enter" && setEditingCaption(null)}
+                                  className="w-full text-base sm:text-[11px] px-2 py-1 rounded-lg border border-[#BE944E] focus:outline-none bg-amber-50 min-h-[36px]"
+                                />
+                              ) : (
+                                <div
+                                  onClick={() => setEditingCaption(photo.id!)}
+                                  className="cursor-pointer hover:bg-stone-50 rounded px-1 py-0.5"
+                                >
+                                  <p className="text-[11px] text-stone-500 truncate">
+                                    {photo.caption || <span className="italic text-stone-300">Chạm để thêm caption</span>}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ) : (
-                      /* Uploaded music card */
-                      <div className={`p-4 rounded-2xl border-2 ${selectedMusicSrc === uploadedMusic.src ? "border-[#BE944E] bg-amber-50/60 ring-2 ring-[#BE944E]/20" : "border-stone-200 bg-white"}`}>
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleTestMusic(uploadedMusic.src)}
-                              className={`w-10 h-10 rounded-full flex items-center justify-center transition shadow-xs shrink-0 ${
-                                testPlayingSrc === uploadedMusic.src ? "bg-[#BE944E] text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                    </div>
+                  )}
+
+                  {/* Video URL */}
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                      Video Phim Cưới / Pre-Wedding (YouTube)
+                    </label>
+                    <input
+                      type="text"
+                      value={videoUrl}
+                      onChange={(e) => setVideoUrl(e.target.value)}
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono text-stone-700 min-h-[44px] sm:min-h-[38px]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* ══ TAB 6.1: ALBUM ẢNH CƯỚI 3D & BÌA MÀN KẾT ══ */}
+              {activeTab === "album3d" && (
+                <div className="space-y-5 sm:space-y-6">
+                  <div>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <BookOpen className="w-4 h-4 text-[#BE944E]" />
+                      <span>Album 3D &amp; Bìa Màn Kết (Forever &amp; Always)</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      Tùy biến màn kết &ldquo;Forever &amp; Always&rdquo;, lời cảm ơn và cuốn album lật trang 3D.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-rose-50/70 border border-amber-200/90 shadow-2xs space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="size-8 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center font-bold shadow-2xs">
+                          <BookOpen className="size-4" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-stone-900 text-xs">Màn Kết Thúc Thiệp &amp; Album 3D</h4>
+                          <span className="text-[10px] text-amber-700 font-medium">Bìa sau &amp; Lật trang</span>
+                        </div>
+                      </div>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 shadow-2xs">
+                        FOREVER &amp; ALWAYS
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-stone-600 leading-relaxed font-light">
+                      Màn kết xuất hiện ở cuối album thiệp cưới với tiêu đề tùy chỉnh, lời cảm ơn sâu sắc gửi tới khách mời và hiệu ứng cánh hoa bay lãng mạn.
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormAlbum3DTab("backCover");
+                          setShowFormAlbum3DModal(true);
+                        }}
+                        className="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                      >
+                        <Pencil className="size-3.5" />
+                        <span>Chỉnh Bìa Sau (Màn Kết)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormAlbum3DTab("frontCover");
+                          setShowFormAlbum3DModal(true);
+                        }}
+                        className="py-2.5 px-3 rounded-xl bg-white hover:bg-stone-50 border border-amber-200 text-stone-800 font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <BookOpen className="size-3.5 text-amber-600" />
+                        <span>Chỉnh Bìa Trước</span>
+                      </button>
+                    </div>
+
+                    <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between">
+                      <span className="text-xs text-stone-600 font-medium">Nhập ảnh từ Google Drive:</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormAlbum3DTab("drive");
+                          setShowFormAlbum3DModal(true);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 text-amber-900 border border-amber-300 font-bold text-xs transition cursor-pointer flex items-center gap-1"
+                      >
+                        <Upload className="size-3 text-amber-700" />
+                        <span>Quét Google Drive</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ══ TAB 6: NHẠC NỀN (với Upload MP3) ══ */}
+              {activeTab === "music" && (
+                <div className="space-y-5 sm:space-y-6">
+                  <div>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <Music className="w-4 h-4 text-[#BE944E]" />
+                      <span>Nhạc Nền Thiệp Cưới</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">Chọn bài có sẵn hoặc tải nhạc MP3 của bạn lên.</p>
+                  </div>
+
+                  {/* MUSIC MODE TOGGLE */}
+                  <div className="flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setMusicTab("library")}
+                      className={`flex-1 py-2.5 sm:py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition min-h-[40px] ${musicTab === "library" ? "bg-white text-stone-900 shadow-xs" : "text-stone-500 hover:text-stone-700"
+                        }`}
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      Kho Nhạc Có Sẵn
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMusicTab("upload")}
+                      className={`flex-1 py-2.5 sm:py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition min-h-[40px] ${musicTab === "upload" ? "bg-white text-stone-900 shadow-xs" : "text-stone-500 hover:text-stone-700"
+                        }`}
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Tải Nhạc Lên
+                    </button>
+                  </div>
+
+                  {/* LIBRARY TAB */}
+                  {musicTab === "library" && (
+                    <div className="space-y-2.5 sm:space-y-3">
+                      {MUSIC_OPTIONS.map((track) => {
+                        const isSelected = selectedMusicSrc === track.src;
+                        const isPlayingThis = testPlayingSrc === track.src;
+                        return (
+                          <div
+                            key={track.src}
+                            onClick={() => {
+                              setSelectedMusicSrc(track.src);
+                              setMusicTouched(true);
+                            }}
+                            className={`p-3 sm:p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer min-h-[56px] ${isSelected
+                              ? "bg-amber-50/60 border-[#BE944E] ring-2 ring-[#BE944E]/20 shadow-xs"
+                              : "bg-white border-stone-200 hover:border-stone-300"
                               }`}
-                            >
-                              {testPlayingSrc === uploadedMusic.src ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 ml-0.5" />}
-                            </button>
-                            <div className="min-w-0">
-                              <h4 className="text-sm font-bold text-stone-900 truncate">{uploadedMusic.name}</h4>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-[11px] font-mono text-stone-400">{uploadedMusic.duration}</span>
-                                {uploadedMusic.isLocal && (
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">Preview local</span>
-                                )}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); handleToggleTestMusic(track.src); }}
+                                className={`w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition shadow-xs shrink-0 ${isPlayingThis ? "bg-[#BE944E] text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                                  }`}
+                                title="Nghe thử"
+                              >
+                                {isPlayingThis ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 ml-0.5" />}
+                              </button>
+                              <div className="min-w-0">
+                                <h4 className="text-xs font-bold text-stone-900 truncate">{track.title}</h4>
+                                <span className="text-[11px] text-stone-500 truncate block">{track.artist}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="text-[11px] font-mono text-stone-400">{track.duration}</span>
+                              <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${isSelected ? "border-[#BE944E] bg-[#BE944E] text-white" : "border-stone-300"}`}>
+                                {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedMusicSrc(uploadedMusic.src);
-                                setMusicTouched(true);
-                              }}
-                              className={`px-3 py-2 rounded-xl text-xs font-bold transition min-h-[38px] ${selectedMusicSrc === uploadedMusic.src ? "bg-[#BE944E] text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}`}
-                            >
-                              {selectedMusicSrc === uploadedMusic.src ? "✓ Đang dùng" : "Chọn bài này"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setUploadedMusic(null);
-                                setSelectedMusicSrc("");
-                                setMusicTouched(true);
-                              }}
-                              className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:bg-rose-100 hover:text-rose-500 flex items-center justify-center transition"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                        {/* Change music button */}
+                  {/* UPLOAD TAB */}
+                  {musicTab === "upload" && (
+                    <div className="space-y-4">
+                      {!allowMusicUpload ? (
+                        <div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-center space-y-2.5">
+                          <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-[#BE944E] mx-auto">
+                            <Sparkles className="w-5 h-5" />
+                          </div>
+                          <h4 className="text-xs font-bold text-stone-900 uppercase tracking-wider">Tính Năng Dành Cho Gói Trả Phí</h4>
+                          <p className="text-xs text-stone-600 leading-relaxed max-w-sm mx-auto">
+                            Tải nhạc MP3 tự chọn là đặc quyền dành riêng cho gói Tiêu Chuẩn & VIP. Bạn có thể sử dụng miễn phí toàn bộ các bản nhạc tình yêu trong Kho Nhạc Có Sẵn nhé!
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setMusicTab("library")}
+                            className="mt-2 px-4 py-2 rounded-xl bg-[#BE944E] text-white text-xs font-bold shadow-xs hover:bg-[#a8813f] transition"
+                          >
+                            Chọn Nhạc Có Sẵn Miễn Phí
+                          </button>
+                        </div>
+                      ) : !uploadedMusic ? (
+                        <div
+                          onClick={() => musicInputRef.current?.click()}
+                          className="border-2 border-dashed border-stone-300 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-[#BE944E]/60 hover:bg-amber-50/30 transition"
+                        >
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-stone-400">
+                            {uploadingMusic ? (
+                              <Loader2 className="w-6 h-6 animate-spin text-[#BE944E]" />
+                            ) : (
+                              <FileMusic className="w-6 h-6" />
+                            )}
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm font-semibold text-stone-700">
+                              {uploadingMusic ? "Đang xử lý nhạc..." : "Tải file nhạc của bạn lên"}
+                            </p>
+                            <p className="text-xs text-stone-400 mt-0.5">hoặc chạm để chọn từ máy</p>
+                          </div>
+                          <span className="text-[11px] px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500">
+                            MP3 · WAV · OGG · M4A — Tối đa 10MB
+                          </span>
+                        </div>
+                      ) : (
+                        /* Uploaded music card */
+                        <div className={`p-4 rounded-2xl border-2 ${selectedMusicSrc === uploadedMusic.src ? "border-[#BE944E] bg-amber-50/60 ring-2 ring-[#BE944E]/20" : "border-stone-200 bg-white"}`}>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleTestMusic(uploadedMusic.src)}
+                                className={`w-10 h-10 rounded-full flex items-center justify-center transition shadow-xs shrink-0 ${testPlayingSrc === uploadedMusic.src ? "bg-[#BE944E] text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                                  }`}
+                              >
+                                {testPlayingSrc === uploadedMusic.src ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 ml-0.5" />}
+                              </button>
+                              <div className="min-w-0">
+                                <h4 className="text-sm font-bold text-stone-900 truncate">{uploadedMusic.name}</h4>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span className="text-[11px] font-mono text-stone-400">{uploadedMusic.duration}</span>
+                                  {uploadedMusic.isLocal && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">Preview local</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedMusicSrc(uploadedMusic.src);
+                                  setMusicTouched(true);
+                                }}
+                                className={`px-3 py-2 rounded-xl text-xs font-bold transition min-h-[38px] ${selectedMusicSrc === uploadedMusic.src ? "bg-[#BE944E] text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}`}
+                              >
+                                {selectedMusicSrc === uploadedMusic.src ? "✓ Đang dùng" : "Chọn bài này"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setUploadedMusic(null);
+                                  setSelectedMusicSrc("");
+                                  setMusicTouched(true);
+                                }}
+                                className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:bg-rose-100 hover:text-rose-500 flex items-center justify-center transition"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Change music button */}
+                          <button
+                            type="button"
+                            onClick={() => musicInputRef.current?.click()}
+                            className="mt-3 w-full py-2.5 rounded-xl border border-dashed border-stone-300 text-xs text-stone-500 font-semibold hover:border-[#BE944E] hover:text-[#BE944E] transition flex items-center justify-center gap-1.5 min-h-[40px]"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            Đổi File Nhạc Khác
+                          </button>
+                        </div>
+                      )}
+
+                      {musicUploadError && (
+                        <p className="text-xs text-rose-600 font-medium text-center bg-rose-50 p-2.5 rounded-xl border border-rose-200">
+                          {musicUploadError}
+                        </p>
+                      )}
+
+                      {/* Hint khi chưa có file */}
+                      {!uploadedMusic && (
+                        <p className="text-[11px] text-stone-400 text-center leading-relaxed">
+                          File nhạc của bạn sẽ được lưu và phát tự động khi khách mở thiệp.
+                          <br />
+                          Nếu chưa muốn tải lên, hãy dùng bài từ{" "}
+                          <button onClick={() => setMusicTab("library")} className="text-[#BE944E] font-semibold hover:underline">
+                            Kho Nhạc Có Sẵn
+                          </button>
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Auto play toggle */}
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-xs font-bold text-stone-800 block">Tự Động Phát Nhạc (Auto Play)</span>
+                      <span className="text-[11px] text-stone-500">Phát giai điệu khi khách mở phong bì</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={isAutoPlay}
+                        onChange={(e) => setIsAutoPlay(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6.5 sm:w-10 sm:h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5.5 after:w-5.5 sm:after:h-5 sm:after:w-5 after:transition-all peer-checked:bg-[#BE944E]"></div>
+                    </label>
+                  </div>
+
+                  {/* Currently selected info */}
+                  <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF5EE] border border-[#EAE0CD] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Music className="w-4 h-4 text-[#BE944E] shrink-0" />
+                      <div className="min-w-0">
+                        <span className="text-[11px] text-stone-500 block">Nhạc đang chọn:</span>
+                        <span className="text-xs font-bold text-stone-800 truncate block">
+                          {selectedMusicSrc
+                            ? uploadedMusic && selectedMusicSrc === uploadedMusic.src
+                              ? uploadedMusic.name
+                              : MUSIC_OPTIONS.find((m) => m.src === selectedMusicSrc)?.title || "Nhạc tuỳ chỉnh"
+                            : "Không sử dụng nhạc nền (Đã tắt)"}
+                        </span>
+                      </div>
+                    </div>
+                    {Boolean(selectedMusicSrc) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedMusicSrc("");
+                          setUploadedMusic(null);
+                          setMusicTouched(true);
+                        }}
+                        className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 bg-white text-stone-600 hover:text-rose-600 hover:border-rose-200 transition shrink-0"
+                      >
+                        Tắt nhạc
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ══ TAB 7: MỪNG CƯỚI VIETQR ══ */}
+              {activeTab === "banking" && (
+                <div className="space-y-5 sm:space-y-6">
+                  <div>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <Gift className="w-4 h-4 text-[#BE944E]" />
+                      <span>Hộp Mừng Cưới VietQR</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">Tích hợp QR mừng cưới tiện lợi cho khách ở xa.</p>
+                  </div>
+
+                  {/* Chú rể */}
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-stone-800 uppercase tracking-wider block">1. Tài Khoản Chú Rể</span>
+                      {(accNumGroom || accNameGroom) && (
                         <button
                           type="button"
-                          onClick={() => musicInputRef.current?.click()}
-                          className="mt-3 w-full py-2.5 rounded-xl border border-dashed border-stone-300 text-xs text-stone-500 font-semibold hover:border-[#BE944E] hover:text-[#BE944E] transition flex items-center justify-center gap-1.5 min-h-[40px]"
+                          onClick={() => {
+                            setAccNumGroom("");
+                            setAccNameGroom("");
+                            setBankGroomTouched(true);
+                          }}
+                          className="text-[11px] text-stone-400 hover:text-rose-600 transition"
                         >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          Đổi File Nhạc Khác
+                          Xoá tài khoản
                         </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Ngân Hàng</label>
+                        <input
+                          type="text"
+                          value={bankCodeGroom}
+                          onChange={(e) => {
+                            setBankCodeGroom(e.target.value);
+                            setBankGroomTouched(true);
+                          }}
+                          placeholder="MB, VCB, ACB..."
+                          className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]"
+                        />
                       </div>
-                    )}
-
-                    {musicUploadError && (
-                      <p className="text-xs text-rose-600 font-medium text-center bg-rose-50 p-2.5 rounded-xl border border-rose-200">
-                        {musicUploadError}
-                      </p>
-                    )}
-
-                    {/* Hint khi chưa có file */}
-                    {!uploadedMusic && (
-                      <p className="text-[11px] text-stone-400 text-center leading-relaxed">
-                        File nhạc của bạn sẽ được lưu và phát tự động khi khách mở thiệp.
-                        <br />
-                        Nếu chưa muốn tải lên, hãy dùng bài từ{" "}
-                        <button onClick={() => setMusicTab("library")} className="text-[#BE944E] font-semibold hover:underline">
-                          Kho Nhạc Có Sẵn
-                        </button>
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Auto play toggle */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-bold text-stone-800 block">Tự Động Phát Nhạc (Auto Play)</span>
-                    <span className="text-[11px] text-stone-500">Phát giai điệu khi khách mở phong bì</span>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input
-                      type="checkbox"
-                      checked={isAutoPlay}
-                      onChange={(e) => setIsAutoPlay(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6.5 sm:w-10 sm:h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5.5 after:w-5.5 sm:after:h-5 sm:after:w-5 after:transition-all peer-checked:bg-[#BE944E]"></div>
-                  </label>
-                </div>
-
-                {/* Currently selected info */}
-                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF5EE] border border-[#EAE0CD] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Music className="w-4 h-4 text-[#BE944E] shrink-0" />
-                    <div className="min-w-0">
-                      <span className="text-[11px] text-stone-500 block">Nhạc đang chọn:</span>
-                      <span className="text-xs font-bold text-stone-800 truncate block">
-                        {selectedMusicSrc
-                          ? uploadedMusic && selectedMusicSrc === uploadedMusic.src
-                            ? uploadedMusic.name
-                            : MUSIC_OPTIONS.find((m) => m.src === selectedMusicSrc)?.title || "Nhạc tuỳ chỉnh"
-                          : "Không sử dụng nhạc nền (Đã tắt)"}
-                      </span>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Số Tài Khoản</label>
+                        <input
+                          type="text"
+                          value={accNumGroom}
+                          onChange={(e) => {
+                            setAccNumGroom(e.target.value);
+                            setBankGroomTouched(true);
+                          }}
+                          className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono font-bold min-h-[44px] sm:min-h-[38px]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Chủ TK (Không dấu)</label>
+                      <input
+                        type="text"
+                        value={accNameGroom}
+                        onChange={(e) => {
+                          setAccNameGroom(e.target.value.toUpperCase());
+                          setBankGroomTouched(true);
+                        }}
+                        className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-bold min-h-[44px] sm:min-h-[38px]"
+                      />
                     </div>
                   </div>
-                  {Boolean(selectedMusicSrc) && (
+
+                  {/* Cô dâu */}
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-stone-800 uppercase tracking-wider block">2. Tài Khoản Cô Dâu</span>
+                      {(accNumBride || accNameBride) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccNumBride("");
+                            setAccNameBride("");
+                            setBankBrideTouched(true);
+                          }}
+                          className="text-[11px] text-stone-400 hover:text-rose-600 transition"
+                        >
+                          Xoá tài khoản
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Ngân Hàng</label>
+                        <input
+                          type="text"
+                          value={bankCodeBride}
+                          onChange={(e) => {
+                            setBankCodeBride(e.target.value);
+                            setBankBrideTouched(true);
+                          }}
+                          placeholder="VCB, Techcombank..."
+                          className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">Số Tài Khoản</label>
+                        <input
+                          type="text"
+                          value={accNumBride}
+                          onChange={(e) => {
+                            setAccNumBride(e.target.value);
+                            setBankBrideTouched(true);
+                          }}
+                          className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono font-bold min-h-[44px] sm:min-h-[38px]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Chủ TK (Không dấu)</label>
+                      <input
+                        type="text"
+                        value={accNameBride}
+                        onChange={(e) => {
+                          setAccNameBride(e.target.value.toUpperCase());
+                          setBankBrideTouched(true);
+                        }}
+                        className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-bold min-h-[44px] sm:min-h-[38px]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ══ TAB 8: RSVP ══ */}
+              {activeTab === "rsvp" && (
+                <div className="space-y-5 sm:space-y-6">
+                  <div>
+                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
+                      <Users className="w-4 h-4 text-[#BE944E]" />
+                      <span>Mời Đích Danh & Quản Lý RSVP</span>
+                    </h3>
+                    <p className="text-xs text-stone-500">Thu thập phản hồi số lượng khách để đặt bàn tiệc chính xác.</p>
+                  </div>
+
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-xs font-bold text-stone-800 block">Kích Hoạt Form Xác Nhận RSVP</span>
+                      <span className="text-[11px] text-stone-500">Cho phép khách bấm xác nhận & gửi lời chúc</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" checked={isRsvpEnabled} onChange={(e) => setIsRsvpEnabled(e.target.checked)} className="sr-only peer" />
+                      <div className="w-11 h-6.5 sm:w-10 sm:h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5.5 after:w-5.5 sm:after:h-5 sm:after:w-5 after:transition-all peer-checked:bg-[#BE944E]"></div>
+                    </label>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Hạn Chót Xác Nhận Tham Dự</label>
+                      <input type="date" value={rsvpDeadline} onChange={(e) => setRsvpDeadline(e.target.value)} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono min-h-[44px] sm:min-h-[38px]" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Ghi Chú Đón Tiếp</label>
+                      <textarea rows={2} value={rsvpCustomNote} onChange={(e) => setRsvpCustomNote(e.target.value)} className="w-full p-3 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[72px]" />
+                    </div>
+                  </div>
+
+                  {/* Quick link to RSVP management */}
+                  <Link
+                    href={`/dashboard/cards/${cardId}/rsvp`}
+                    className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-stone-900 text-white hover:bg-stone-800 transition min-h-[52px]"
+                  >
+                    <div>
+                      <span className="text-xs font-bold block">Quản Lý Danh Sách Khách RSVP</span>
+                      <span className="text-[11px] text-stone-400">Xem và xuất danh sách khách xác nhận</span>
+                    </div>
+                    <Users className="w-5 h-5 text-stone-400 shrink-0" />
+                  </Link>
+                </div>
+              )}
+              {/* STEP NAVIGATION FOOTER */}
+              <div className="pt-4 border-t border-stone-200/80 flex items-center justify-between gap-2">
+                {currentTabIndex > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(EDIT_TABS[currentTabIndex - 1].key as any)}
+                    className="px-3 sm:px-3.5 py-2.5 rounded-xl border border-stone-200 text-stone-700 bg-white hover:bg-stone-50 text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition min-h-[42px]"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Quay lại:</span>
+                    <span>{EDIT_TABS[currentTabIndex - 1].label}</span>
+                  </button>
+                ) : <div />}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileViewMode("preview")}
+                    className="lg:hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[#966E29] text-xs font-bold flex items-center gap-1.5 shadow-2xs min-h-[42px]"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Xem thử</span>
+                  </button>
+
+                  {currentTabIndex < EDIT_TABS.length - 1 ? (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedMusicSrc("");
-                        setUploadedMusic(null);
-                        setMusicTouched(true);
-                      }}
-                      className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 bg-white text-stone-600 hover:text-rose-600 hover:border-rose-200 transition shrink-0"
+                      onClick={() => setActiveTab(EDIT_TABS[currentTabIndex + 1].key as any)}
+                      className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#BE944E] hover:bg-[#a8813f] text-white text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-xs transition min-h-[42px]"
                     >
-                      Tắt nhạc
+                      <span>Tiếp: {EDIT_TABS[currentTabIndex + 1].label}</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleSaveCard}
+                      disabled={saving}
+                      className="px-4 py-2.5 rounded-xl bg-[#BE944E] hover:bg-[#a8813f] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition min-h-[42px]"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{saving ? "Đang lưu..." : "Lưu Thiệp"}</span>
                     </button>
                   )}
                 </div>
               </div>
-            )}
-
-            {/* ══ TAB 7: MỪNG CƯỚI VIETQR ══ */}
-            {activeTab === "banking" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <Gift className="w-4 h-4 text-[#BE944E]" />
-                    <span>Hộp Mừng Cưới VietQR</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">Tích hợp QR mừng cưới tiện lợi cho khách ở xa.</p>
-                </div>
-
-                {/* Chú rể */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-stone-800 uppercase tracking-wider block">1. Tài Khoản Chú Rể</span>
-                    {(accNumGroom || accNameGroom) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAccNumGroom("");
-                          setAccNameGroom("");
-                          setBankGroomTouched(true);
-                        }}
-                        className="text-[11px] text-stone-400 hover:text-rose-600 transition"
-                      >
-                        Xoá tài khoản
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Ngân Hàng</label>
-                      <input
-                        type="text"
-                        value={bankCodeGroom}
-                        onChange={(e) => {
-                          setBankCodeGroom(e.target.value);
-                          setBankGroomTouched(true);
-                        }}
-                        placeholder="MB, VCB, ACB..."
-                        className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Số Tài Khoản</label>
-                      <input
-                        type="text"
-                        value={accNumGroom}
-                        onChange={(e) => {
-                          setAccNumGroom(e.target.value);
-                          setBankGroomTouched(true);
-                        }}
-                        className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono font-bold min-h-[44px] sm:min-h-[38px]"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Chủ TK (Không dấu)</label>
-                    <input
-                      type="text"
-                      value={accNameGroom}
-                      onChange={(e) => {
-                        setAccNameGroom(e.target.value.toUpperCase());
-                        setBankGroomTouched(true);
-                      }}
-                      className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-bold min-h-[44px] sm:min-h-[38px]"
-                    />
-                  </div>
-                </div>
-
-                {/* Cô dâu */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-stone-800 uppercase tracking-wider block">2. Tài Khoản Cô Dâu</span>
-                    {(accNumBride || accNameBride) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAccNumBride("");
-                          setAccNameBride("");
-                          setBankBrideTouched(true);
-                        }}
-                        className="text-[11px] text-stone-400 hover:text-rose-600 transition"
-                      >
-                        Xoá tài khoản
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Ngân Hàng</label>
-                      <input
-                        type="text"
-                        value={bankCodeBride}
-                        onChange={(e) => {
-                          setBankCodeBride(e.target.value);
-                          setBankBrideTouched(true);
-                        }}
-                        placeholder="VCB, Techcombank..."
-                        className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-semibold min-h-[44px] sm:min-h-[38px]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 mb-1">Số Tài Khoản</label>
-                      <input
-                        type="text"
-                        value={accNumBride}
-                        onChange={(e) => {
-                          setAccNumBride(e.target.value);
-                          setBankBrideTouched(true);
-                        }}
-                        className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono font-bold min-h-[44px] sm:min-h-[38px]"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">Tên Chủ TK (Không dấu)</label>
-                    <input
-                      type="text"
-                      value={accNameBride}
-                      onChange={(e) => {
-                        setAccNameBride(e.target.value.toUpperCase());
-                        setBankBrideTouched(true);
-                      }}
-                      className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-bold min-h-[44px] sm:min-h-[38px]"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ══ TAB 8: RSVP ══ */}
-            {activeTab === "rsvp" && (
-              <div className="space-y-5 sm:space-y-6">
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2 mb-1">
-                    <Users className="w-4 h-4 text-[#BE944E]" />
-                    <span>Mời Đích Danh & Quản Lý RSVP</span>
-                  </h3>
-                  <p className="text-xs text-stone-500">Thu thập phản hồi số lượng khách để đặt bàn tiệc chính xác.</p>
-                </div>
-
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-bold text-stone-800 block">Kích Hoạt Form Xác Nhận RSVP</span>
-                    <span className="text-[11px] text-stone-500">Cho phép khách bấm xác nhận & gửi lời chúc</span>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input type="checkbox" checked={isRsvpEnabled} onChange={(e) => setIsRsvpEnabled(e.target.checked)} className="sr-only peer" />
-                    <div className="w-11 h-6.5 sm:w-10 sm:h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5.5 after:w-5.5 sm:after:h-5 sm:after:w-5 after:transition-all peer-checked:bg-[#BE944E]"></div>
-                  </label>
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1">Hạn Chót Xác Nhận Tham Dự</label>
-                    <input type="date" value={rsvpDeadline} onChange={(e) => setRsvpDeadline(e.target.value)} className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200 font-mono min-h-[44px] sm:min-h-[38px]" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1">Ghi Chú Đón Tiếp</label>
-                    <textarea rows={2} value={rsvpCustomNote} onChange={(e) => setRsvpCustomNote(e.target.value)} className="w-full p-3 text-base sm:text-xs rounded-xl bg-white border border-stone-200 min-h-[72px]" />
-                  </div>
-                </div>
-
-                {/* Quick link to RSVP management */}
-                <Link
-                  href={`/dashboard/cards/${cardId}/rsvp`}
-                  className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-stone-900 text-white hover:bg-stone-800 transition min-h-[52px]"
-                >
-                  <div>
-                    <span className="text-xs font-bold block">Quản Lý Danh Sách Khách RSVP</span>
-                    <span className="text-[11px] text-stone-400">Xem và xuất danh sách khách xác nhận</span>
-                  </div>
-                  <Users className="w-5 h-5 text-stone-400 shrink-0" />
-                </Link>
-              </div>
-            )}
-            {/* STEP NAVIGATION FOOTER */}
-            <div className="pt-4 border-t border-stone-200/80 flex items-center justify-between gap-2">
-              {currentTabIndex > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab(EDIT_TABS[currentTabIndex - 1].key as any)}
-                  className="px-3 sm:px-3.5 py-2.5 rounded-xl border border-stone-200 text-stone-700 bg-white hover:bg-stone-50 text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition min-h-[42px]"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Quay lại:</span>
-                  <span>{EDIT_TABS[currentTabIndex - 1].label}</span>
-                </button>
-              ) : <div />}
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setMobileViewMode("preview")}
-                  className="lg:hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[#966E29] text-xs font-bold flex items-center gap-1.5 shadow-2xs min-h-[42px]"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>Xem thử</span>
-                </button>
-
-                {currentTabIndex < EDIT_TABS.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab(EDIT_TABS[currentTabIndex + 1].key as any)}
-                    className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#BE944E] hover:bg-[#a8813f] text-white text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-xs transition min-h-[42px]"
-                  >
-                    <span>Tiếp: {EDIT_TABS[currentTabIndex + 1].label}</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleSaveCard}
-                    disabled={saving}
-                    className="px-4 py-2.5 rounded-xl bg-[#BE944E] hover:bg-[#a8813f] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition min-h-[42px]"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>{saving ? "Đang lưu..." : "Lưu Thiệp"}</span>
-                  </button>
-                )}
-              </div>
             </div>
           </div>
-        </div>
 
-        {/* ══════════════════════════════════════════════════ */}
-        {/* CỘT PHẢI: LIVE PREVIEW                          */}
-        {/* ══════════════════════════════════════════════════ */}
-        <div className={`flex-1 bg-gradient-to-br from-[#F5F2EB] to-[#ECE7DC] p-0 sm:p-4 lg:p-8 flex flex-col items-center justify-center overflow-y-auto relative h-[calc(100dvh-56px)] sm:h-[calc(100dvh-64px)] ${
-          mobileViewMode === "edit" ? "hidden lg:flex" : "flex"
-        }`}>
-          {/* Status info bar */}
-          <div className="hidden lg:flex items-center justify-between w-full max-w-[390px] mb-3 px-1 text-xs text-stone-500">
-            <span className="flex items-center gap-1.5 font-semibold text-stone-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Xem trước trực tiếp (Live Preview)
-            </span>
-            <span className="text-[11px] font-mono text-stone-400">
-              {previewDevice === "mobile" ? "390 × 844" : previewDevice === "tablet" ? "768 × 1024" : "1024 × 768"}
-            </span>
-          </div>
+          {/* ══════════════════════════════════════════════════ */}
+          {/* CỘT PHẢI: LIVE PREVIEW                          */}
+          {/* ══════════════════════════════════════════════════ */}
+          <div className={`flex-1 bg-gradient-to-br from-[#F5F2EB] to-[#ECE7DC] p-0 sm:p-4 lg:p-8 flex flex-col items-center justify-center overflow-y-auto relative h-[calc(100dvh-56px)] sm:h-[calc(100dvh-64px)] ${mobileViewMode === "edit" ? "hidden lg:flex" : "flex"
+            }`}>
+            {/* Status info bar */}
+            <div className="hidden lg:flex items-center justify-between w-full max-w-[390px] mb-3 px-1 text-xs text-stone-500">
+              <span className="flex items-center gap-1.5 font-semibold text-stone-700">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Xem trước trực tiếp (Live Preview)
+              </span>
+              <span className="text-[11px] font-mono text-stone-400">
+                {previewDevice === "mobile" ? "390 × 844" : previewDevice === "tablet" ? "768 × 1024" : "1024 × 768"}
+              </span>
+            </div>
 
-          {/* Device Mockup: Edge-to-edge on mobile, sleek frame on desktop */}
-          <div
-            className={`transition-all duration-300 w-full h-full lg:h-auto ${
-              previewDevice === "mobile"
+            {/* Device Mockup: Edge-to-edge on mobile, sleek frame on desktop */}
+            <div
+              className={`transition-all duration-300 w-full h-full lg:h-auto ${previewDevice === "mobile"
                 ? "lg:max-w-[390px] lg:h-[780px] lg:max-h-[82vh]"
                 : previewDevice === "tablet"
-                ? "lg:max-w-[640px] lg:h-[820px] lg:max-h-[85vh]"
-                : "lg:max-w-[960px] lg:h-[720px] lg:max-h-[85vh]"
-            } lg:bg-stone-900 lg:rounded-[44px] lg:p-3 lg:shadow-2xl lg:border-4 lg:border-stone-800 relative flex flex-col [transform:translateZ(0)] isolate overflow-hidden`}
-          >
-            {/* Dynamic Island / Notch for desktop mockup */}
-            {previewDevice === "mobile" && (
-              <div className="hidden lg:flex absolute top-4 left-1/2 -translate-x-1/2 w-28 h-5 bg-black rounded-full z-40 items-center justify-end px-2.5 pointer-events-none">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#1c1c1e] border border-stone-700/50" />
-              </div>
-            )}
-            <div className="w-full h-full bg-[#FAF8F5] lg:rounded-[34px] overflow-y-auto overflow-x-hidden relative shadow-inner [transform:translateZ(0)] isolate pb-20 lg:pb-0">
-              {category === "WEDDING" && <WeddingView card={previewCard} templateSlug={templateSlug || selectedTemplate} isPreview={true} />}
-              {category === "BIRTHDAY" && <BirthdayView card={previewCard} templateSlug={templateSlug || selectedTemplate} isPreview={true} />}
-              {category === "NEWBORN" && <NewbornView card={previewCard} templateSlug={templateSlug || selectedTemplate} isPreview={true} />}
-            </div>
-          </div>
-
-          {/* Floating Return Button for Mobile Preview */}
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileViewMode("edit")}
-              className="px-5 py-2.5 rounded-full bg-stone-900/90 text-white text-xs font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 border border-white/20 active:scale-95 transition"
+                  ? "lg:max-w-[640px] lg:h-[820px] lg:max-h-[85vh]"
+                  : "lg:max-w-[960px] lg:h-[720px] lg:max-h-[85vh]"
+                } lg:bg-stone-900 lg:rounded-[44px] lg:p-3 lg:shadow-2xl lg:border-4 lg:border-stone-800 relative flex flex-col [transform:translateZ(0)] isolate overflow-hidden`}
             >
-              <Pencil className="w-3.5 h-3.5 text-[#BE944E]" />
-              <span>Quay lại chỉnh sửa</span>
-            </button>
-          </div>
+              {/* Dynamic Island / Notch for desktop mockup */}
+              {previewDevice === "mobile" && (
+                <div className="hidden lg:flex absolute top-4 left-1/2 -translate-x-1/2 w-28 h-5 bg-black rounded-full z-40 items-center justify-end px-2.5 pointer-events-none">
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#1c1c1e] border border-stone-700/50" />
+                </div>
+              )}
+              <div className="w-full h-full bg-[#FAF8F5] lg:rounded-[34px] overflow-y-auto overflow-x-hidden relative shadow-inner [transform:translateZ(0)] isolate pb-20 lg:pb-0">
+                {category === "WEDDING" && <WeddingView card={previewCard} templateSlug={templateSlug || selectedTemplate} isPreview={true} />}
+                {category === "BIRTHDAY" && <BirthdayView card={previewCard} templateSlug={templateSlug || selectedTemplate} isPreview={true} />}
+                {category === "NEWBORN" && <NewbornView card={previewCard} templateSlug={templateSlug || selectedTemplate} isPreview={true} />}
+              </div>
+            </div>
 
-          {/* Bottom hint */}
-          <p className="hidden lg:block mt-3 text-xs text-stone-400 text-center">
-            Mọi chỉnh sửa bên trái sẽ cập nhật ngay lập tức vào thiệp xem trước
-          </p>
+            {/* Floating Return Button for Mobile Preview */}
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileViewMode("edit")}
+                className="px-5 py-2.5 rounded-full bg-stone-900/90 text-white text-xs font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 border border-white/20 active:scale-95 transition"
+              >
+                <Pencil className="w-3.5 h-3.5 text-[#BE944E]" />
+                <span>Quay lại chỉnh sửa</span>
+              </button>
+            </div>
+
+            {/* Bottom hint */}
+            <p className="hidden lg:block mt-3 text-xs text-stone-400 text-center">
+              Mọi chỉnh sửa bên trái sẽ cập nhật ngay lập tức vào thiệp xem trước
+            </p>
+          </div>
         </div>
-      </div>
       )}
 
       {/* ── QUICK FILL MODAL ── */}

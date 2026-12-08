@@ -125,6 +125,7 @@ function CardBuilderContent() {
   const isInitialComponentTemplate =
     initialCategory === "WEDDING" &&
     (initialTemplate === "wedding-royal-crimson-velvet" ||
+      initialTemplate === "wedding-gold-cream-luxury" ||
       initialTemplate === "wedding-nha-co-hy" ||
       initialTemplate === "wedding-sage-garden-glass");
 
@@ -263,6 +264,7 @@ function CardBuilderContent() {
     }
     const isComponentTemplate =
       templateSlug === "wedding-royal-crimson-velvet" ||
+      templateSlug === "wedding-gold-cream-luxury" ||
       templateSlug === "wedding-nha-co-hy" ||
       templateSlug === "wedding-sage-garden-glass";
 
@@ -649,6 +651,7 @@ function CardBuilderContent() {
       }
       const isComponent =
         slugKey === "wedding-royal-crimson-velvet" ||
+        slugKey === "wedding-gold-cream-luxury" ||
         slugKey === "wedding-nha-co-hy" ||
         slugKey === "wedding-sage-garden-glass";
       if (isComponent) {

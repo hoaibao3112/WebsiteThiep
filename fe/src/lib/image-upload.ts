@@ -160,11 +160,30 @@ export async function ensureUploadedImagesInPayload<T>(payload: T): Promise<T> {
   const uploadCache = new Map<string, Promise<string>>();
   let counter = 0;
 
+  // Giới hạn tối đa 4 upload song song để không làm nghẽn server Render khi thiệp có tới 100 ảnh
+  const MAX_CONCURRENT_UPLOADS = 4;
+  let activeUploads = 0;
+  const waitQueue: Array<() => void> = [];
+
+  const runWithLimit = async <R,>(fn: () => Promise<R>): Promise<R> => {
+    if (activeUploads >= MAX_CONCURRENT_UPLOADS) {
+      await new Promise<void>((resolve) => waitQueue.push(resolve));
+    }
+    activeUploads++;
+    try {
+      return await fn();
+    } finally {
+      activeUploads--;
+      const next = waitQueue.shift();
+      if (next) next();
+    }
+  };
+
   const getUploadedUrl = (localUrl: string): Promise<string> => {
     const existing = uploadCache.get(localUrl);
     if (existing) return existing;
     const idx = counter++;
-    const promise = uploadImageFromUrlStrict(localUrl, idx);
+    const promise = runWithLimit(() => uploadImageFromUrlStrict(localUrl, idx));
     uploadCache.set(localUrl, promise);
     return promise;
   };

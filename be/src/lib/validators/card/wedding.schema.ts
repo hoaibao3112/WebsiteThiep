@@ -35,6 +35,7 @@ const WeddingPhotoSchema = z.object({
   caption: z.string().nullable().optional(),
   thumbUrl: z.string().nullable().optional(),
   isCover: z.boolean().nullable().optional(),
+  category: z.enum(["ALL", "STUDIO", "OUTDOOR"]).nullable().optional(),
 });
 
 import { CanvasElementSchema, CanvasDocumentSchema } from "./canvas-element.schema";
@@ -74,6 +75,7 @@ export type WeddingPassConfig = z.infer<typeof WeddingPassSchema>;
 
 export const WeddingDataSchema = z.object({
   cardCategory: z.literal("WEDDING"),
+  ceremonyAnnouncementType: z.enum(["VU_QUY", "TAN_HON", "THANH_HON"]).nullable().optional(),
   heroSubtitle: z.string().nullable().optional(),
   headerSubtitle: z.string().nullable().optional(),
   headerDate: z.string().nullable().optional(),

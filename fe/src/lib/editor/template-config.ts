@@ -17,6 +17,7 @@ export type TemplateVariant =
   | "wedding-nha-co-hy"
   | "wedding-sage-garden-glass"
   | "wedding-royal-crimson-velvet"
+  | "wedding-gold-cream-luxury"
   | "glow-party"
   | "little-prince"
   | "sweet-angel";
@@ -161,6 +162,15 @@ export const TEMPLATE_CONFIGS: Record<string, TemplateConfig> = {
     defaultPrimaryColor: "#4A121A",
     defaultFontFamily: "Playfair Display",
     sections: ["hero", "ceremony", "gallery", "reception", "calendar", "venue", "dress-code", "timeline", "guestbook", "gift", "farewell"],
+  },
+  "wedding-gold-cream-luxury": {
+    slug: "wedding-gold-cream-luxury",
+    category: "WEDDING",
+    variant: "wedding-gold-cream-luxury",
+    label: "Hoàng Kim Kem Sang Trọng",
+    defaultPrimaryColor: "#B88B36",
+    defaultFontFamily: "Quicksand",
+    sections: ["hero", "calendar", "couple", "events", "timeline", "gallery", "rsvp", "gift", "guestbook"],
   },
 
   // ── MẪU CŨ ĐỂ TƯƠNG THÍCH NGƯỢC (BACKWARD COMPATIBILITY) ──

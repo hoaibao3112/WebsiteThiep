@@ -44,3 +44,7 @@ be/public/uploads/*
 # Antigravity CLI
 .antigravitycli/
 
+
+# Raw unoptimized wedding photos (optimized WebP copies are in fe/public/images/demo/templates/t13-gold-cream/)
+ATN*.JPG
+ATN*.jpg

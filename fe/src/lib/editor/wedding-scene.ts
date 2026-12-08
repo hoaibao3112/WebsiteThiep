@@ -54,6 +54,7 @@ const DEFAULT_TOKENS: Record<string, WeddingSceneTokens> = {
   "wedding-nha-co-hy": { primary: "#B22222", secondary: "#FBF7EF", accent: "#C89B3C", surface: "#FCF9F2", text: "#2B1416", headingFont: "Playfair Display", bodyFont: "Inter", radius: "md", density: "comfortable" },
   "wedding-sage-garden-glass": { primary: "#3B523B", secondary: "#EDF3EC", accent: "#8FB38D", surface: "#F7FAF6", text: "#203322", headingFont: "Playfair Display", bodyFont: "Inter", radius: "lg", density: "airy" },
   "wedding-royal-crimson-velvet": { primary: "#4A121A", secondary: "#F2D8D5", accent: "#CCA24C", surface: "#4A121A", text: "#FAF6F0", headingFont: "Playfair Display", bodyFont: "Inter", radius: "lg", density: "comfortable" },
+  "wedding-gold-cream-luxury": { primary: "#B88B36", secondary: "#5A1216", accent: "#D4AF37", surface: "#FAF6F0", text: "#3A2B24", headingFont: "Playfair Display", bodyFont: "Quicksand", radius: "lg", density: "comfortable" },
 };
 
 function asWeddingData(card: CardDetail): WeddingDataPayload {
@@ -429,6 +430,7 @@ export function createWeddingSceneFromWeddingData(data: WeddingDataPayload, temp
 
   const isComponentTemplate =
     slug === "wedding-royal-crimson-velvet" ||
+    slug === "wedding-gold-cream-luxury" ||
     slug === "wedding-nha-co-hy" ||
     slug === "wedding-sage-garden-glass";
 

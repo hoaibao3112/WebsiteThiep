@@ -124,5 +124,22 @@ describe("CanvasElementSchema", () => {
     expect(parsed.customData?.photos).toHaveLength(2);
     expect(parsed.customData?.showTitle).toBe(true);
   });
+
+  it("accepts ceremonyAnnouncementType and photo category for wedding-gold-cream-luxury", () => {
+    const parsed = DraftCardSchema.parse({
+      ...draftInput,
+      templateSlug: "wedding-gold-cream-luxury",
+      photos: [
+        { url: "https://res.cloudinary.com/demo/image/upload/studio.jpg", category: "STUDIO" },
+        { url: "https://res.cloudinary.com/demo/image/upload/outdoor.jpg", category: "OUTDOOR" },
+      ],
+      data: {
+        ...draftInput.data,
+        ceremonyAnnouncementType: "THANH_HON",
+      },
+    });
+    expect(parsed.photos[0].category).toBe("STUDIO");
+    expect(parsed.data.cardCategory === "WEDDING" && parsed.data.ceremonyAnnouncementType).toBe("THANH_HON");
+  });
 });
 
