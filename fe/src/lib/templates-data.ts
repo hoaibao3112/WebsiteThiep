@@ -347,7 +347,7 @@ export const MASTER_TEMPLATES: MasterTemplateItem[] = [
     envelopeColor: "#A86274",
     musicTitle: "Ngày Đầu Tiên — Đức Phúc",
     musicUrl: "/music/ngay-dau-tien.mp3",
-    coupleText: "Văn Thái & Thị Lành",
+    coupleText: "Nguyễn Thái & Vũ Lành",
     eventDateText: "20.12.2026",
     venueText: "Nhà Hàng Rùa Vàng, TP. Bắc Ninh",
     rating: 5,

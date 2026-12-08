@@ -164,25 +164,40 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     }
   }
 
-  // OG image: Luôn dùng absolute URL bắt đầu bằng https:// để Zalo/Facebook/Telegram crawler load chính xác 100%
-  let fullOgImageUrl = `${appUrl}/images/wedding_card_sample.jpg`;
-  if (card.cardCategory === "WEDDING") {
-    const coupleNames = groomName && brideName ? `${groomName.toUpperCase()} & ${brideName.toUpperCase()}` : "";
-    const ogParams = new URLSearchParams();
-    ogParams.set("slug", slug);
-    if (guestCode) ogParams.set("g", guestCode);
-    if (guestDisplayName) ogParams.set("guest", guestDisplayName);
-    if (coupleNames) ogParams.set("couple", coupleNames);
-    if (eventDateStr) ogParams.set("date", eventDateStr);
-    if (venueName) ogParams.set("venue", venueName);
-    if (card.photos?.[0]?.url) ogParams.set("bg", card.photos[0].url);
+  // OG image: Luôn dùng URL ảnh thật (JPG/PNG) bắt đầu bằng https:// để Zalo/Facebook/Telegram hiển thị ảnh bìa cô dâu chú rể
+  const defaultWeddingOg = `${appUrl}/images/demo/templates/t13-gold-cream/og-cover.jpg`;
+  const rawCoverCandidate =
+    (typeof categoryData.coverPhotoUrl === "string" && categoryData.coverPhotoUrl.trim()) ||
+    card.photos?.find((p) => p.isCover)?.url ||
+    card.photos?.[0]?.url ||
+    (typeof (categoryData.bride as Record<string, string> | undefined)?.avatarUrl === "string" &&
+      (categoryData.bride as Record<string, string>).avatarUrl.trim()) ||
+    (typeof (categoryData.groom as Record<string, string> | undefined)?.avatarUrl === "string" &&
+      (categoryData.groom as Record<string, string>).avatarUrl.trim()) ||
+    "";
 
-    fullOgImageUrl = `${appUrl}/api/og/card?${ogParams.toString()}`;
-  } else if (card.photos?.[0]?.url) {
-    fullOgImageUrl = card.photos[0].url.startsWith("http")
-      ? card.photos[0].url
-      : `${appUrl}${card.photos[0].url.startsWith("/") ? "" : "/"}${card.photos[0].url}`;
-  }
+  const toAbsoluteOgImageUrl = (rawUrl: string): string => {
+    if (!rawUrl || rawUrl.startsWith("data:") || rawUrl.startsWith("blob:")) {
+      return card.cardCategory === "WEDDING" ? defaultWeddingOg : `${appUrl}/images/wedding_card_sample.jpg`;
+    }
+    let absUrl = rawUrl.startsWith("http")
+      ? rawUrl
+      : `${appUrl}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+
+    // Zalo crawler ưu tiên JPEG/PNG chuẩn 1200x630 hơn WebP
+    if (absUrl.includes("res.cloudinary.com") && absUrl.includes("/image/upload/") && !absUrl.includes("/image/upload/f_")) {
+      absUrl = absUrl.replace("/image/upload/", "/image/upload/f_jpg,q_auto,w_1200,h_630,c_fill,g_auto/");
+    } else if (absUrl.startsWith(`${appUrl}/images/demo/templates/t13-gold-cream/`) && absUrl.endsWith(".webp")) {
+      absUrl = defaultWeddingOg;
+    }
+    return absUrl;
+  };
+
+  const fullOgImageUrl = rawCoverCandidate
+    ? toAbsoluteOgImageUrl(rawCoverCandidate)
+    : card.cardCategory === "WEDDING"
+      ? defaultWeddingOg
+      : `${appUrl}/images/wedding_card_sample.jpg`;
 
   // robots: noindex chỉ ảnh hưởng Google Search Index, KHÔNG ảnh hưởng Zalo/FB OG crawler
   const shouldNoIndex = hasGuest || isLiveDisplay;
@@ -206,10 +221,10 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       images: [
         {
           url: fullOgImageUrl,
+          secureUrl: fullOgImageUrl,
           width: 1200,
           height: 630,
           alt: title,
-          type: "image/png",
         },
       ],
     },

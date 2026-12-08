@@ -16,7 +16,10 @@ import {
   Loader2,
   Sparkles,
   ExternalLink,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { ApiClient } from "@/lib/api";
 
@@ -75,6 +78,148 @@ function getCalendarGrid(year: number, monthIndex: number): Array<number | null>
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
   return cells;
 }
+
+interface PortraitCarouselProps {
+  photos: string[];
+  alt: string;
+  editableField: string;
+  onSelectPhoto: (url: string) => void;
+}
+
+const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
+  photos,
+  alt,
+  editableField,
+  onSelectPhoto,
+}) => {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isPaused, setIsPaused] = useState(false);
+  const touchStartXRef = React.useRef<number | null>(null);
+
+  const total = photos.length;
+  const safeIndex = total > 0 ? index % total : 0;
+  const currentUrl = photos[safeIndex] || "";
+
+  useEffect(() => {
+    if (total <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      setDirection(1);
+      setIndex((prev) => (prev + 1) % total);
+    }, 4200);
+    return () => clearInterval(timer);
+  }, [total, isPaused]);
+
+  const goPrev = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (total <= 1) return;
+    setDirection(-1);
+    setIndex((prev) => (prev - 1 + total) % total);
+  };
+
+  const goNext = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (total <= 1) return;
+    setDirection(1);
+    setIndex((prev) => (prev + 1) % total);
+  };
+
+  return (
+    <div
+      data-editable-field={editableField}
+      data-editable-type="image"
+      onClick={() => currentUrl && onSelectPhoto(currentUrl)}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={(e) => {
+        setIsPaused(true);
+        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        setIsPaused(false);
+        const startX = touchStartXRef.current;
+        const endX = e.changedTouches[0]?.clientX ?? null;
+        touchStartXRef.current = null;
+        if (startX !== null && endX !== null) {
+          const diff = endX - startX;
+          if (Math.abs(diff) > 36) {
+            if (diff < 0) goNext();
+            else goPrev();
+          }
+        }
+      }}
+      className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] ring-1 ring-[#F2DCE3] cursor-pointer group select-none"
+    >
+      <AnimatePresence initial={false} custom={direction} mode="popLayout">
+        <motion.img
+          key={`${currentUrl}-${safeIndex}`}
+          src={currentUrl}
+          alt={alt}
+          custom={direction}
+          initial={{ opacity: 0, x: direction * 28, scale: 1.05 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: direction * -28, scale: 0.98 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 w-full h-full object-cover object-top"
+        />
+      </AnimatePresence>
+
+      {/* Viền ánh sáng nhẹ phía dưới để nổi nút điều hướng */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 via-black/10 to-transparent" />
+
+      {total > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Ảnh trước"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/80 hover:bg-white text-[#A86274] shadow-md backdrop-blur-xs flex items-center justify-center transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Ảnh tiếp theo"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/80 hover:bg-white text-[#A86274] shadow-md backdrop-blur-xs flex items-center justify-center transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+
+          {/* Chấm chỉ báo & số thứ tự ảnh */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-2.5 inset-x-3 flex items-center justify-between"
+          >
+            <span className="px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-xs text-[10px] font-semibold text-white/95">
+              {safeIndex + 1}/{total}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {photos.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Xem ảnh ${idx + 1}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDirection(idx >= safeIndex ? 1 : -1);
+                    setIndex(idx);
+                  }}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === safeIndex
+                      ? "w-5 bg-white shadow-sm"
+                      : "w-1.5 bg-white/55 hover:bg-white/85"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
 
 export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps> = ({
   card,
@@ -216,6 +361,26 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       { id: "d6", url: "/images/demo/templates/t13-gold-cream/photo-27.webp", caption: "Nét dịu dàng ngày cưới", category: "OUTDOOR" as const },
     ];
   }, [card.photos]);
+
+  const bridePortraitPhotos = useMemo(() => {
+    const extras = [
+      "/images/demo/templates/t13-gold-cream/photo-24.webp",
+      "/images/demo/templates/t13-gold-cream/photo-15.webp",
+      "/images/demo/templates/t13-gold-cream/photo-25.webp",
+      ...allPhotos.map((p) => p.url),
+    ];
+    return Array.from(new Set([brideAvatar, ...extras])).slice(0, 5);
+  }, [brideAvatar, allPhotos]);
+
+  const groomPortraitPhotos = useMemo(() => {
+    const extras = [
+      "/images/demo/templates/t13-gold-cream/photo-17.webp",
+      "/images/demo/templates/t13-gold-cream/photo-16.webp",
+      "/images/demo/templates/t13-gold-cream/photo-14.webp",
+      ...allPhotos.map((p) => p.url),
+    ];
+    return Array.from(new Set([groomAvatar, ...extras])).slice(0, 5);
+  }, [groomAvatar, allPhotos]);
 
   const filteredPhotos = useMemo(() => {
     if (galleryTab === "ALL") return allPhotos;
@@ -473,14 +638,12 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         <section id="t13-couple" className="px-5 pb-6 space-y-4">
           {/* Cô Dâu */}
           <div className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3">
-            <div
-              data-editable-field="bride-avatar"
-              data-editable-type="image"
-              onClick={() => onSelectPhoto(brideAvatar)}
-              className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 cursor-pointer"
-            >
-              <img src={brideAvatar} alt={brideFull} className="w-full h-full object-cover object-top" />
-            </div>
+            <PortraitCarousel
+              photos={bridePortraitPhotos}
+              alt={brideFull}
+              editableField="bride-avatar"
+              onSelectPhoto={onSelectPhoto}
+            />
             <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
               CÔ DÂU · {data.bride?.birthOrder || "Con út"}
             </span>
@@ -494,14 +657,12 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
           {/* Chú Rể */}
           <div className="bg-white rounded-3xl p-4 border border-[#F4E4E9] shadow-sm text-center space-y-3">
-            <div
-              data-editable-field="groom-avatar"
-              data-editable-type="image"
-              onClick={() => onSelectPhoto(groomAvatar)}
-              className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 cursor-pointer"
-            >
-              <img src={groomAvatar} alt={groomFull} className="w-full h-full object-cover object-top" />
-            </div>
+            <PortraitCarousel
+              photos={groomPortraitPhotos}
+              alt={groomFull}
+              editableField="groom-avatar"
+              onSelectPhoto={onSelectPhoto}
+            />
             <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
               CHÚ RỂ · {data.groom?.birthOrder || "Con trưởng"}
             </span>

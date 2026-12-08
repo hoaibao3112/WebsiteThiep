@@ -353,6 +353,25 @@ export const DEFAULT_TEMPLATE_THEMES: Record<string, Partial<ResolvedCoverTheme>
     buttonBg: "linear-gradient(135deg, #D4AF37 0%, #9F7B12 100%)",
     buttonTextColor: "#2D070B",
   },
+  // 13. LUXURY HỒNG PHẤN & ĐỎ ĐÔ HOÀNG GIA (BÌA MỞ LONG PHỤNG SUM VẦY)
+  "wedding-gold-cream-luxury": {
+    themeName: "Long Phụng Sum Vầy Đỏ Đô",
+    bgGradient: "radial-gradient(ellipse at center, #3E0B10 0%, #170305 100%)",
+    cardBg: "#541219",
+    borderColor: "#D4AF37",
+    ornamentType: "imperial-dragon",
+    sealColor: "#D4AF37",
+    sealBorderColor: "#FCE596",
+    sealIcon: "song-hy",
+    primaryText: "#FDF9F0",
+    accentText: "#E5C25A",
+    fontFamily: "Playfair Display, serif",
+    title: "ĐẠI HỶ — LỄ THÀNH HÔN",
+    salutation: "Trân trọng kính mời",
+    buttonText: "Mở thiệp",
+    buttonBg: "linear-gradient(135deg, #D4AF37 0%, #9F7B12 100%)",
+    buttonTextColor: "#2D070B",
+  },
 
   // 10. NHÀ CÓ HỶ — CỔ PHỤC VIỆT NAM
   "wedding-nha-co-hy": {
