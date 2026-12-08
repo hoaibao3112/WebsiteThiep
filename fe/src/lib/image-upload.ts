@@ -113,7 +113,10 @@ function dataUrlToBlob(dataUrl: string): Blob {
   const isBase64 = /;base64/i.test(header);
 
   if (isBase64) {
-    const binary = atob(body);
+    const cleaned = body.replace(/\s+/g, "");
+    const padLen = (4 - (cleaned.length % 4)) % 4;
+    const padded = padLen ? cleaned.padEnd(cleaned.length + padLen, "=") : cleaned;
+    const binary = atob(padded);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) {
       bytes[i] = binary.charCodeAt(i);

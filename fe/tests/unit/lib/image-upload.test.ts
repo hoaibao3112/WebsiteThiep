@@ -71,7 +71,7 @@ describe("image-upload payload sanitizer", () => {
 
     await expect(
       ensureUploadedImagesInPayload({
-        photos: [{ url: "data:image/png;base64,iVBOR" }],
+        photos: [{ url: "data:image/png;base64,iVBORw0KGgo=" }],
       })
     ).rejects.toThrow("Vui lòng đăng nhập để tải ảnh");
   });
