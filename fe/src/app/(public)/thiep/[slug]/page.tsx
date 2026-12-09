@@ -15,6 +15,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
     g?: string;
+    moi?: string;
     guest?: string;
     to?: string;
     invite?: string;
@@ -106,7 +107,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const { slug } = await params;
   const resolvedSearchParams = await searchParams;
   const guestCode = resolvedSearchParams?.g;
-  const queryGuestName = (resolvedSearchParams?.guest || resolvedSearchParams?.to || "").trim().slice(0, 100);
+  const queryGuestName = (
+    resolvedSearchParams?.moi ||
+    resolvedSearchParams?.guest ||
+    resolvedSearchParams?.to ||
+    ""
+  )
+    .trim()
+    .slice(0, 100);
   const isLiveDisplay = resolvedSearchParams?.mode === "live-display";
   const hasGuest = Boolean(guestCode || queryGuestName);
 
@@ -212,7 +220,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const canonicalUrl = guestCode
     ? `${appUrl}/thiep/${slug}?g=${guestCode}`
     : queryGuestName
-      ? `${appUrl}/thiep/${slug}?guest=${encodeURIComponent(queryGuestName)}`
+      ? `${appUrl}/thiep/${slug}?moi=${encodeURIComponent(queryGuestName)}`
       : `${appUrl}/thiep/${slug}`;
 
   return {
@@ -256,7 +264,14 @@ export default async function CardPublicPage({ params, searchParams }: PageProps
   const { slug } = await params;
   const searchParamsResolved = await searchParams;
   const guestCode = searchParamsResolved.g;
-  const queryGuestName = (searchParamsResolved.guest || searchParamsResolved.to || "").trim().slice(0, 100);
+  const queryGuestName = (
+    searchParamsResolved.moi ||
+    searchParamsResolved.guest ||
+    searchParamsResolved.to ||
+    ""
+  )
+    .trim()
+    .slice(0, 100);
   const isInviteMode = Boolean(
     guestCode ||
     queryGuestName ||

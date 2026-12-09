@@ -7,8 +7,12 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   Heart,
   Link2,
+  Lock,
+  LogOut,
   MessageSquareHeart,
   Plus,
   Sparkles,
@@ -29,6 +33,8 @@ const SALUTATIONS = [
 ];
 
 const DEFAULT_SLUG = "wedding-gold-cream-luxury";
+const INVITE_PASSCODE = process.env.NEXT_PUBLIC_INVITE_PASSCODE || "damcuoi";
+const UNLOCK_STORAGE_KEY = "cardvite_invite_form_unlocked";
 
 interface GeneratedInviteItem {
   id: string;
@@ -65,11 +71,41 @@ export function QuickInviteLinkForm() {
   const [copiedType, setCopiedType] = useState<"link" | "msg" | string | null>(null);
   const [historyList, setHistoryList] = useState<GeneratedInviteItem[]>([]);
 
+  // Password gate state
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [passcodeInput, setPasscodeInput] = useState("");
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [passcodeError, setPasscodeError] = useState("");
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       setOrigin(window.location.origin);
+      if (window.sessionStorage.getItem(UNLOCK_STORAGE_KEY) === "1") {
+        setIsUnlocked(true);
+      }
     }
   }, []);
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passcodeInput.trim() === INVITE_PASSCODE) {
+      setIsUnlocked(true);
+      setPasscodeError("");
+      if (typeof window !== "undefined") {
+        window.sessionStorage.setItem(UNLOCK_STORAGE_KEY, "1");
+      }
+    } else {
+      setPasscodeError("Mật khẩu không đúng, vui lòng thử lại.");
+    }
+  };
+
+  const handleLock = () => {
+    setIsUnlocked(false);
+    setPasscodeInput("");
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(UNLOCK_STORAGE_KEY);
+    }
+  };
 
   useEffect(() => {
     const paramSlug = searchParams?.get("slug");
@@ -88,7 +124,7 @@ export function QuickInviteLinkForm() {
 
   const inviteUrl = useMemo(() => {
     if (!displayGuestName) return "";
-    return `${origin}/thiep/${encodeURIComponent(resolvedSlug)}?guest=${encodeURIComponent(displayGuestName)}&invite=1`;
+    return `${origin}/thiep/${encodeURIComponent(resolvedSlug)}?moi=${encodeURIComponent(displayGuestName)}`;
   }, [origin, resolvedSlug, displayGuestName]);
 
   const inviteMessage = useMemo(() => {
@@ -122,11 +158,86 @@ export function QuickInviteLinkForm() {
     setGuestNameInput("");
   };
 
+  if (!isUnlocked) {
+    return (
+      <div className="min-h-screen bg-white text-[#4A3339] flex items-center justify-center px-4 py-12">
+        <form
+          onSubmit={handleUnlockSubmit}
+          className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-[#EFE0E5] shadow-[0_14px_36px_rgba(168,98,116,0.1)] space-y-5 text-center"
+        >
+          <div className="mx-auto size-12 rounded-2xl bg-[#FDF4F6] border border-[#F2DCE3] flex items-center justify-center text-[#B67283]">
+            <Lock className="size-5" />
+          </div>
+
+          <div className="space-y-1.5">
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#4A3339]">
+              Nhập Mật Khẩu Tạo Link Mời
+            </h1>
+            <p className="text-xs text-[#755860] leading-relaxed">
+              Vui lòng nhập mật khẩu được cấp để mở form điền tên khách mời và xuất link thiệp cưới.
+            </p>
+          </div>
+
+          <div className="text-left space-y-1.5">
+            <label
+              htmlFor="invite-passcode-input"
+              className="text-[11px] font-bold uppercase tracking-wider text-[#755860] block"
+            >
+              Mật khẩu truy cập
+            </label>
+            <div className="relative">
+              <input
+                id="invite-passcode-input"
+                type={showPasscode ? "text" : "password"}
+                value={passcodeInput}
+                onChange={(e) => {
+                  setPasscodeInput(e.target.value);
+                  if (passcodeError) setPasscodeError("");
+                }}
+                placeholder="Nhập mật khẩu..."
+                autoFocus
+                className="w-full pl-4 pr-11 py-3 rounded-xl border border-[#EFE0E5] bg-white text-sm text-[#4A3339] focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasscode((v) => !v)}
+                aria-label={showPasscode ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#967880] hover:text-[#4A3339] cursor-pointer"
+              >
+                {showPasscode ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+            {passcodeError && (
+              <p className="text-xs text-rose-600 font-medium pt-0.5">{passcodeError}</p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold tracking-wider uppercase shadow-md hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+          >
+            Mở Form Tạo Link Mời
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white text-[#4A3339] py-8 px-4 sm:py-12">
       <div className="max-w-xl mx-auto space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-2 relative">
+          <button
+            type="button"
+            onClick={handleLock}
+            title="Khóa lại form"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#EFE0E5] text-[11px] font-semibold text-[#967880] hover:text-[#4A3339] cursor-pointer mb-1"
+          >
+            <LogOut className="size-3" />
+            <span>Khóa lại</span>
+          </button>
+          <div className="block" />
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[11px] font-bold tracking-wider text-[#B67283] uppercase">
             <Sparkles className="size-3.5 text-[#D494A3]" />
             <span>Tạo Link Mời Nhanh</span>

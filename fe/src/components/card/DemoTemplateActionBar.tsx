@@ -48,6 +48,7 @@ export function DemoTemplateActionBar({
   // 1. Kiểm tra query params: nếu là chế độ gửi cho khách / người thân thì ẩn hoàn toàn
   const isInviteMode = Boolean(
     searchParams?.get("g") ||
+    searchParams?.get("moi") ||
     searchParams?.get("guest") ||
     searchParams?.get("to") ||
     searchParams?.get("invite") === "1" ||

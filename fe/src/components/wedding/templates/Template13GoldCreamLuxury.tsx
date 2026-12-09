@@ -65,6 +65,7 @@ const DEFAULT_TIMELINE = [
 const WISH_EMOJIS = ["💍", "🥂", "❤️", "✨", "🕊️", "💐", "🎉"];
 
 const HERO_ARCH_MAX_SLIDES = 14;
+const GALLERY_BATCH_SIZE = 12;
 const MOBILE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const SECTION_VIEWPORT = { once: true, amount: 0.08 as const };
 const preloadedUrlSet = new Set<string>();
@@ -374,6 +375,45 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
   );
 };
 
+interface GalleryPhotoTileProps {
+  url: string;
+  caption?: string;
+  index: number;
+  onSelect: (url: string) => void;
+}
+
+const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, index, onSelect }) => {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(url)}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "180px 240px" }}
+      className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] border border-[#F4E4E9] shadow-xs cursor-pointer group active:scale-[0.97] transition-transform duration-200 touch-manipulation will-change-transform"
+    >
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#FBF4F6] via-[#F7EAEE] to-[#FBF4F6] animate-pulse"
+        />
+      )}
+      <img
+        src={optimizeGalleryThumb(url, 560)}
+        alt={caption || `Ảnh cưới ${index + 1}`}
+        onLoad={() => setLoaded(true)}
+        className={`w-full h-full object-cover object-top group-hover:scale-105 transition-[transform,opacity] duration-300 ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+        loading={index < 4 ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={index < 2 ? "high" : "low"}
+      />
+    </button>
+  );
+});
+GalleryPhotoTile.displayName = "GalleryPhotoTile";
+
 export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps> = ({
   card,
   data,
@@ -386,7 +426,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [galleryTab, setGalleryTab] = useState<"ALL" | "STUDIO" | "OUTDOOR">("ALL");
-  const [visiblePhotoCount, setVisiblePhotoCount] = useState(12);
+  const [visiblePhotoCount, setVisiblePhotoCount] = useState(GALLERY_BATCH_SIZE);
 
   // Thanh tiến độ cuộn mượt trên mobile
   const { scrollYProgress } = useScroll();
@@ -770,17 +810,6 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <span data-editable-field="bride-short" data-editable-type="text">{brideShort}</span>
             </motion.div>
 
-            {guestName && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.2, ease: MOBILE_EASE }}
-                className="inline-block px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-xs text-[#74565E] shadow-2xs"
-              >
-                Trân trọng kính mời: <strong className="text-[#A86274]">{guestName}</strong>
-              </motion.div>
-            )}
-
             {/* Thẻ Lịch Hồng Berry Bo Tròn */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -853,6 +882,27 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 </motion.div>
               ))}
             </div>
+
+            {/* Thẻ Trân Trọng Kính Mời (ngay dưới đồng hồ đếm ngược, trên khung ảnh Hạnh Phúc Trăm Năm) */}
+            {guestName && (
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SECTION_VIEWPORT}
+                transition={{ duration: 0.45, ease: MOBILE_EASE }}
+                className="mt-3 bg-white rounded-3xl px-5 py-4 border border-[#EFE0E5] shadow-sm text-center space-y-1.5"
+              >
+                <p className="text-[10px] font-bold tracking-[0.2em] text-[#755860] uppercase">
+                  TRÂN TRỌNG KÍNH MỜI
+                </p>
+                <p className="text-xl font-serif font-bold tracking-[0.12em] text-[#B67283] uppercase">
+                  {guestName}
+                </p>
+                <p className="text-[11px] text-[#755860] leading-relaxed">
+                  Sự hiện diện của quý khách là niềm vinh hạnh của gia đình. Xin trân trọng cảm ơn!
+                </p>
+              </motion.div>
+            )}
           </section>
 
           {/* ── 3. HẠNH PHÚC TRĂM NĂM + KHUNG VÒM SLIDER & DẤU TRÒN ── */}
@@ -1082,7 +1132,10 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR")}
+                    onClick={() => {
+                      setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR");
+                      setVisiblePhotoCount(GALLERY_BATCH_SIZE);
+                    }}
                     className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
                       galleryTab === tab.key
                         ? "bg-[#DC9FAE] text-white shadow-xs"
@@ -1096,27 +1149,20 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
               <div className="grid grid-cols-2 gap-2.5">
                 {filteredPhotos.slice(0, visiblePhotoCount).map((photo, idx) => (
-                  <button
-                    key={photo.id || idx}
-                    type="button"
-                    onClick={() => onSelectPhoto(photo.url)}
-                    className="aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] border border-[#F4E4E9] shadow-xs cursor-pointer group active:scale-[0.97] transition-transform duration-200 touch-manipulation"
-                  >
-                    <img
-                      src={optimizeGalleryThumb(photo.url, 560)}
-                      alt={photo.caption || `Ảnh cưới ${idx + 1}`}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                      loading={idx < 4 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
-                  </button>
+                  <GalleryPhotoTile
+                    key={photo.id || `${photo.url}-${idx}`}
+                    url={photo.url}
+                    caption={photo.caption}
+                    index={idx}
+                    onSelect={onSelectPhoto}
+                  />
                 ))}
               </div>
 
               {filteredPhotos.length > visiblePhotoCount && (
                 <button
                   type="button"
-                  onClick={() => setVisiblePhotoCount((c) => c + 16)}
+                  onClick={() => setVisiblePhotoCount((c) => c + GALLERY_BATCH_SIZE)}
                   className="w-full py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer"
                 >
                   Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
