@@ -22,6 +22,7 @@ import {
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 import { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { ApiClient } from "@/lib/api";
+import { AnimatedText } from "@/components/wedding/common/AnimatedText";
 
 interface Template13GoldCreamLuxuryProps {
   card: CardDetail;
@@ -263,7 +264,7 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
           <div className="pointer-events-none absolute inset-x-3 bottom-4 text-center space-y-1">
             <p className="font-script text-[26px] leading-none text-[#FCE7B2] drop-shadow-md">
-              Forever Begins Today
+              <AnimatedText text="Forever Begins Today" delay={0.4} />
             </p>
             <p className="text-[9.5px] font-semibold tracking-[0.18em] text-white/95 uppercase drop-shadow-xs">
               HAI TRÁI TIM - MỘT HÀNH TRÌNH HẠNH PHÚC
@@ -858,7 +859,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               transition={{ duration: 0.55, delay: 0.14, ease: MOBILE_EASE }}
               className="flex items-center justify-center gap-2.5 text-3xl font-script text-[#4A3339]"
             >
-              <span data-editable-field="groom-short" data-editable-type="text">{groomShort}</span>
+              <AnimatedText text={groomShort} float wrapperProps={{ "data-editable-field": "groom-short", "data-editable-type": "text" }} />
               <motion.span
                 animate={{ scale: [1, 1.12, 1] }}
                 transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
@@ -866,7 +867,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               >
                 💍
               </motion.span>
-              <span data-editable-field="bride-short" data-editable-type="text">{brideShort}</span>
+              <AnimatedText text={brideShort} float wrapperProps={{ "data-editable-field": "bride-short", "data-editable-type": "text" }} />
             </motion.div>
 
             {/* Thẻ Lịch Hồng Berry Bo Tròn */}
@@ -1006,7 +1007,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 CÔ DÂU · {data.bride?.birthOrder || "Con út"}
               </span>
               <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
-                {brideFull}
+                <AnimatedText text={brideFull} mode="view" />
               </h3>
               <motion.div
                 aria-hidden="true"
@@ -1039,7 +1040,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 CHÚ RỂ · {data.groom?.birthOrder || "Con trưởng"}
               </span>
               <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
-                {groomFull}
+                <AnimatedText text={groomFull} mode="view" />
               </h3>
               <motion.div
                 aria-hidden="true"

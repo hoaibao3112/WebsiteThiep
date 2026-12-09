@@ -19,6 +19,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { GuestRsvpPanel } from "@/components/wedding/GuestRsvpPanel";
 
 const ACCESS_PASSWORD = "damcuoi";
 const SESSION_UNLOCK_KEY = "t13_guest_link_unlocked_v1";
@@ -67,6 +68,7 @@ export function GuestLinkGeneratorClient() {
   const [items, setItems] = useState<GeneratedGuestLink[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
+  const [activeTab, setActiveTab] = useState<"links" | "rsvp">("links");
 
   useEffect(() => {
     setHydrated(true);
@@ -304,7 +306,24 @@ export function GuestLinkGeneratorClient() {
               transition={{ duration: 0.4 }}
               className="space-y-5"
             >
-              {/* Card nhập thông tin khách mời */}
+              <div className="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#EFE0E5] w-fit mx-auto">
+                {(["links", "rsvp"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                      activeTab === tab ? "bg-[#D494A3] text-white shadow-xs" : "text-[#755860] hover:text-[#4A3339]"
+                    }`}
+                  >
+                    {tab === "links" ? "Tạo link khách" : "Đã xác nhận"}
+                  </button>
+                ))}
+              </div>
+              {activeTab === "rsvp" ? (
+                <GuestRsvpPanel slug={cleanSlug} />
+              ) : (
+                <>              {/* Card nhập thông tin khách mời */}
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#F2DCE3] shadow-[0_14px_38px_rgba(168,98,116,0.1)] space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">
@@ -565,6 +584,8 @@ export function GuestLinkGeneratorClient() {
                     })}
                   </div>
                 </div>
+              )}
+                </>
               )}
             </motion.div>
           )}
