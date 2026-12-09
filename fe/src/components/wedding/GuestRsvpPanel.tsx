@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Loader2, LogIn, RefreshCw, Users } from "lucide-react";
+import { Check, Copy, Loader2, RefreshCw, Users } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 
 type RsvpStatus = "ATTENDING" | "DECLINED" | "UNDECIDED";
@@ -19,15 +19,9 @@ interface RsvpResponseItem {
   createdAt: string;
 }
 
-interface RsvpStatsPayload {
+interface GuestListPayload {
   responses: RsvpResponseItem[];
 }
-
-interface CardLookupPayload {
-  card: { id: string };
-}
-
-const NEEDS_LOGIN = "needs-login";
 
 const SIDE_LABEL: Record<PartySide, string> = {
   GROOM_SIDE: "Nhà trai",
@@ -73,9 +67,11 @@ function keepLatestPerPerson(items: RsvpResponseItem[]): RsvpResponseItem[] {
 
 interface GuestRsvpPanelProps {
   slug: string;
+  /** Mã truy cập trang /gui-thiep (gửi lên server qua header, không cần đăng nhập). */
+  accessCode: string;
 }
 
-export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
+export function GuestRsvpPanel({ slug, accessCode }: GuestRsvpPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rawResponses, setRawResponses] = useState<RsvpResponseItem[] | null>(null);
@@ -94,34 +90,28 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
     setLoading(true);
     setError(null);
 
-    const lookup = await ApiClient.request<CardLookupPayload>(`/cards/by-slug/${encodeURIComponent(slug)}`);
-    if (isStale()) return;
-    const cardId = lookup.success ? lookup.data?.card?.id : undefined;
-    if (!cardId) {
-      setRawResponses(null);
-      setError(lookup.success ? "Không tìm thấy thiệp theo slug này." : lookup.error || "Không thể tải thiệp.");
-      setLoading(false);
-      return;
-    }
-
-    const res = await ApiClient.request<RsvpStatsPayload>(`/rsvp/${encodeURIComponent(cardId)}/stats`);
+    const res = await ApiClient.request<GuestListPayload>(
+      `/rsvp/by-slug/${encodeURIComponent(slug)}/guest-list`,
+      { headers: { "x-guest-list-code": accessCode } }
+    );
     if (isStale()) return;
     if (!res.success || !res.data) {
       setRawResponses(null);
       if (res.status === 401) {
-        setError(NEEDS_LOGIN);
-      } else if (res.status === 403 || res.status === 404) {
-        setError("Tài khoản đang đăng nhập không phải chủ của thiệp này.");
+        setError("Mã truy cập không đúng. Hãy khóa lại và nhập lại mật khẩu.");
+      } else if (res.status === 404) {
+        setError("Không tìm thấy thiệp theo slug này.");
+      } else if (res.status === 429) {
+        setError("Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút.");
       } else {
         setError(res.error || "Không thể tải danh sách xác nhận.");
       }
       setLoading(false);
       return;
     }
-
     setRawResponses(res.data.responses ?? []);
     setLoading(false);
-  }, [slug]);
+  }, [slug, accessCode]);
 
   useEffect(() => {
     void load();
@@ -159,24 +149,6 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
       // Bỏ qua lỗi clipboard
     }
   };
-
-  if (error === NEEDS_LOGIN) {
-    return (
-      <div className="bg-white rounded-3xl p-6 border border-[#F2DCE3] shadow-sm text-center space-y-3">
-        <div className="mx-auto size-12 rounded-2xl bg-[#FDF4F6] border border-[#F2DCE3] flex items-center justify-center text-[#B67283]">
-          <LogIn className="size-5" />
-        </div>
-        <p className="text-sm text-[#4A3339] font-semibold">Cần đăng nhập tài khoản chủ thiệp để xem danh sách</p>
-        <p className="text-xs text-[#755860]">Danh sách xác nhận tham dự chỉ hiển thị cho chủ thiệp đã đăng nhập.</p>
-        <a
-          href="/?auth=login&redirect=%2Fgui-thiep"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D494A3] text-white text-xs font-bold"
-        >
-          Đăng nhập
-        </a>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4">

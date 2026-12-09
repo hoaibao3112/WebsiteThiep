@@ -163,4 +163,33 @@ export class RsvpService {
       responses,
     };
   }
+
+  /**
+   * Danh sách xác nhận tham dự theo slug thiệp, dùng cho trang /gui-thiep (không cần đăng nhập,
+   * được bảo vệ bằng mã truy cập ở controller). Chỉ trả các trường cần thiết.
+   */
+  static async getGuestListBySlug(slug: string) {
+    const card = await prisma.card.findFirst({
+      where: { slug },
+      select: { id: true, accountId: true },
+    });
+    if (!card) throw new HttpError(404, "Thiệp không tồn tại", "CARD_NOT_FOUND");
+
+    const responses = await prisma.rsvpResponse.findMany({
+      where: { cardId: card.id, accountId: card.accountId },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        fullName: true,
+        phone: true,
+        status: true,
+        guestCount: true,
+        side: true,
+        note: true,
+        createdAt: true,
+      },
+    });
+
+    return { responses };
+  }
 }

@@ -324,7 +324,7 @@ export function GuestLinkGeneratorClient() {
                 ))}
               </div>
               {activeTab === "rsvp" ? (
-                <GuestRsvpPanel slug={cleanSlug} />
+                <GuestRsvpPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
               ) : (
                 <>              {!cleanSlug && (
                 <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">

@@ -115,6 +115,7 @@ apiRouter.get("/cards/:cardId/export-excel", authGuard, ExportController.exportE
 // --- RSVP ROUTES ---
 apiRouter.post("/rsvp", validate(RsvpSubmitSchema), RsvpController.submit);
 apiRouter.get("/rsvp/:cardId/stats", authGuard, RsvpController.getStats);
+apiRouter.get("/rsvp/by-slug/:slug/guest-list", RsvpController.getGuestList); // Danh sách xác nhận theo mã truy cập (không cần đăng nhập)
 
 // --- WISHES ROUTES ---
 apiRouter.post("/wishes", validate(WishSchema), WishController.submit);
