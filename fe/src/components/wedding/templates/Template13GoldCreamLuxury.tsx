@@ -671,11 +671,11 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       <div
         data-template-slug="wedding-gold-cream-luxury"
         data-hide-cookie-consent="true"
-        className="min-h-screen bg-[#FFF9FA] text-[#4A3339] font-sans pb-24 overflow-x-hidden scroll-smooth"
+        className="min-h-screen bg-white text-[#4A3339] font-sans pb-24 overflow-x-hidden scroll-smooth"
       >
-        <div className="max-w-[440px] mx-auto bg-[#FFF9FA] shadow-xl relative">
+        <div className="max-w-[440px] mx-auto bg-white shadow-xl relative">
           {/* ── 1. STICKY TOP HEADER + SCROLL PROGRESS BAR ── */}
-          <header className="sticky top-0 z-30 bg-[#FFF9FA]/96 border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
+          <header className="sticky top-0 z-30 bg-white/96 border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
             <div className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs">
               {monogram}
             </div>
