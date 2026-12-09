@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Loader2, LogIn, RefreshCw, Users } from "lucide-react";
 import { ApiClient } from "@/lib/api";
 
@@ -20,18 +20,14 @@ interface RsvpResponseItem {
 }
 
 interface RsvpStatsPayload {
-  summary: {
-    attendingCount: number;
-    declinedCount: number;
-    undecidedCount: number;
-    totalAttendingGuests: number;
-  };
   responses: RsvpResponseItem[];
 }
 
 interface CardLookupPayload {
   card: { id: string };
 }
+
+const NEEDS_LOGIN = "needs-login";
 
 const SIDE_LABEL: Record<PartySide, string> = {
   GROOM_SIDE: "Nhà trai",
@@ -58,6 +54,23 @@ const FILTERS: Array<{ key: StatusFilter; label: string }> = [
   { key: "UNDECIDED", label: "Chưa quyết định" },
 ];
 
+/**
+ * Khách vãng lai (link ?moi=) không có guestId nên mỗi lần gửi tạo một dòng mới.
+ * Giữ lại lượt gửi mới nhất của mỗi người (theo tên + số điện thoại) để không đếm trùng.
+ */
+function keepLatestPerPerson(items: RsvpResponseItem[]): RsvpResponseItem[] {
+  const sorted = [...items].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const seen = new Set<string>();
+  const result: RsvpResponseItem[] = [];
+  for (const item of sorted) {
+    const key = `${item.fullName.normalize("NFC").trim().toLocaleLowerCase("vi")}|${(item.phone ?? "").replace(/\D/g, "")}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
 interface GuestRsvpPanelProps {
   slug: string;
 }
@@ -65,36 +78,48 @@ interface GuestRsvpPanelProps {
 export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [stats, setStats] = useState<RsvpStatsPayload | null>(null);
+  const [rawResponses, setRawResponses] = useState<RsvpResponseItem[] | null>(null);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
   const [copied, setCopied] = useState(false);
+  const requestRef = useRef(0);
 
   const load = useCallback(async () => {
     if (!slug) {
       setError("Chưa cấu hình slug thiệp (NEXT_PUBLIC_T13_CARD_SLUG).");
       return;
     }
+    const requestId = ++requestRef.current;
+    const isStale = () => requestId !== requestRef.current;
+
     setLoading(true);
     setError(null);
 
     const lookup = await ApiClient.request<CardLookupPayload>(`/cards/by-slug/${encodeURIComponent(slug)}`);
+    if (isStale()) return;
     const cardId = lookup.success ? lookup.data?.card?.id : undefined;
     if (!cardId) {
-      setStats(null);
-      setError("Không tìm thấy thiệp theo slug này.");
+      setRawResponses(null);
+      setError(lookup.success ? "Không tìm thấy thiệp theo slug này." : lookup.error || "Không thể tải thiệp.");
       setLoading(false);
       return;
     }
 
     const res = await ApiClient.request<RsvpStatsPayload>(`/rsvp/${encodeURIComponent(cardId)}/stats`);
+    if (isStale()) return;
     if (!res.success || !res.data) {
-      setStats(null);
-      setError("needs-login");
+      setRawResponses(null);
+      if (res.status === 401) {
+        setError(NEEDS_LOGIN);
+      } else if (res.status === 403 || res.status === 404) {
+        setError("Tài khoản đang đăng nhập không phải chủ của thiệp này.");
+      } else {
+        setError(res.error || "Không thể tải danh sách xác nhận.");
+      }
       setLoading(false);
       return;
     }
 
-    setStats(res.data);
+    setRawResponses(res.data.responses ?? []);
     setLoading(false);
   }, [slug]);
 
@@ -102,17 +127,30 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
     void load();
   }, [load]);
 
-  const visibleResponses = useMemo(() => {
-    if (!stats) return [];
-    return filter === "ALL" ? stats.responses : stats.responses.filter((r) => r.status === filter);
-  }, [stats, filter]);
+  const responses = useMemo(() => (rawResponses ? keepLatestPerPerson(rawResponses) : []), [rawResponses]);
+  const mergedCount = rawResponses ? rawResponses.length - responses.length : 0;
+
+  const summary = useMemo(() => {
+    const attending = responses.filter((r) => r.status === "ATTENDING");
+    return {
+      attendingCount: attending.length,
+      totalAttendingGuests: attending.reduce((sum, r) => sum + r.guestCount, 0),
+      declinedCount: responses.filter((r) => r.status === "DECLINED").length,
+      undecidedCount: responses.filter((r) => r.status === "UNDECIDED").length,
+    };
+  }, [responses]);
+
+  const visibleResponses = useMemo(
+    () => (filter === "ALL" ? responses : responses.filter((r) => r.status === filter)),
+    [responses, filter]
+  );
 
   const copyAttendingNames = async () => {
-    if (!stats) return;
-    const names = stats.responses
+    const names = responses
       .filter((r) => r.status === "ATTENDING")
       .map((r, idx) => `${idx + 1}. ${r.fullName}${r.guestCount > 1 ? ` (+${r.guestCount - 1})` : ""}`)
       .join("\n");
+    if (!names) return;
     try {
       await navigator.clipboard.writeText(names);
       setCopied(true);
@@ -122,7 +160,7 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
     }
   };
 
-  if (error === "needs-login") {
+  if (error === NEEDS_LOGIN) {
     return (
       <div className="bg-white rounded-3xl p-6 border border-[#F2DCE3] shadow-sm text-center space-y-3">
         <div className="mx-auto size-12 rounded-2xl bg-[#FDF4F6] border border-[#F2DCE3] flex items-center justify-center text-[#B67283]">
@@ -159,16 +197,22 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
           </button>
         </div>
 
-        {error && error !== "needs-login" && <p className="text-xs text-rose-600 font-medium">{error}</p>}
+        {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
 
-        {stats && (
+        {rawResponses && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <SummaryTile label="Sẽ đến" value={stats.summary.attendingCount} />
-              <SummaryTile label="Tổng số người đến" value={stats.summary.totalAttendingGuests} />
-              <SummaryTile label="Không đến" value={stats.summary.declinedCount} />
-              <SummaryTile label="Chưa quyết định" value={stats.summary.undecidedCount} />
+              <SummaryTile label="Sẽ đến" value={summary.attendingCount} />
+              <SummaryTile label="Tổng số người đến" value={summary.totalAttendingGuests} />
+              <SummaryTile label="Không đến" value={summary.declinedCount} />
+              <SummaryTile label="Chưa quyết định" value={summary.undecidedCount} />
             </div>
+
+            {mergedCount > 0 && (
+              <p className="text-[11px] text-[#967880]">
+                Đã gộp {mergedCount} lượt gửi trùng (cùng tên và số điện thoại), chỉ giữ lượt mới nhất.
+              </p>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
@@ -210,11 +254,11 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
                         {r.phone ? ` · ${r.phone}` : ""}
                       </p>
                       {r.note && <p className="text-[11px] text-[#967880] italic">“{r.note}”</p>}
-                      <p className="text-[10px] text-[#B9A3AA]">
-                        {new Date(r.createdAt).toLocaleString("vi-VN")}
-                      </p>
+                      <p className="text-[10px] text-[#B9A3AA]">{new Date(r.createdAt).toLocaleString("vi-VN")}</p>
                     </div>
-                    <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[10px] font-bold ${STATUS_CLASS[r.status]}`}>
+                    <span
+                      className={`shrink-0 px-2 py-0.5 rounded-full border text-[10px] font-bold ${STATUS_CLASS[r.status]}`}
+                    >
                       {STATUS_LABEL[r.status]}
                     </span>
                   </li>

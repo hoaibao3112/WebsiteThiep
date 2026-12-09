@@ -63,6 +63,11 @@ const DEFAULT_TIMELINE = [
   },
 ];
 
+const DEMO_WISHES: Array<{ id?: string; senderName: string; content: string; emoji?: string }> = [
+  { id: "w-demo-1", senderName: "Gia đình Bác Hải", content: "Chúc hai cháu trăm năm hạnh phúc, sớm sinh quý tử!", emoji: "🥂" },
+  { id: "w-demo-2", senderName: "Hội bạn thân Bắc Ninh", content: "Chúc mừng Nguyễn Thái & Vũ Lành viên mãn trọn đời!", emoji: "💍" },
+];
+
 const WISH_EMOJIS = ["💍", "🥂", "❤️", "✨", "🕊️", "💐", "🎉"];
 
 const HERO_ARCH_MAX_SLIDES = 14;
@@ -199,6 +204,8 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
   const rawCurrentUrl = photos[safeIndex] || "";
   const currentUrl = optimizeGalleryThumb(rawCurrentUrl, 900);
 
+  if (total === 0) return null;
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
@@ -231,7 +238,13 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
         </motion.span>
       </motion.div>
 
-      <div className="bg-white rounded-[28px] p-3 pb-3.5 border border-[#F4E4E9] shadow-[0_14px_34px_rgba(168,98,116,0.12)]">
+      <div className="relative isolate bg-white rounded-[28px] p-3 pb-3.5 border border-[#F4E4E9] shadow-[0_14px_34px_rgba(168,98,116,0.12)]">
+        <motion.div
+          aria-hidden="true"
+          animate={{ opacity: [0.35, 0.8, 0.35], scale: [0.98, 1.02, 0.98] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -inset-2 -z-10 rounded-[38px] bg-[radial-gradient(ellipse_at_center,rgba(220,159,174,0.45),transparent_70%)] blur-xl"
+        />
         <motion.div
           whileTap={{ scale: 0.99 }}
           data-editable-field="cover-photo"
@@ -322,12 +335,18 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
   const rawCurrentUrl = photos[safeIndex] || "";
   const currentUrl = optimizeGalleryThumb(rawCurrentUrl, 720);
 
+  if (total === 0) return null;
+
   return (
-    <div
+    <motion.div
       data-editable-field={editableField}
       data-editable-type="image"
       onClick={() => rawCurrentUrl && onSelectPhoto(rawCurrentUrl)}
       {...interactionHandlers}
+      initial={{ clipPath: "inset(10% 6% 10% 6% round 16px)", opacity: 0.4 }}
+      whileInView={{ clipPath: "inset(0% 0% 0% 0% round 16px)", opacity: 1 }}
+      viewport={SECTION_VIEWPORT}
+      transition={{ duration: 1.1, ease: MOBILE_EASE }}
       className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] ring-1 ring-[#F2DCE3] cursor-pointer group select-none touch-pan-y will-change-transform"
     >
       <AnimatePresence initial={false} custom={direction} mode="sync">
@@ -395,7 +414,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
           </div>
         </>
       )}
-    </div>
+    </motion.div>
   );
 };
 
@@ -523,10 +542,9 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const [wishContent, setWishContent] = useState("");
   const [wishSubmitting, setWishSubmitting] = useState(false);
   const [wishFeedback, setWishFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [wishesList, setWishesList] = useState<Array<{ id?: string; senderName: string; content: string; emoji?: string }>>([
-    { id: "w-demo-1", senderName: "Gia đình Bác Hải", content: "Chúc hai cháu trăm năm hạnh phúc, sớm sinh quý tử!", emoji: "🥂" },
-    { id: "w-demo-2", senderName: "Hội bạn thân Bắc Ninh", content: "Chúc mừng Nguyễn Thái & Vũ Lành viên mãn trọn đời!", emoji: "💍" },
-  ]);
+  const [wishesList, setWishesList] = useState<Array<{ id?: string; senderName: string; content: string; emoji?: string }>>(() =>
+    isPreview || card.id?.startsWith("demo-") ? DEMO_WISHES : []
+  );
 
   const groomFull = data.groom?.fullName || "Chú rể";
   const groomShort = data.groom?.shortName || "Chú rể";
@@ -550,15 +568,18 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
   const events = Array.isArray(card.events) && card.events.length > 0 ? card.events : data.events || [];
   const mainEvent = events[0];
-  const parsedDate = mainEvent?.eventDate ? new Date(mainEvent.eventDate) : new Date("2026-12-20T09:30:00+07:00");
-  const targetTimestamp = isNaN(parsedDate.getTime())
-    ? new Date("2026-12-20T09:30:00+07:00").getTime()
-    : parsedDate.getTime();
-  const targetDate = useMemo(() => new Date(targetTimestamp), [targetTimestamp]);
+  const parsedDate = mainEvent?.eventDate ? new Date(mainEvent.eventDate) : null;
+  const hasEventDate = parsedDate !== null && !isNaN(parsedDate.getTime());
+  const targetTimestamp = hasEventDate && parsedDate ? parsedDate.getTime() : 0;
+  const targetDate = useMemo(
+    () => (hasEventDate ? new Date(targetTimestamp) : new Date()),
+    [hasEventDate, targetTimestamp]
+  );
 
   // Countdown state
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   useEffect(() => {
+    if (!hasEventDate) return;
     const update = () => {
       const diff = Math.max(0, targetTimestamp - Date.now());
       setCountdown({
@@ -571,7 +592,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     update();
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
-  }, [targetTimestamp]);
+  }, [hasEventDate, targetTimestamp]);
 
   // Calendar grid for target month
   const calYear = targetDate.getFullYear();
@@ -586,25 +607,29 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         set.add(d.getDate());
       }
     });
-    if (set.size === 0) {
-      set.add(19);
-      set.add(20);
-    }
     return set;
   }, [events, calMonth, calYear]);
+
+  // Ảnh mẫu chỉ dùng cho thiệp demo / chế độ xem trước, không bao giờ trộn vào thiệp thật
+  const usePlaceholders = isPreview || Boolean(card.id?.startsWith("demo-"));
 
   const coverPhoto =
     data.coverPhotoUrl ||
     card.photos?.find((p) => p.isCover)?.url ||
     card.photos?.[0]?.url ||
-    "/images/demo/templates/t13-gold-cream/photo-25.webp";
+    (usePlaceholders ? "/images/demo/templates/t13-gold-cream/photo-25.webp" : "");
 
-  const brideAvatar = data.bride?.avatarUrl || "/images/demo/templates/t13-gold-cream/photo-20.webp";
-  const groomAvatar = data.groom?.avatarUrl || "/images/demo/templates/t13-gold-cream/photo-18.webp";
+  const brideAvatar =
+    data.bride?.avatarUrl ||
+    (usePlaceholders ? "/images/demo/templates/t13-gold-cream/photo-20.webp" : card.photos?.[0]?.url || "");
+  const groomAvatar =
+    data.groom?.avatarUrl ||
+    (usePlaceholders ? "/images/demo/templates/t13-gold-cream/photo-18.webp" : card.photos?.[0]?.url || "");
 
   const allPhotos = useMemo(() => {
     const list = card.photos && card.photos.length > 0 ? card.photos : [];
     if (list.length > 0) return list;
+    if (!usePlaceholders) return [];
     return [
       { id: "d1", url: "/images/demo/templates/t13-gold-cream/photo-25.webp", caption: "Nguyễn Thái & Vũ Lành — Khoảnh khắc ngọt ngào", category: "STUDIO" as const },
       { id: "d2", url: "/images/demo/templates/t13-gold-cream/photo-24.webp", caption: "Nụ cười hạnh phúc", category: "STUDIO" as const },
@@ -613,41 +638,53 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       { id: "d5", url: "/images/demo/templates/t13-gold-cream/photo-17.webp", caption: "Tay trong tay", category: "OUTDOOR" as const },
       { id: "d6", url: "/images/demo/templates/t13-gold-cream/photo-27.webp", caption: "Nét dịu dàng ngày cưới", category: "OUTDOOR" as const },
     ];
-  }, [card.photos]);
+  }, [card.photos, usePlaceholders]);
 
   const bridePortraitPhotos = useMemo(() => {
     const extras = [
-      "/images/demo/templates/t13-gold-cream/photo-24.webp",
-      "/images/demo/templates/t13-gold-cream/photo-15.webp",
-      "/images/demo/templates/t13-gold-cream/photo-25.webp",
+      ...(usePlaceholders
+        ? [
+            "/images/demo/templates/t13-gold-cream/photo-24.webp",
+            "/images/demo/templates/t13-gold-cream/photo-15.webp",
+            "/images/demo/templates/t13-gold-cream/photo-25.webp",
+          ]
+        : []),
       ...allPhotos.map((p) => p.url),
     ];
-    return Array.from(new Set([brideAvatar, ...extras])).slice(0, 5);
-  }, [brideAvatar, allPhotos]);
+    return Array.from(new Set([brideAvatar, ...extras].filter(Boolean))).slice(0, 5);
+  }, [brideAvatar, allPhotos, usePlaceholders]);
 
   const groomPortraitPhotos = useMemo(() => {
     const extras = [
-      "/images/demo/templates/t13-gold-cream/photo-17.webp",
-      "/images/demo/templates/t13-gold-cream/photo-16.webp",
-      "/images/demo/templates/t13-gold-cream/photo-14.webp",
+      ...(usePlaceholders
+        ? [
+            "/images/demo/templates/t13-gold-cream/photo-17.webp",
+            "/images/demo/templates/t13-gold-cream/photo-16.webp",
+            "/images/demo/templates/t13-gold-cream/photo-14.webp",
+          ]
+        : []),
       ...allPhotos.map((p) => p.url),
     ];
-    return Array.from(new Set([groomAvatar, ...extras])).slice(0, 5);
-  }, [groomAvatar, allPhotos]);
+    return Array.from(new Set([groomAvatar, ...extras].filter(Boolean))).slice(0, 5);
+  }, [groomAvatar, allPhotos, usePlaceholders]);
 
   const heroArchPhotos = useMemo(() => {
     const pool = [
       coverPhoto,
       ...allPhotos.map((p) => p.url),
-      "/images/demo/templates/t13-gold-cream/photo-24.webp",
-      "/images/demo/templates/t13-gold-cream/photo-20.webp",
-      "/images/demo/templates/t13-gold-cream/photo-18.webp",
-      "/images/demo/templates/t13-gold-cream/photo-17.webp",
-      "/images/demo/templates/t13-gold-cream/photo-15.webp",
-      "/images/demo/templates/t13-gold-cream/photo-27.webp",
+      ...(usePlaceholders
+        ? [
+            "/images/demo/templates/t13-gold-cream/photo-24.webp",
+            "/images/demo/templates/t13-gold-cream/photo-20.webp",
+            "/images/demo/templates/t13-gold-cream/photo-18.webp",
+            "/images/demo/templates/t13-gold-cream/photo-17.webp",
+            "/images/demo/templates/t13-gold-cream/photo-15.webp",
+            "/images/demo/templates/t13-gold-cream/photo-27.webp",
+          ]
+        : []),
     ];
     return Array.from(new Set(pool.filter(Boolean))).slice(0, HERO_ARCH_MAX_SLIDES);
-  }, [coverPhoto, allPhotos]);
+  }, [coverPhoto, allPhotos, usePlaceholders]);
 
   const filteredPhotos = useMemo(() => {
     if (galleryTab === "ALL") return allPhotos;
@@ -662,7 +699,9 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     preloadImageUrls(allPhotos.slice(0, 4).map((p) => p.url), 560);
   }, [coverPhoto, heroArchPhotos, brideAvatar, groomAvatar, allPhotos]);
 
-  const monogram = `${groomShort.trim().split(/\s+/).pop()?.[0] || "T"} & ${brideShort.trim().split(/\s+/).pop()?.[0] || "L"}`;
+  const initialOf = (name: string, fallback: string) =>
+    (name.trim().split(/\s+/).pop()?.[0] || fallback).toLocaleUpperCase("vi");
+  const monogram = `${initialOf(groomShort, "C")} & ${initialOf(brideShort, "D")}`;
 
   const scrollToSection = (id: string) => {
     setMenuOpen(false);
@@ -693,7 +732,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         ...(resolvedGuestCode ? { guestCode: resolvedGuestCode } : {}),
         ...(resolvedGuestToken ? { guestToken: resolvedGuestToken } : {}),
         fullName: rsvpName.trim(),
-        phone: rsvpPhone.trim() || undefined,
+        phone: rsvpPhone.replace(/[\s.-]/g, "") || undefined,
         side: rsvpSide,
         status: rsvpStatus,
         guestCount: rsvpStatus === "DECLINED" ? 0 : rsvpCount,
@@ -733,7 +772,15 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     });
     setWishSubmitting(false);
     if (res.success) {
-      setWishesList((prev) => [{ id: `new-${Date.now()}`, senderName: wishName.trim(), content: wishContent.trim(), emoji: wishEmoji }, ...prev]);
+      setWishesList((prev) => [
+        {
+          id: `new-${Date.now()}`,
+          senderName: wishName.trim(),
+          content: wishRelation.trim() ? `[${wishRelation.trim()}] ${wishContent.trim()}` : wishContent.trim(),
+          emoji: wishEmoji,
+        },
+        ...prev,
+      ]);
       setWishContent("");
       setWishFeedback({ type: "ok", text: "Cảm ơn lời chúc phúc ngọt ngào của bạn!" });
     } else {
@@ -747,7 +794,11 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       : [];
 
   const bridePartyEvent = events.find((ev) => ev.eventName?.toLowerCase().includes("nhà gái") || ev.eventName?.toLowerCase().includes("vu quy"));
-  const groomPartyEvent = events.find((ev) => ev.eventName?.toLowerCase().includes("nhà trai") || ev.eventName?.toLowerCase().includes("thành hôn") || ev.eventName?.toLowerCase().includes("rùa vàng"));
+  const groomPartyEvent =
+    events.find((ev) => {
+      const name = ev.eventName?.toLowerCase() ?? "";
+      return name.includes("nhà trai") || name.includes("thành hôn") || name.includes("tân hôn");
+    }) ?? events.find((ev) => ev !== bridePartyEvent);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -870,6 +921,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <AnimatedText text={brideShort} float wrapperProps={{ "data-editable-field": "bride-short", "data-editable-type": "text" }} />
             </motion.div>
 
+            {hasEventDate && (
+            <>
             {/* Thẻ Lịch Hồng Berry Bo Tròn */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -919,9 +972,11 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   })}
                 </div>
 
-                <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]">
-                  Âm lịch: {mainEvent?.lunarDate || "Ngày 12 Tháng 11 Năm Bính Ngọ"}
-                </p>
+                {mainEvent?.lunarDate && (
+                  <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]">
+                    Âm lịch: {mainEvent.lunarDate}
+                  </p>
+                )}
               </div>
             </motion.div>
 
@@ -958,6 +1013,9 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               ))}
             </div>
 
+            </>
+            )}
+
             {/* Thẻ Trân Trọng Kính Mời (ngay dưới đồng hồ đếm ngược, trên khung ảnh Hạnh Phúc Trăm Năm) */}
             {guestName && (
               <motion.div
@@ -970,9 +1028,21 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <p className="text-[10px] font-bold tracking-[0.2em] text-[#755860] uppercase">
                   TRÂN TRỌNG KÍNH MỜI
                 </p>
-                <p className="text-xl font-serif font-bold tracking-[0.12em] text-[#B67283] uppercase">
-                  {guestName}
-                </p>
+                <motion.p
+                  initial={{ opacity: 0, y: 10, letterSpacing: "0.45em" }}
+                  whileInView={{ opacity: 1, y: 0, letterSpacing: "0.12em" }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 1.1, delay: 0.2, ease: MOBILE_EASE }}
+                  className="text-xl font-serif font-bold uppercase"
+                >
+                  <motion.span
+                    animate={{ backgroundPosition: ["0% 50%", "200% 50%"] }}
+                    transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                    className="inline-block bg-[length:200%_auto] bg-gradient-to-r from-[#B67283] via-[#E7C58F] to-[#B67283] bg-clip-text text-transparent"
+                  >
+                    {guestName}
+                  </motion.span>
+                </motion.p>
                 <p className="text-[11px] text-[#755860] leading-relaxed">
                   Sự hiện diện của quý khách là niềm vinh hạnh của gia đình. Xin trân trọng cảm ơn!
                 </p>
@@ -1004,7 +1074,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 onSelectPhoto={onSelectPhoto}
               />
               <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
-                CÔ DÂU · {data.bride?.birthOrder || "Con út"}
+                CÔ DÂU{data.bride?.birthOrder ? ` · ${data.bride.birthOrder}` : ""}
               </span>
               <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
                 <AnimatedText text={brideFull} mode="view" />
@@ -1037,7 +1107,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 onSelectPhoto={onSelectPhoto}
               />
               <span className="inline-block px-3 py-0.5 rounded-full bg-[#FBF0F3] text-[#B67283] text-[10px] font-bold tracking-widest uppercase">
-                CHÚ RỂ · {data.groom?.birthOrder || "Con trưởng"}
+                CHÚ RỂ{data.groom?.birthOrder ? ` · ${data.groom.birthOrder}` : ""}
               </span>
               <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
                 <AnimatedText text={groomFull} mode="view" />
@@ -1076,7 +1146,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
                   <Clock className="size-3 text-[#D494A3]" />
-                  {bridePartyEvent?.welcomingTime || "15:30 Chiều (11/11 Bính Ngọ)"}
+                  {bridePartyEvent?.welcomingTime || "Đang cập nhật"}
                 </span>
               </div>
               <div className="py-1 space-y-1">
@@ -1089,14 +1159,15 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               </div>
               <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
                 <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
-                  {bridePartyEvent?.venueName || "TƯ GIA NHÀ GÁI"}
+                  {bridePartyEvent?.venueName || "Đang cập nhật"}
                 </p>
                 <p className="text-xs text-[#664B52]">
                   {bridePartyEvent?.address || brideAddress}
                 </p>
               </div>
+              {bridePartyEvent?.mapUrl && (
               <a
-                href={bridePartyEvent?.mapUrl || undefined}
+                href={bridePartyEvent.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
@@ -1105,6 +1176,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <span>Chỉ Đường</span>
                 <ExternalLink className="size-3 opacity-80" />
               </a>
+              )}
             </motion.div>
 
             {/* Nhà Trai */}
@@ -1125,7 +1197,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
                   <Clock className="size-3 text-[#D494A3]" />
-                  {groomPartyEvent?.welcomingTime || "09:30 Lễ · 10:00 Tiệc"}
+                  {groomPartyEvent?.welcomingTime || "Đang cập nhật"}
                 </span>
               </div>
               <div className="py-1 space-y-1">
@@ -1141,11 +1213,12 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   {groomPartyEvent?.venueName || "Đang cập nhật"}
                 </p>
                 <p className="text-xs text-[#664B52]">
-                  {groomPartyEvent?.address || `Số 3, Đường Hùng Vương 1, ${groomAddress}`}
+                  {groomPartyEvent?.address || groomAddress}
                 </p>
               </div>
+              {groomPartyEvent?.mapUrl && (
               <a
-                href={groomPartyEvent?.mapUrl || undefined}
+                href={groomPartyEvent.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
@@ -1154,6 +1227,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <span>Chỉ Đường</span>
                 <ExternalLink className="size-3 opacity-80" />
               </a>
+              )}
             </motion.div>
           </section>
 
@@ -1214,6 +1288,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
           </motion.section>
 
           {/* ── 7. KHOẢNH KHẮC KỶ NIỆM (PHOTO GALLERY + FILTER TABS) ── */}
+          {allPhotos.length > 0 && (
           <motion.section
             id="t13-gallery"
             initial={{ opacity: 0, y: 24 }}
@@ -1291,6 +1366,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               )}
             </div>
           </motion.section>
+
+          )}
 
           {/* ── 8. SỔ XÁC NHẬN (RSVP INLINE) ── */}
           <motion.section

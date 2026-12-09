@@ -323,7 +323,12 @@ export function GuestLinkGeneratorClient() {
               {activeTab === "rsvp" ? (
                 <GuestRsvpPanel slug={cleanSlug} />
               ) : (
-                <>              {/* Card nhập thông tin khách mời */}
+                <>              {!cleanSlug && (
+                <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">
+                  Chưa có slug thiệp nên chưa thể tạo link. Hãy nhập slug ở phần cấu hình bên dưới, hoặc đặt biến môi trường NEXT_PUBLIC_T13_CARD_SLUG.
+                </div>
+              )}
+              {/* Card nhập thông tin khách mời */}
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#F2DCE3] shadow-[0_14px_38px_rgba(168,98,116,0.1)] space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">

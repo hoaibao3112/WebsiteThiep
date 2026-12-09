@@ -4,22 +4,26 @@ import React from "react";
 import { motion, type Variants } from "framer-motion";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const STAGGER_SECONDS = 0.045;
+
+interface LetterCustom {
+  index: number;
+  delay: number;
+}
 
 const containerVariants: Variants = {
   hidden: {},
-  visible: (delay: number) => ({
-    transition: { delayChildren: delay, staggerChildren: 0.045 },
-  }),
+  visible: {},
 };
 
 const letterVariants: Variants = {
   hidden: { opacity: 0, y: "0.55em", filter: "blur(6px)" },
-  visible: {
+  visible: ({ index, delay }: LetterCustom) => ({
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.55, ease: EASE },
-  },
+    transition: { duration: 0.55, ease: EASE, delay: delay + index * STAGGER_SECONDS },
+  }),
 };
 
 interface AnimatedTextProps {
@@ -44,7 +48,8 @@ export function AnimatedText({
   wrapperProps,
 }: AnimatedTextProps) {
   const normalized = text.normalize("NFC");
-  const chars = Array.from(normalized);
+  const words = normalized.split(" ");
+  let letterIndex = 0;
 
   const triggerProps =
     mode === "view"
@@ -54,45 +59,55 @@ export function AnimatedText({
   return (
     <motion.span
       className={className}
-      style={{ display: "inline-block" }}
+      style={{ display: "inline-block", maxWidth: "100%" }}
       aria-label={normalized}
       initial="hidden"
-      custom={delay}
       variants={containerVariants}
       {...triggerProps}
       {...wrapperProps}
     >
-      {chars.map((char, index) => {
-        const glyph = float ? (
-          <motion.span
-            aria-hidden="true"
-            style={{ display: "inline-block", whiteSpace: "pre" }}
-            animate={{ y: [0, -3, 0] }}
-            transition={{
-              duration: 2.6,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: index * 0.12,
-            }}
-          >
-            {char}
-          </motion.span>
-        ) : (
-          <span aria-hidden="true" style={{ display: "inline-block", whiteSpace: "pre" }}>
-            {char}
-          </span>
-        );
+      {words.map((word, wordIndex) => (
+        <React.Fragment key={`${wordIndex}-${word}`}>
+          {wordIndex > 0 && " "}
+          {/* Mỗi từ là một khối không ngắt dòng; chỉ xuống dòng giữa các từ */}
+          <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+            {Array.from(word).map((char) => {
+              const index = letterIndex++;
+              const custom: LetterCustom = { index, delay };
+              const glyph = float ? (
+                <motion.span
+                  aria-hidden="true"
+                  style={{ display: "inline-block" }}
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{
+                    duration: 2.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: index * 0.12,
+                  }}
+                >
+                  {char}
+                </motion.span>
+              ) : (
+                <span aria-hidden="true" style={{ display: "inline-block" }}>
+                  {char}
+                </span>
+              );
 
-        return (
-          <motion.span
-            key={`${index}-${char}`}
-            variants={letterVariants}
-            style={{ display: "inline-block", whiteSpace: "pre" }}
-          >
-            {glyph}
-          </motion.span>
-        );
-      })}
+              return (
+                <motion.span
+                  key={`${index}-${char}`}
+                  variants={letterVariants}
+                  custom={custom}
+                  style={{ display: "inline-block" }}
+                >
+                  {glyph}
+                </motion.span>
+              );
+            })}
+          </span>
+        </React.Fragment>
+      ))}
     </motion.span>
   );
 }
