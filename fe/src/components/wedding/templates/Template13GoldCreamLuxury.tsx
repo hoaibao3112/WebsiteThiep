@@ -206,14 +206,33 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
       transition={{ duration: 0.45, ease: MOBILE_EASE }}
       className="px-5 pb-6 text-center"
     >
-      <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-widest text-[#B67283] shadow-xs -mb-3 relative z-10">
-        <Sparkles className="size-3.5 text-[#DC9FAE]" />
+      <motion.div
+        initial={{ opacity: 0, y: -6 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={SECTION_VIEWPORT}
+        transition={{ duration: 0.4, ease: MOBILE_EASE }}
+        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-widest text-[#B67283] shadow-xs -mb-3 relative z-10"
+      >
+        <motion.span
+          animate={{ opacity: [0.6, 1, 0.6], scale: [0.95, 1.08, 0.95] }}
+          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+          className="inline-flex"
+        >
+          <Sparkles className="size-3.5 text-[#DC9FAE]" />
+        </motion.span>
         <span>HẠNH PHÚC TRĂM NĂM</span>
-        <Sparkles className="size-3.5 text-[#DC9FAE]" />
-      </div>
+        <motion.span
+          animate={{ opacity: [0.6, 1, 0.6], scale: [0.95, 1.08, 0.95] }}
+          transition={{ duration: 2.8, delay: 1.4, repeat: Infinity, ease: "easeInOut" }}
+          className="inline-flex"
+        >
+          <Sparkles className="size-3.5 text-[#DC9FAE]" />
+        </motion.span>
+      </motion.div>
 
       <div className="bg-white rounded-[28px] p-3 pb-3.5 border border-[#F4E4E9] shadow-[0_14px_34px_rgba(168,98,116,0.12)]">
-        <div
+        <motion.div
+          whileTap={{ scale: 0.99 }}
           data-editable-field="cover-photo"
           data-editable-type="image"
           onClick={() => rawCurrentUrl && onSelectPhoto(rawCurrentUrl)}
@@ -229,11 +248,15 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
               decoding="async"
               fetchPriority={safeIndex === 0 ? "high" : "auto"}
               custom={direction}
-              initial={{ opacity: 0, x: direction * 20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, x: direction * 20, scale: 1 }}
+              animate={{ opacity: 1, x: 0, scale: 1.05 }}
               exit={{ opacity: 0, x: direction * -20 }}
-              transition={{ duration: 0.36, ease: MOBILE_EASE }}
-              className="absolute inset-0 w-full h-full object-cover object-top"
+              transition={{
+                opacity: { duration: 0.36, ease: MOBILE_EASE },
+                x: { duration: 0.36, ease: MOBILE_EASE },
+                scale: { duration: 5.2, ease: "linear" },
+              }}
+              className="absolute inset-0 w-full h-full object-cover object-top will-change-transform"
             />
           </AnimatePresence>
 
@@ -246,7 +269,7 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
               HAI TRÁI TIM - MỘT HÀNH TRÌNH HẠNH PHÚC
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {/* Hàng dấu chấm tròn chuyển ảnh bên dưới khung vòm */}
         {total > 1 && (
@@ -393,11 +416,16 @@ const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, inde
   }, [url]);
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={() => onSelect(url)}
+      initial={{ opacity: 0, y: 12, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.38, delay: Math.min((index % 6) * 0.04, 0.2), ease: MOBILE_EASE }}
+      whileTap={{ scale: 0.96 }}
       style={{ contentVisibility: "auto", containIntrinsicSize: "180px 240px" }}
-      className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] border border-[#F4E4E9] shadow-xs cursor-pointer group active:scale-[0.97] transition-transform duration-200 touch-manipulation will-change-transform"
+      className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF4F6] border border-[#F4E4E9] shadow-xs cursor-pointer group touch-manipulation will-change-transform"
     >
       {!loaded && (
         <div
@@ -417,7 +445,7 @@ const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, inde
         decoding="async"
         fetchPriority={index < 2 ? "high" : "low"}
       />
-    </button>
+    </motion.button>
   );
 });
 GalleryPhotoTile.displayName = "GalleryPhotoTile";
@@ -496,13 +524,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const [wishFeedback, setWishFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [wishesList, setWishesList] = useState<Array<{ id?: string; senderName: string; content: string; emoji?: string }>>([
     { id: "w-demo-1", senderName: "Gia đình Bác Hải", content: "Chúc hai cháu trăm năm hạnh phúc, sớm sinh quý tử!", emoji: "🥂" },
-    { id: "w-demo-2", senderName: "Hội bạn thân Bắc Ninh", content: "Chúc mừng Văn Thái & Vũ Lành viên mãn trọn đời!", emoji: "💍" },
+    { id: "w-demo-2", senderName: "Hội bạn thân Bắc Ninh", content: "Chúc mừng Nguyễn Thái & Vũ Lành viên mãn trọn đời!", emoji: "💍" },
   ]);
 
   const groomFull = data.groom?.fullName || "Nguyễn Văn Thái";
-  const groomShort = data.groom?.shortName || "Văn Thái";
+  const groomShort = data.groom?.shortName || "Nguyễn Thái";
   const brideFull = data.bride?.fullName || "Vũ Thị Lành";
-  const brideShort = data.bride?.shortName || "Thị Lành";
+  const brideShort = data.bride?.shortName || "Vũ Lành";
 
   const groomFather = data.groom?.parents?.fatherName || "Ông: Nguyễn Văn Bình";
   const groomMother = data.groom?.parents?.motherName || "Bà: Nguyễn Thị Hải";
@@ -577,7 +605,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     const list = card.photos && card.photos.length > 0 ? card.photos : [];
     if (list.length > 0) return list;
     return [
-      { id: "d1", url: "/images/demo/templates/t13-gold-cream/photo-25.webp", caption: "Văn Thái & Thị Lành — Khoảnh khắc ngọt ngào", category: "STUDIO" as const },
+      { id: "d1", url: "/images/demo/templates/t13-gold-cream/photo-25.webp", caption: "Nguyễn Thái & Vũ Lành — Khoảnh khắc ngọt ngào", category: "STUDIO" as const },
       { id: "d2", url: "/images/demo/templates/t13-gold-cream/photo-24.webp", caption: "Nụ cười hạnh phúc", category: "STUDIO" as const },
       { id: "d3", url: "/images/demo/templates/t13-gold-cream/photo-20.webp", caption: "Cô dâu Vũ Thị Lành", category: "STUDIO" as const },
       { id: "d4", url: "/images/demo/templates/t13-gold-cream/photo-18.webp", caption: "Chú rể & Cô dâu", category: "OUTDOOR" as const },
@@ -730,9 +758,15 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
         <div className="max-w-[440px] mx-auto bg-white shadow-xl relative">
           {/* ── 1. STICKY TOP HEADER + SCROLL PROGRESS BAR ── */}
           <header className="sticky top-0 z-30 bg-white/96 border-b border-[#EFE0E5] px-4 py-2.5 flex items-center justify-between">
-            <div className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs">
+            <motion.button
+              type="button"
+              aria-label="Lên đầu trang"
+              whileTap={{ scale: 0.92 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="size-9 rounded-full border-2 border-[#D494A3] bg-white flex items-center justify-center text-[11px] font-serif font-bold text-[#A36172] shadow-2xs cursor-pointer touch-manipulation"
+            >
               {monogram}
-            </div>
+            </motion.button>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -758,32 +792,35 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             />
           </header>
 
-          {menuOpen && (
-            <motion.nav
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: MOBILE_EASE }}
-              className="sticky top-[57px] z-20 bg-white/98 border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md"
-            >
-              {[
-                { id: "t13-couple", label: "Cô dâu & Chú rể" },
-                { id: "t13-events", label: "Thời gian & Địa điểm" },
-                { id: "t13-gallery", label: "Khoảnh khắc kỷ niệm" },
-                { id: "t13-rsvp", label: "Xác nhận tham dự" },
-                { id: "t13-gift", label: "Hộp mừng cưới" },
-                { id: "t13-wishes", label: "Sổ lưu bút" },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] active:scale-[0.98] transition cursor-pointer touch-manipulation"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </motion.nav>
-          )}
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.nav
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: MOBILE_EASE }}
+                className="sticky top-[57px] z-20 bg-white/98 border-b border-[#EFE0E5] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#664B52] shadow-md"
+              >
+                {[
+                  { id: "t13-couple", label: "Cô dâu & Chú rể" },
+                  { id: "t13-events", label: "Thời gian & Địa điểm" },
+                  { id: "t13-gallery", label: "Khoảnh khắc kỷ niệm" },
+                  { id: "t13-rsvp", label: "Xác nhận tham dự" },
+                  { id: "t13-gift", label: "Hộp mừng cưới" },
+                  { id: "t13-wishes", label: "Sổ lưu bút" },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollToSection(item.id)}
+                    className="text-left px-3 py-2 rounded-xl hover:bg-[#FFF9FA] active:scale-[0.98] transition cursor-pointer touch-manipulation"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </motion.nav>
+            )}
+          </AnimatePresence>
 
           {/* ── 2. HERO SAVE THE DATE + LỊCH BERRY ── */}
           <section className="px-5 pt-7 pb-6 text-center space-y-4">
@@ -808,13 +845,27 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             </motion.h1>
 
             <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.55, delay: 0.12, ease: MOBILE_EASE }}
+              className="mx-auto w-20 h-px bg-gradient-to-r from-transparent via-[#DC9FAE] to-transparent origin-center"
+            />
+
+            <motion.div
               initial={{ opacity: 0, y: 16, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.55, delay: 0.14, ease: MOBILE_EASE }}
               className="flex items-center justify-center gap-2.5 text-3xl font-script text-[#4A3339]"
             >
               <span data-editable-field="groom-short" data-editable-type="text">{groomShort}</span>
-              <span className="text-[#DC9FAE] text-xl">💍</span>
+              <motion.span
+                animate={{ scale: [1, 1.12, 1] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+                className="text-[#DC9FAE] text-xl inline-block"
+              >
+                💍
+              </motion.span>
               <span data-editable-field="bride-short" data-editable-type="text">{brideShort}</span>
             </motion.div>
 
@@ -825,9 +876,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               transition={{ duration: 0.5, delay: 0.16, ease: MOBILE_EASE }}
               className="relative mt-6 pt-4"
             >
-              <div className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center">
+              <motion.div
+                animate={{ scale: [1, 1.08, 1] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center"
+              >
                 <Heart className="size-4 fill-[#D494A3] text-[#D494A3]" />
-              </div>
+              </motion.div>
               <div className="bg-[#A86274] text-[#FDF4F6] rounded-3xl px-5 pt-8 pb-5 shadow-xl border border-[#C68495]">
                 <p className="text-[10px] tracking-[0.2em] uppercase text-[#F8E6EC] mb-1">
                   ĐÁM CƯỚI CỦA CHÚNG MÌNH DIỄN RA VÀO
@@ -848,9 +903,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                     return (
                       <div key={day} className="flex items-center justify-center h-7">
                         {isHighlighted ? (
-                          <span className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70">
+                          <motion.span
+                            animate={{ scale: [1, 1.08, 1] }}
+                            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                            className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70"
+                          >
                             {day}
-                          </span>
+                          </motion.span>
                         ) : (
                           <span className="text-[#FDF5F7]/90">{day}</span>
                         )}
@@ -879,11 +938,18 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={SECTION_VIEWPORT}
                   transition={{ duration: 0.45, delay: idx * 0.07, ease: MOBILE_EASE }}
+                  whileTap={{ scale: 0.96 }}
                   className="bg-white rounded-2xl py-3 border border-[#EFE0E5] shadow-sm"
                 >
-                  <div className="text-xl font-serif font-bold text-[#4A3339]">
+                  <motion.div
+                    key={item.val}
+                    initial={{ opacity: 0.65, y: -3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, ease: MOBILE_EASE }}
+                    className="text-xl font-serif font-bold text-[#4A3339]"
+                  >
                     {String(item.val).padStart(2, "0")}
-                  </div>
+                  </motion.div>
                   <div className="text-[9px] font-bold tracking-widest text-[#967880] mt-0.5">
                     {item.label}
                   </div>
@@ -942,6 +1008,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <h3 data-editable-field="bride-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
                 {brideFull}
               </h3>
+              <motion.div
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={SECTION_VIEWPORT}
+                transition={{ duration: 0.45, ease: MOBILE_EASE }}
+                className="mx-auto w-14 h-px bg-gradient-to-r from-transparent via-[#E5B0BD] to-transparent origin-center"
+              />
               <p className="text-xs italic text-[#755860] leading-relaxed px-2">
                 “{data.bride?.story || "Từ khoảnh khắc đầu tiên anh trao ánh mắt ấy, em biết trái tim mình đã tìm được bến đỗ bình yên."}”
               </p>
@@ -967,6 +1041,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <h3 data-editable-field="groom-name" data-editable-type="text" className="text-3xl font-script text-[#D494A3]">
                 {groomFull}
               </h3>
+              <motion.div
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={SECTION_VIEWPORT}
+                transition={{ duration: 0.45, ease: MOBILE_EASE }}
+                className="mx-auto w-14 h-px bg-gradient-to-r from-transparent via-[#E5B0BD] to-transparent origin-center"
+              />
               <p className="text-xs italic text-[#755860] leading-relaxed px-2">
                 “{data.groom?.story || "Cảm ơn em đã đồng hành và nắm tay anh bước vào hành trình hạnh phúc trọn đời."}”
               </p>
@@ -1087,7 +1169,15 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <Clock className="size-4 text-[#D494A3]" />
                 <span>CHƯƠNG TRÌNH TIỆC CƯỚI</span>
               </h3>
-              <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-[#F2DCE3]">
+              <div className="relative pl-6 space-y-4">
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 0.65, ease: MOBILE_EASE }}
+                  className="absolute left-2 top-2 bottom-2 w-px bg-[#F2DCE3] origin-top"
+                />
                 {timelineItems.map((item, i) => (
                   <motion.div
                     key={`${item.title}-${i}`}
@@ -1097,7 +1187,13 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                     transition={{ duration: 0.45, delay: Math.min(i * 0.08, 0.32), ease: MOBILE_EASE }}
                     className="relative space-y-1"
                   >
-                    <span className="absolute -left-[21px] top-1 size-3 rounded-full bg-white border-2 border-[#D494A3]" />
+                    <motion.span
+                      initial={{ scale: 0.5, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={SECTION_VIEWPORT}
+                      transition={{ duration: 0.35, delay: Math.min(i * 0.08, 0.32), ease: MOBILE_EASE }}
+                      className="absolute -left-[21px] top-1 size-3 rounded-full bg-white border-2 border-[#D494A3]"
+                    />
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] text-[10px] font-bold text-[#B67283]">
                         {item.time}
@@ -1144,13 +1240,20 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                       setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR");
                       setVisiblePhotoCount(GALLERY_BATCH_SIZE);
                     }}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                    className={`relative px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer touch-manipulation ${
                       galleryTab === tab.key
-                        ? "bg-[#DC9FAE] text-white shadow-xs"
+                        ? "text-white"
                         : "text-[#755860] hover:text-[#4A3339]"
                     }`}
                   >
-                    {tab.label}
+                    {galleryTab === tab.key && (
+                      <motion.span
+                        layoutId="t13-gallery-active-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#DC9FAE] shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 ))}
               </div>
@@ -1365,14 +1468,17 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <Gift className="size-4 text-[#D494A3]" />
               <span>HỘP MỪNG CƯỚI</span>
             </h3>
-            <button
+            <motion.button
               type="button"
               onClick={onOpenGift}
               aria-label="Mở hộp mừng cưới VietQR"
-              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer touch-manipulation"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              whileTap={{ scale: 0.94 }}
+              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 transition-transform duration-200 cursor-pointer touch-manipulation"
             >
               <Gift className="size-12 stroke-[1.75]" />
-            </button>
+            </motion.button>
             <p className="text-[11px] text-[#967880]">Bấm vào hộp quà để xem thông tin mừng cưới</p>
           </div>
         </motion.section>

@@ -439,10 +439,18 @@ export function resolveEffectiveAlbum3DConfig(
     ? DEMO_ALBUM_3D_PAGES
     : [];
 
+  const groomInitial = (groomName.trim().split(/\s+/).pop()?.[0] || "C").toUpperCase();
+  const brideInitial = (brideName.trim().split(/\s+/).pop()?.[0] || "D").toUpperCase();
+  const dynamicFrontTitle = `${groomName.toUpperCase()} & ${brideName.toUpperCase()}`;
+  const dynamicSubtitle = `OUR WEDDING PHOTOBOOK • ${weddingDate.slice(-4) || "2026"}`;
+
   const baseFrontCover = rawAlbum?.frontCover || currentAlbum.frontCover || DEFAULT_ALBUM_FRONT_COVER;
   const resolvedFrontCover: AlbumFrontCoverConfig = {
     ...DEFAULT_ALBUM_FRONT_COVER,
     ...baseFrontCover,
+    title: rawAlbum?.frontCover?.title || rawAlbum?.coverTitle || dynamicFrontTitle,
+    subtitle: rawAlbum?.frontCover?.subtitle || rawAlbum?.coverSubtitle || dynamicSubtitle,
+    monogram: rawAlbum?.frontCover?.monogram || `${groomInitial} & ${brideInitial}`,
     photoUrl: baseFrontCover.photoUrl || (effectivePages.length > 0 ? effectivePages[0].url : ""),
   };
 

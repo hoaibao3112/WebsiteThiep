@@ -142,14 +142,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   let venueName = "";
 
   if (card.cardCategory === "WEDDING") {
-    groomName = (categoryData.groom as Record<string, string>)?.fullName || "";
-    brideName = (categoryData.bride as Record<string, string>)?.fullName || "";
+    groomName = (categoryData.groom as Record<string, string>)?.shortName || (categoryData.groom as Record<string, string>)?.fullName || "";
+    brideName = (categoryData.bride as Record<string, string>)?.shortName || (categoryData.bride as Record<string, string>)?.fullName || "";
     const mainEvent = card.events?.[0];
     venueName = mainEvent?.venueName || "";
     eventDateStr = mainEvent?.eventDate
       ? new Date(mainEvent.eventDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })
       : "";
-    title = `Thiệp Cưới ${groomName} & ${brideName}${eventDateStr ? ` — ${eventDateStr}` : ""}`;
+    title = `Thiệp Cưới ${groomName} & ${brideName}`;
     description = `Kính mời bạn đến chung vui lễ thành hôn của ${groomName} và ${brideName}${eventDateStr ? ` vào ngày ${eventDateStr}` : ""}. ${description}`;
   } else if (card.cardCategory === "BIRTHDAY") {
     const celebrantName = (categoryData.celebrantName as string) || "";
