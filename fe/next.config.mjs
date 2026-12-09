@@ -36,6 +36,16 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    // Link cũ bị tạo nhầm bằng mật khẩu "damcuoi" làm slug -> chuyển sang thiệp thật (giữ nguyên ?moi=...)
+    return [
+      {
+        source: "/thiep/damcuoi",
+        destination: "/thiep/thiep-549194",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     const backendOrigin =
       process.env.BACKEND_ORIGIN ||
