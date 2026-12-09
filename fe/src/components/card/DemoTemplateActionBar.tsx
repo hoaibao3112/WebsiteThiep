@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sparkles, LayoutGrid, X } from "lucide-react";
+import { Sparkles, LayoutGrid, X, Link2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 interface DemoTemplateActionBarProps {
@@ -48,6 +48,8 @@ export function DemoTemplateActionBar({
   // 1. Kiểm tra query params: nếu là chế độ gửi cho khách / người thân thì ẩn hoàn toàn
   const isInviteMode = Boolean(
     searchParams?.get("g") ||
+    searchParams?.get("guest") ||
+    searchParams?.get("to") ||
     searchParams?.get("invite") === "1" ||
     searchParams?.get("invite") === "true" ||
     searchParams?.get("share") === "1" ||
@@ -108,6 +110,15 @@ export function DemoTemplateActionBar({
             Ưng ý? Bấm để sửa theo phong cách của bạn!
           </p>
         </div>
+
+        {/* ── CTA: Tạo Link Mời ── */}
+        <Link
+          href={`/tao-link-moi?slug=${encodeURIComponent(templateSlug)}`}
+          className="shrink-0 flex items-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 active:scale-95 transition-all shadow-2xs cursor-pointer"
+        >
+          <Link2 className="w-3.5 h-3.5 text-rose-500" />
+          <span>Tạo Link Mời</span>
+        </Link>
 
         {/* ── CTA: Xem Mẫu Khác ── */}
         <Link

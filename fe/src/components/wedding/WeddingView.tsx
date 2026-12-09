@@ -66,6 +66,7 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const g = params.get("g");
+      const queryGuest = (params.get("guest") || params.get("to") || "").trim().slice(0, 100);
       if (g) {
         setHasGuestQuery(true);
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://websitethiep.onrender.com/api";
@@ -78,6 +79,9 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
             }
           })
           .catch(() => {});
+      } else if (queryGuest) {
+        setHasGuestQuery(true);
+        setResolvedGuestName(queryGuest);
       }
     }
   }, [guestName, card.slug]);

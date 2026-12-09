@@ -407,6 +407,12 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
 
   // Inline RSVP state (khớp chính xác enum Backend RsvpSubmitSchema)
   const [rsvpName, setRsvpName] = useState(guestName || "");
+
+  useEffect(() => {
+    if (guestName) {
+      setRsvpName((prev) => prev || guestName);
+    }
+  }, [guestName]);
   const [rsvpPhone, setRsvpPhone] = useState("");
   const [rsvpSide, setRsvpSide] = useState<"GROOM_SIDE" | "BRIDE_SIDE" | "MUTUAL">("MUTUAL");
   const [rsvpStatus, setRsvpStatus] = useState<"ATTENDING" | "DECLINED">("ATTENDING");

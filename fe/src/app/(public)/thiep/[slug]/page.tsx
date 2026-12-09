@@ -15,6 +15,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
     g?: string;
+    guest?: string;
+    to?: string;
     invite?: string;
     share?: string;
     mode?: string;
@@ -104,8 +106,9 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const { slug } = await params;
   const resolvedSearchParams = await searchParams;
   const guestCode = resolvedSearchParams?.g;
+  const queryGuestName = (resolvedSearchParams?.guest || resolvedSearchParams?.to || "").trim().slice(0, 100);
   const isLiveDisplay = resolvedSearchParams?.mode === "live-display";
-  const hasGuest = Boolean(guestCode);
+  const hasGuest = Boolean(guestCode || queryGuestName);
 
   const data = await getCardData(slug, guestCode);
   const appUrl = getAppUrl();
@@ -156,6 +159,11 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   if (guestInfo?.fullName) {
     const salutation = guestInfo.salutation ? `${guestInfo.salutation} ` : "";
     guestDisplayName = `${salutation}${guestInfo.fullName}`.trim();
+  } else if (queryGuestName) {
+    guestDisplayName = queryGuestName;
+  }
+
+  if (guestDisplayName) {
     if (card.cardCategory === "WEDDING") {
       title = `💌 Kính mời ${guestDisplayName} — Lễ Thành Hôn ${groomName} & ${brideName}`;
       description = `${guestDisplayName} ơi, sự hiện diện của bạn là niềm vinh hạnh to lớn của chúng mình. Bấm để xem thiệp cưới và xác nhận tham dự nhé! 🌸`;
@@ -201,7 +209,11 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 
   // robots: noindex chỉ ảnh hưởng Google Search Index, KHÔNG ảnh hưởng Zalo/FB OG crawler
   const shouldNoIndex = hasGuest || isLiveDisplay;
-  const canonicalUrl = guestCode ? `${appUrl}/thiep/${slug}?g=${guestCode}` : `${appUrl}/thiep/${slug}`;
+  const canonicalUrl = guestCode
+    ? `${appUrl}/thiep/${slug}?g=${guestCode}`
+    : queryGuestName
+      ? `${appUrl}/thiep/${slug}?guest=${encodeURIComponent(queryGuestName)}`
+      : `${appUrl}/thiep/${slug}`;
 
   return {
     referrer: "no-referrer",
@@ -244,8 +256,10 @@ export default async function CardPublicPage({ params, searchParams }: PageProps
   const { slug } = await params;
   const searchParamsResolved = await searchParams;
   const guestCode = searchParamsResolved.g;
+  const queryGuestName = (searchParamsResolved.guest || searchParamsResolved.to || "").trim().slice(0, 100);
   const isInviteMode = Boolean(
     guestCode ||
+    queryGuestName ||
     searchParamsResolved.invite === "1" ||
     searchParamsResolved.invite === "true" ||
     searchParamsResolved.share === "1" ||
@@ -260,7 +274,9 @@ export default async function CardPublicPage({ params, searchParams }: PageProps
   }
 
   const card: CardDetail = result.card;
-  const guestName = result.guestInfo ? `${result.guestInfo.salutation || ""} ${result.guestInfo.fullName}`.trim() : undefined;
+  const guestName = result.guestInfo
+    ? `${result.guestInfo.salutation || ""} ${result.guestInfo.fullName}`.trim()
+    : queryGuestName || undefined;
   const guestPhone = result.guestInfo?.phone;
 
   // Truyền templateSlug ưu tiên từ card.template?.slug hoặc chính slug URL
