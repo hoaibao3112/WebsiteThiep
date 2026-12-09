@@ -85,7 +85,7 @@ export function GuestRsvpPanel({ slug }: GuestRsvpPanelProps) {
 
   const load = useCallback(async () => {
     if (!slug) {
-      setError("Chưa cấu hình slug thiệp (NEXT_PUBLIC_T13_CARD_SLUG).");
+      setError("Chưa có slug thiệp.");
       return;
     }
     const requestId = ++requestRef.current;

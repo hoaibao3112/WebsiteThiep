@@ -25,13 +25,9 @@ const ACCESS_PASSWORD = "damcuoi";
 const SESSION_UNLOCK_KEY = "t13_guest_link_unlocked_v1";
 const SAVED_GUESTS_KEY = "t13_guest_link_items_v1";
 // Slug thiệp thật của Nguyễn Thái & Vũ Lành (template wedding-gold-cream-luxury) trong DB.
+// Cố định trong code, KHÔNG đọc từ biến môi trường để tránh cấu hình sai trên Vercel.
 // Lưu ý: "damcuoi" chỉ là MẬT KHẨU mở form, KHÔNG phải slug thiệp -> gọi API sẽ 404.
-const FALLBACK_CARD_SLUG = "thiep-549194";
-const ENV_CARD_SLUG = process.env.NEXT_PUBLIC_T13_CARD_SLUG?.trim() ?? "";
-const DEFAULT_CARD_SLUG =
-  ENV_CARD_SLUG && ENV_CARD_SLUG.toLowerCase() !== ACCESS_PASSWORD
-    ? ENV_CARD_SLUG
-    : FALLBACK_CARD_SLUG;
+const DEFAULT_CARD_SLUG = "thiep-549194";
 
 const SALUTATION_PRESETS = [
   "",
@@ -332,7 +328,7 @@ export function GuestLinkGeneratorClient() {
               ) : (
                 <>              {!cleanSlug && (
                 <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">
-                  Chưa có slug thiệp nên chưa thể tạo link. Hãy nhập slug ở phần cấu hình bên dưới, hoặc đặt biến môi trường NEXT_PUBLIC_T13_CARD_SLUG.
+                  Chưa có slug thiệp nên chưa thể tạo link. Hãy nhập slug ở phần cấu hình bên dưới,.
                 </div>
               )}
               {/* Card nhập thông tin khách mời */}
