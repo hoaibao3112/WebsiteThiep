@@ -46,6 +46,7 @@ describe("Template13GoldCreamLuxury Suite", () => {
     expect(mapLinks).toHaveLength(2);
     expect(mapLinks[0]).toHaveAttribute("href", "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz");
     expect(mapLinks[1]).toHaveAttribute("href", "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz");
+    expect(demoCard.photos.length).toBe(83);
   });
 
   it("filters photo gallery by Studio and Outdoor tabs and opens photo on click", () => {

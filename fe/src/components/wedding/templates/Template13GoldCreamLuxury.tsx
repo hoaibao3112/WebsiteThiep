@@ -384,6 +384,13 @@ interface GalleryPhotoTileProps {
 
 const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, index, onSelect }) => {
   const [loaded, setLoaded] = useState(false);
+  const imgRef = React.useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [url]);
 
   return (
     <button
@@ -399,6 +406,7 @@ const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, inde
         />
       )}
       <img
+        ref={imgRef}
         src={optimizeGalleryThumb(url, 560)}
         alt={caption || `Ảnh cưới ${index + 1}`}
         onLoad={() => setLoaded(true)}
@@ -1160,13 +1168,22 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               </div>
 
               {filteredPhotos.length > visiblePhotoCount && (
-                <button
-                  type="button"
-                  onClick={() => setVisiblePhotoCount((c) => c + GALLERY_BATCH_SIZE)}
-                  className="w-full py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer"
-                >
-                  Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisiblePhotoCount((c) => c + 24)}
+                    className="flex-1 py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer touch-manipulation"
+                  >
+                    Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisiblePhotoCount(filteredPhotos.length)}
+                    className="px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-white hover:bg-[#FDF4F6] text-[#B67283] text-xs font-bold transition cursor-pointer touch-manipulation shrink-0"
+                  >
+                    Xem tất cả ({filteredPhotos.length})
+                  </button>
+                </div>
               )}
             </div>
           </motion.section>
