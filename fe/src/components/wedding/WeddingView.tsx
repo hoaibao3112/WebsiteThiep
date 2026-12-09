@@ -112,7 +112,8 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
   const activeGuestName = resolvedGuestName || guestName;
   const envelopeConfig = (data.envelopeConfig || (card.categoryData as any)?.envelopeConfig) as import("@/types/card.types").EnvelopeConfig | undefined;
   const isCoverOpeningExplicitlyDisabled = envelopeConfig?.enabled === false && (!card.openingEffect || card.openingEffect === "NONE");
-  const hasOpeningEffect = card.openingEffect && card.openingEffect !== "NONE";
+  const hasOpeningEffect = Boolean(card.openingEffect && card.openingEffect !== "NONE");
+  const isOpeningEffectUnset = !card.openingEffect;
   const shouldShowOpening =
     !isPreview &&
     !opened &&
@@ -120,10 +121,9 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
     (
       hasOpeningEffect ||
       envelopeConfig?.enabled === true ||
-      isDemoCard ||
       Boolean(activeGuestName) ||
       hasGuestQuery ||
-      Boolean(effectiveSlug)
+      (isOpeningEffectUnset && (isDemoCard || Boolean(effectiveSlug)))
     );
 
   const SCRIPT_FONTS = new Set(["Great Vibes", "Alex Brush", "Dancing Script", "Aquarelle"]);
@@ -153,7 +153,7 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
       {/* 1. MÀN HÌNH BÌA MỞ THIỆP CƯỚI CAO CẤP CÓ ÂM THANH & CHUYỂN ĐỘNG (ĐA DẠNG 5 HIỆU ỨNG TƯƠNG TÁC) */}
       {shouldShowOpening && (
         <UniversalOpeningEffect
-          effect={card.openingEffect || (envelopeConfig?.enabled ? "WAX_SEAL" : "WAX_SEAL")}
+          effect={hasOpeningEffect ? card.openingEffect : "WAX_SEAL"}
           templateSlug={effectiveSlug}
           envelopeConfig={envelopeConfig}
           weddingData={data}
