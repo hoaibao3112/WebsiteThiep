@@ -71,7 +71,7 @@ const DEMO_WISHES: Array<{ id?: string; senderName: string; content: string; emo
 const WISH_EMOJIS = ["💍", "🥂", "❤️", "✨", "🕊️", "💐", "🎉"];
 
 const HERO_ARCH_MAX_SLIDES = 14;
-const GALLERY_BATCH_SIZE = 12;
+const GALLERY_BATCH_SIZE = 16;
 const MOBILE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const SECTION_VIEWPORT = { once: true, amount: 0.08 as const };
 const preloadedUrlSet = new Set<string>();
@@ -631,6 +631,27 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     if (list.length > 0) return list;
     if (!usePlaceholders) return [];
     return [
+      { id: "p61", url: "/images/demo/templates/t13-gold-cream/photo-61.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p62", url: "/images/demo/templates/t13-gold-cream/photo-62.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p63", url: "/images/demo/templates/t13-gold-cream/photo-63.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p64", url: "/images/demo/templates/t13-gold-cream/photo-64.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p65", url: "/images/demo/templates/t13-gold-cream/photo-65.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p66", url: "/images/demo/templates/t13-gold-cream/photo-66.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p67", url: "/images/demo/templates/t13-gold-cream/photo-67.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p68", url: "/images/demo/templates/t13-gold-cream/photo-68.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p69", url: "/images/demo/templates/t13-gold-cream/photo-69.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p70", url: "/images/demo/templates/t13-gold-cream/photo-70.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p71", url: "/images/demo/templates/t13-gold-cream/photo-71.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p72", url: "/images/demo/templates/t13-gold-cream/photo-72.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p73", url: "/images/demo/templates/t13-gold-cream/photo-73.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p74", url: "/images/demo/templates/t13-gold-cream/photo-74.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p75", url: "/images/demo/templates/t13-gold-cream/photo-75.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p76", url: "/images/demo/templates/t13-gold-cream/photo-76.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p77", url: "/images/demo/templates/t13-gold-cream/photo-77.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p78", url: "/images/demo/templates/t13-gold-cream/photo-78.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p79", url: "/images/demo/templates/t13-gold-cream/photo-79.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p80", url: "/images/demo/templates/t13-gold-cream/photo-80.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
+      { id: "p81", url: "/images/demo/templates/t13-gold-cream/photo-81.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
       { id: "d1", url: "/images/demo/templates/t13-gold-cream/photo-25.webp", caption: "Nguyễn Thái & Vũ Lành — Khoảnh khắc ngọt ngào", category: "STUDIO" as const },
       { id: "d2", url: "/images/demo/templates/t13-gold-cream/photo-24.webp", caption: "Nụ cười hạnh phúc", category: "STUDIO" as const },
       { id: "d3", url: "/images/demo/templates/t13-gold-cream/photo-20.webp", caption: "Cô dâu Vũ Thị Lành", category: "STUDIO" as const },
@@ -1346,24 +1367,6 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 ))}
               </div>
 
-              {filteredPhotos.length > visiblePhotoCount && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setVisiblePhotoCount((c) => c + 24)}
-                    className="flex-1 py-2.5 rounded-xl border border-[#F2DCE3] bg-[#FDF4F6] hover:bg-[#F8E6EC] text-[#A36172] text-xs font-bold transition cursor-pointer touch-manipulation"
-                  >
-                    Xem thêm ảnh (còn {filteredPhotos.length - visiblePhotoCount} ảnh)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVisiblePhotoCount(filteredPhotos.length)}
-                    className="px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-white hover:bg-[#FDF4F6] text-[#B67283] text-xs font-bold transition cursor-pointer touch-manipulation shrink-0"
-                  >
-                    Xem tất cả ({filteredPhotos.length})
-                  </button>
-                </div>
-              )}
             </div>
           </motion.section>
 
@@ -1660,6 +1663,34 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
           </form>
         </motion.section>
 
+        {allPhotos.length > 0 && (
+          <motion.section
+            id="t13-album"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.04 }}
+            transition={{ duration: 0.5, ease: MOBILE_EASE }}
+            className="px-5 pb-6"
+          >
+            <div className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm space-y-4">
+              <h3 className="text-sm font-serif font-bold tracking-[0.14em] text-[#B67283] uppercase flex items-center justify-center gap-2">
+                <Camera className="size-4 text-[#D494A3]" />
+                <span>ALBUM ẢNH CƯỚI</span>
+              </h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                {allPhotos.map((photo, idx) => (
+                  <GalleryPhotoTile
+                    key={`album-${photo.id || photo.url}-${idx}`}
+                    url={photo.url}
+                    caption={photo.caption}
+                    index={idx}
+                    onSelect={onSelectPhoto}
+                  />
+                ))}
+              </div>
+            </div>
+          </motion.section>
+        )}
         <footer className="px-5 pb-6 text-center text-[11px] text-[#967880]">
           Trân trọng cảm ơn sự hiện diện của quý khách · {groomShort} &amp; {brideShort}
         </footer>
