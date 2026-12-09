@@ -23,7 +23,7 @@ import { AnimatePresence, motion } from "framer-motion";
 const ACCESS_PASSWORD = "damcuoi";
 const SESSION_UNLOCK_KEY = "t13_guest_link_unlocked_v1";
 const SAVED_GUESTS_KEY = "t13_guest_link_items_v1";
-const DEFAULT_CARD_SLUG = "wedding-gold-cream-luxury";
+const DEFAULT_CARD_SLUG = process.env.NEXT_PUBLIC_T13_CARD_SLUG?.trim() ?? "";
 
 const SALUTATION_PRESETS = [
   "",
@@ -131,6 +131,7 @@ export function GuestLinkGeneratorClient() {
 
   const handleAddSingle = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!cleanSlug) return;
     const rawName = singleName.trim();
     if (!rawName) return;
     const fullGuestName = salutation ? `${salutation} ${rawName}`.trim() : rawName;
@@ -144,8 +145,11 @@ export function GuestLinkGeneratorClient() {
     setSingleName("");
   };
 
+  const withSalutation = (name: string) => (salutation ? `${salutation} ${name}`.trim() : name);
+
   const handleAddBulk = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!cleanSlug) return;
     const lines = bulkText
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -156,8 +160,8 @@ export function GuestLinkGeneratorClient() {
     const now = Date.now();
     const newItems: GeneratedGuestLink[] = lines.map((line, idx) => ({
       id: `g-${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-      name: line,
-      url: buildGuestUrl(line),
+      name: withSalutation(line),
+      url: buildGuestUrl(withSalutation(line)),
       createdAt: now + idx,
     }));
 

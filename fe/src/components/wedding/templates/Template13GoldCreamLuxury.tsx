@@ -527,18 +527,18 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     { id: "w-demo-2", senderName: "Hội bạn thân Bắc Ninh", content: "Chúc mừng Nguyễn Thái & Vũ Lành viên mãn trọn đời!", emoji: "💍" },
   ]);
 
-  const groomFull = data.groom?.fullName || "Nguyễn Văn Thái";
-  const groomShort = data.groom?.shortName || "Nguyễn Thái";
-  const brideFull = data.bride?.fullName || "Vũ Thị Lành";
-  const brideShort = data.bride?.shortName || "Vũ Lành";
+  const groomFull = data.groom?.fullName || "Chú rể";
+  const groomShort = data.groom?.shortName || "Chú rể";
+  const brideFull = data.bride?.fullName || "Cô dâu";
+  const brideShort = data.bride?.shortName || "Cô dâu";
 
-  const groomFather = data.groom?.parents?.fatherName || "Ông: Nguyễn Văn Bình";
-  const groomMother = data.groom?.parents?.motherName || "Bà: Nguyễn Thị Hải";
-  const groomAddress = data.groom?.parents?.address || data.groom?.address || "Phường Bắc Giang, Thành phố Bắc Ninh";
+  const groomFather = data.groom?.parents?.fatherName || "Đang cập nhật";
+  const groomMother = data.groom?.parents?.motherName || "Đang cập nhật";
+  const groomAddress = data.groom?.parents?.address || data.groom?.address || "Đang cập nhật";
 
-  const brideFather = data.bride?.parents?.fatherName || "Ông: Vũ Trí Thăng";
-  const brideMother = data.bride?.parents?.motherName || "Bà: Nguyễn Thị Vân";
-  const brideAddress = data.bride?.parents?.address || data.bride?.address || "Xã Đồng Việt, Thành phố Bắc Ninh";
+  const brideFather = data.bride?.parents?.fatherName || "Đang cập nhật";
+  const brideMother = data.bride?.parents?.motherName || "Đang cập nhật";
+  const brideAddress = data.bride?.parents?.address || data.bride?.address || "Đang cập nhật";
 
   const announcementLabel =
     data.ceremonyAnnouncementType === "VU_QUY"
@@ -743,7 +743,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   const timelineItems =
     data.timelineEvents && data.timelineEvents.length > 0
       ? data.timelineEvents.map((t) => ({ time: t.time, date: "", title: t.title, desc: "" }))
-      : DEFAULT_TIMELINE;
+      : [];
 
   const bridePartyEvent = events.find((ev) => ev.eventName?.toLowerCase().includes("nhà gái") || ev.eventName?.toLowerCase().includes("vu quy"));
   const groomPartyEvent = events.find((ev) => ev.eventName?.toLowerCase().includes("nhà trai") || ev.eventName?.toLowerCase().includes("thành hôn") || ev.eventName?.toLowerCase().includes("rùa vàng"));
@@ -1071,7 +1071,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
                 <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
                   <Calendar className="size-3 text-[#D494A3]" />
-                  {bridePartyEvent?.eventDate ? new Date(bridePartyEvent.eventDate).toLocaleDateString("vi-VN") : "19/12/2026"}
+                  {bridePartyEvent?.eventDate ? new Date(bridePartyEvent.eventDate).toLocaleDateString("vi-VN") : "Đang cập nhật"}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
                   <Clock className="size-3 text-[#D494A3]" />
@@ -1091,11 +1091,11 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   {bridePartyEvent?.venueName || "TƯ GIA NHÀ GÁI"}
                 </p>
                 <p className="text-xs text-[#664B52]">
-                  {bridePartyEvent?.address || `Thôn Đồng Phúc, ${brideAddress}`}
+                  {bridePartyEvent?.address || brideAddress}
                 </p>
               </div>
               <a
-                href={bridePartyEvent?.mapUrl || "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz"}
+                href={bridePartyEvent?.mapUrl || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
@@ -1120,7 +1120,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
                 <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
                   <Calendar className="size-3 text-[#D494A3]" />
-                  {groomPartyEvent?.eventDate ? new Date(groomPartyEvent.eventDate).toLocaleDateString("vi-VN") : "20/12/2026"}
+                  {groomPartyEvent?.eventDate ? new Date(groomPartyEvent.eventDate).toLocaleDateString("vi-VN") : "Đang cập nhật"}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
                   <Clock className="size-3 text-[#D494A3]" />
@@ -1137,14 +1137,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               </div>
               <div className="pt-2 border-t border-[#FDF5F7] space-y-1">
                 <p className="text-[10px] font-bold tracking-widest text-[#967880] uppercase">
-                  {groomPartyEvent?.venueName || "NHÀ HÀNG RÙA VÀNG"}
+                  {groomPartyEvent?.venueName || "Đang cập nhật"}
                 </p>
                 <p className="text-xs text-[#664B52]">
                   {groomPartyEvent?.address || `Số 3, Đường Hùng Vương 1, ${groomAddress}`}
                 </p>
               </div>
               <a
-                href={groomPartyEvent?.mapUrl || "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz"}
+                href={groomPartyEvent?.mapUrl || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
@@ -1403,8 +1403,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#EFE0E5] bg-[#FFFFFF] text-xs focus:outline-none focus:ring-2 focus:ring-[#DC9FAE]"
               >
                 <option value="Cả Hai Buổi Tiệc">Cả Hai Buổi Tiệc</option>
-                <option value="Tiệc Cưới Nhà Trai (Nhà hàng Rùa Vàng)">Tiệc Cưới Nhà Trai (Nhà hàng Rùa Vàng)</option>
-                <option value="Tiệc Cưới Nhà Gái (Tư gia Thôn Đồng Phúc)">Tiệc Cưới Nhà Gái (Tư gia Thôn Đồng Phúc)</option>
+                <option value="Tiệc Cưới Nhà Trai">Tiệc Cưới Nhà Trai</option>
+                <option value="Tiệc Cưới Nhà Gái">Tiệc Cưới Nhà Gái</option>
               </select>
             </div>
 
