@@ -309,9 +309,10 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
           );
         })()}
 
-        {/* 4.2 BỨC TƯỜNG ẢNH KỶ NIỆM & PHOTOBOOTH KHÁCH MỜI: Chỉ hiển thị cho thiệp cưới thật do tài khoản người dùng tạo, KHÔNG hiển thị trên thiệp mẫu demo hoặc preview */}
+        {/* 4.2 BỨC TƯỜNG ẢNH KỶ NIỆM & PHOTOBOOTH KHÁCH MỜI: Chỉ hiển thị khi thiệp bật enablePhotoWall (và không phải demo/preview) */}
         {(() => {
-          if (isPreview || isDemoCard) return null;
+          const enablePhotoWall = Boolean((data as unknown as Record<string, unknown> | undefined)?.enablePhotoWall);
+          if (isPreview || isDemoCard || !enablePhotoWall) return null;
 
           return (
             <PhotoWallSection
