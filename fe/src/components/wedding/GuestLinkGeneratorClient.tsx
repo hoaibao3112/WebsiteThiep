@@ -21,13 +21,12 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { GuestRsvpPanel } from "@/components/wedding/GuestRsvpPanel";
 import { GuestAlbumPanel } from "@/components/wedding/GuestAlbumPanel";
+import { fetchAlbum } from "@/lib/album-photo-api";
 
-const ACCESS_PASSWORD = "damcuoi";
-const SESSION_UNLOCK_KEY = "t13_guest_link_unlocked_v1";
+const SESSION_ACCESS_CODE_KEY = "t13_guest_link_code_v2";
 const SAVED_GUESTS_KEY = "t13_guest_link_items_v1";
 // Slug thiệp thật của Nguyễn Thái & Vũ Lành (template wedding-gold-cream-luxury) trong DB.
 // Cố định trong code, KHÔNG đọc từ biến môi trường để tránh cấu hình sai trên Vercel.
-// Lưu ý: "damcuoi" chỉ là MẬT KHẨU mở form, KHÔNG phải slug thiệp -> gọi API sẽ 404.
 const DEFAULT_CARD_SLUG = "thiep-549194";
 
 const SALUTATION_PRESETS = [
@@ -52,7 +51,9 @@ interface GeneratedGuestLink {
 
 export function GuestLinkGeneratorClient() {
   const [hydrated, setHydrated] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [accessCode, setAccessCode] = useState("");
+  const [checkingCode, setCheckingCode] = useState(false);
+  const unlocked = Boolean(accessCode);
   const [passwordInput, setPasswordInput] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
@@ -78,8 +79,9 @@ export function GuestLinkGeneratorClient() {
     setHydrated(true);
     if (typeof window !== "undefined") {
       setOrigin(window.location.origin);
-      if (window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1") {
-        setUnlocked(true);
+      const savedCode = window.sessionStorage.getItem(SESSION_ACCESS_CODE_KEY);
+      if (savedCode) {
+        setAccessCode(savedCode);
       }
       try {
         const raw = window.localStorage.getItem(SAVED_GUESTS_KEY);
@@ -114,24 +116,41 @@ export function GuestLinkGeneratorClient() {
     return `${origin}/thiep/${cleanSlug}?moi=${encodeURIComponent(cleanName)}`;
   };
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput.trim().toLowerCase() === ACCESS_PASSWORD) {
-      setUnlocked(true);
-      setPasswordError("");
+    const candidate = passwordInput.trim().toLowerCase();
+    if (!candidate || checkingCode) {
+      if (!candidate) setPasswordError("Vui lòng nhập mã truy cập.");
+      return;
+    }
+
+    setCheckingCode(true);
+    setPasswordError("");
+    const res = await fetchAlbum(cleanSlug, candidate);
+    setCheckingCode(false);
+
+    if (res.success) {
+      setAccessCode(candidate);
       setPasswordInput("");
       if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+        window.sessionStorage.setItem(SESSION_ACCESS_CODE_KEY, candidate);
       }
+      return;
+    }
+
+    if (res.status === 429) {
+      setPasswordError("Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút!");
+    } else if (res.status === 404) {
+      setPasswordError("Không tìm thấy thiệp theo slug này.");
     } else {
-      setPasswordError("Mật khẩu chưa đúng. Vui lòng thử lại!");
+      setPasswordError("Mã truy cập chưa đúng. Vui lòng thử lại!");
     }
   };
 
   const handleLock = () => {
-    setUnlocked(false);
+    setAccessCode("");
     if (typeof window !== "undefined") {
-      window.sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      window.sessionStorage.removeItem(SESSION_ACCESS_CODE_KEY);
     }
   };
 
@@ -325,9 +344,9 @@ export function GuestLinkGeneratorClient() {
                 ))}
               </div>
               {activeTab === "rsvp" ? (
-                <GuestRsvpPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
+                <GuestRsvpPanel slug={cleanSlug} accessCode={accessCode} />
               ) : activeTab === "album" ? (
-                <GuestAlbumPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
+                <GuestAlbumPanel slug={cleanSlug} accessCode={accessCode} />
               ) : (
                 <>              {!cleanSlug && (
                 <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">
