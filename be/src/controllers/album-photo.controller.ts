@@ -68,4 +68,15 @@ export class AlbumPhotoController {
       next(error);
     }
   }
+
+  /** PUT /cards/by-slug/:slug/album/sections */
+  static async updateSections(req: Request, res: Response, next: NextFunction) {
+    try {
+      const album = await AlbumPhotoService.updateSections(parseSlug(req), req.body);
+      res.setHeader("Cache-Control", "no-store");
+      res.status(200).json({ success: true, message: "Đã cập nhật ảnh theo mục", data: album });
+    } catch (error: unknown) {
+      next(error);
+    }
+  }
 }

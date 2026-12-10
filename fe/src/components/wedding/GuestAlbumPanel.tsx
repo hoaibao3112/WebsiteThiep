@@ -1,16 +1,27 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, Images, Loader2, RefreshCw, Star, Trash2, X } from "lucide-react";
+import { Check, ImagePlus, Images, Loader2, Plus, RefreshCw, RotateCcw, Star, Trash2, X } from "lucide-react";
 import {
   type AlbumPhoto,
   type AlbumState,
   deleteAlbumPhoto,
   fetchAlbum,
   prepareFileForUpload,
+  updateAlbumSections,
   uploadAlbumFile,
 } from "@/lib/album-photo-api";
 import { ALBUM_ACCEPT_ATTRIBUTE, describeSelection, selectFilesForAlbum } from "@/lib/album-photo-limits";
+import type { PhotoSectionKey } from "@/types/card.types";
+
+const SECTION_TABS: ReadonlyArray<{ key: "ALL" | PhotoSectionKey; label: string; shortLabel: string }> = [
+  { key: "ALL", label: "Tất cả kho ảnh", shortLabel: "Kho ảnh" },
+  { key: "heroArch", label: "Khung vòm", shortLabel: "Vòm" },
+  { key: "bride", label: "Cô Dâu", shortLabel: "Cô Dâu" },
+  { key: "groom", label: "Chú Rể", shortLabel: "Chú Rể" },
+  { key: "gallery", label: "Kỷ Niệm", shortLabel: "Kỷ Niệm" },
+  { key: "album", label: "Album Cưới", shortLabel: "Album" },
+];
 
 interface GuestAlbumPanelProps {
   slug: string;
@@ -41,9 +52,13 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
   const [notice, setNotice] = useState<{ kind: "success" | "warning" | "error"; text: string } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<AlbumPhoto | null>(null);
+  const [activeSection, setActiveSection] = useState<"ALL" | PhotoSectionKey>("ALL");
+  const [savingSection, setSavingSection] = useState(false);
   const requestRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
+  const albumRef = useRef<AlbumState | null>(null);
+  albumRef.current = album;
 
   const load = useCallback(async () => {
     if (!slug) {
@@ -98,11 +113,12 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
   const remaining = Math.max(0, maxPhotos - usedSlots);
 
   const uploadOne = useCallback(
-    async (item: PendingUpload) => {
+    async (item: PendingUpload, targetSection: "ALL" | PhotoSectionKey) => {
       const prepared = await prepareFileForUpload(item.file);
       const controller = new AbortController();
       abortControllersRef.current.set(item.id, controller);
 
+      const prevIds = new Set((albumRef.current?.photos ?? []).map((p) => p.id));
       const outcome = await uploadAlbumFile(
         slug,
         accessCode,
@@ -116,7 +132,19 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
       abortControllersRef.current.delete(item.id);
 
       if (outcome.ok) {
-        setAlbum(outcome.data);
+        let nextAlbum: AlbumState = outcome.data;
+        if (targetSection !== "ALL") {
+          const addedIds = outcome.data.photos.filter((p) => !prevIds.has(p.id)).map((p) => p.id);
+          if (addedIds.length > 0) {
+            const currentSectionIds = outcome.data.sections?.[targetSection] ?? [];
+            const mergedIds = Array.from(new Set([...currentSectionIds, ...addedIds]));
+            const secRes = await updateAlbumSections(slug, accessCode, { [targetSection]: mergedIds });
+            if (secRes.success && secRes.data) {
+              nextAlbum = secRes.data;
+            }
+          }
+        }
+        setAlbum(nextAlbum);
         setPending((prev) => prev.filter((p) => p.id !== item.id));
         URL.revokeObjectURL(item.previewUrl);
       } else if (outcome.code !== "ABORTED") {
@@ -148,6 +176,7 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
       }));
 
       if (newItems.length > 0) {
+        const targetSection = activeSection;
         setPending((prev) => [...newItems, ...prev]);
         // Giới hạn tối đa 3 ảnh nén + upload đồng thời để tránh nghẽn mạng / tràn RAM mobile
         const CONCURRENCY = 3;
@@ -155,7 +184,7 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
         const runWorker = async () => {
           while (queue.length > 0) {
             const next = queue.shift();
-            if (next) await uploadOne(next);
+            if (next) await uploadOne(next, targetSection);
           }
         };
         const workerCount = Math.min(CONCURRENCY, queue.length);
@@ -164,15 +193,15 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
         }
       }
     },
-    [usedSlots, maxPhotos, uploadOne]
+    [usedSlots, maxPhotos, uploadOne, activeSection]
   );
 
   const retryItem = useCallback(
     (item: PendingUpload) => {
       setPending((prev) => prev.map((p) => (p.id === item.id ? { ...p, status: "uploading", progress: 0 } : p)));
-      void uploadOne(item);
+      void uploadOne(item, activeSection);
     },
-    [uploadOne]
+    [uploadOne, activeSection]
   );
 
   const removePendingItem = useCallback((item: PendingUpload) => {
@@ -196,6 +225,49 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
     },
     [slug, accessCode]
   );
+
+  const handleTogglePhotoInSection = useCallback(
+    async (photoId: string) => {
+      if (activeSection === "ALL" || !album || savingSection) return;
+      const prevSections = album.sections ?? {};
+      const currentList = prevSections[activeSection] ?? [];
+      const exists = currentList.includes(photoId);
+      const nextList = exists ? currentList.filter((id) => id !== photoId) : [...currentList, photoId];
+      const nextSections = { ...prevSections, [activeSection]: nextList };
+
+      setAlbum({ ...album, sections: nextSections });
+      setSavingSection(true);
+      const res = await updateAlbumSections(slug, accessCode, { [activeSection]: nextList });
+      setSavingSection(false);
+      if (res.success && res.data) {
+        setAlbum(res.data);
+      } else {
+        setAlbum({ ...album, sections: prevSections });
+        setNotice({ kind: "error", text: res.error || "Không thể lưu phân mục ảnh. Vui lòng thử lại." });
+      }
+    },
+    [activeSection, album, savingSection, slug, accessCode]
+  );
+
+  const handleClearActiveSection = useCallback(async () => {
+    if (activeSection === "ALL" || !album || savingSection) return;
+    const prevSections = album.sections ?? {};
+    setAlbum({ ...album, sections: { ...prevSections, [activeSection]: [] } });
+    setSavingSection(true);
+    const res = await updateAlbumSections(slug, accessCode, { [activeSection]: [] });
+    setSavingSection(false);
+    if (res.success && res.data) {
+      setAlbum(res.data);
+    } else {
+      setAlbum({ ...album, sections: prevSections });
+      setNotice({ kind: "error", text: res.error || "Không thể đặt lại mục ảnh." });
+    }
+  }, [activeSection, album, savingSection, slug, accessCode]);
+
+  const activeSectionIds = useMemo(() => {
+    if (activeSection === "ALL") return new Set<string>();
+    return new Set(album?.sections?.[activeSection] ?? []);
+  }, [activeSection, album?.sections]);
 
   const onDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
@@ -228,6 +300,60 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
 
         {album && (
           <>
+            {/* Thanh chọn mục hiển thị trên thiệp */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {SECTION_TABS.map((tab) => {
+                  const isActive = activeSection === tab.key;
+                  const count =
+                    tab.key === "ALL" ? album.photos.length : (album.sections?.[tab.key]?.length ?? 0);
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveSection(tab.key)}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                        isActive
+                          ? "bg-[#A86274] text-white shadow-xs"
+                          : "bg-[#FDF4F6] text-[#755860] border border-[#F2DCE3] hover:bg-[#F9E6EB]"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {count > 0 && (
+                        <span
+                          className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                            isActive ? "bg-white/25 text-white" : "bg-white text-[#A36172]"
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {activeSection !== "ALL" && (
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#FFF9FA] border border-[#F2DCE3] px-3 py-2 text-[11px] text-[#664B52]">
+                  <span>
+                    {activeSectionIds.size > 0
+                      ? `Đã chọn ${activeSectionIds.size} ảnh cho mục này. Bấm nút ✓ / + ở góc ảnh để thêm hoặc bỏ.`
+                      : "Chưa chọn ảnh riêng (thiệp đang tự chia). Bấm + ở góc ảnh hoặc tải ảnh mới để gán vào mục này."}
+                  </span>
+                  {activeSectionIds.size > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void handleClearActiveSection()}
+                      disabled={savingSection}
+                      className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-[#EFC2CE] text-[#A36172] font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      <RotateCcw className="size-3" />
+                      <span>Bỏ chọn hết</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div
               onDragOver={(e) => e.preventDefault()}
               onDrop={onDrop}
@@ -311,27 +437,72 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
                   </div>
                 ))}
 
-                {album.photos.map((photo) => (
-                  <button
-                    type="button"
-                    key={photo.id}
-                    onClick={() => setLightboxPhoto(photo)}
-                    className="relative aspect-square rounded-2xl overflow-hidden bg-[#FDF4F6] border border-[#F2DCE3] group cursor-pointer"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photo.thumbUrl || photo.url}
-                      alt={photo.caption || "Ảnh album"}
-                      className="w-full h-full object-cover transition group-hover:scale-105"
-                      loading="lazy"
-                    />
-                    {photo.isCover && (
-                      <span className="absolute top-1.5 left-1.5 p-1 rounded-full bg-white/90 text-amber-500 shadow-xs">
-                        <Star className="size-3 fill-amber-400" />
-                      </span>
-                    )}
-                  </button>
-                ))}
+                {album.photos.map((photo) => {
+                  const inActiveSection = activeSection !== "ALL" && activeSectionIds.has(photo.id);
+                  const photoTags =
+                    activeSection === "ALL"
+                      ? SECTION_TABS.filter(
+                          (t): t is { key: PhotoSectionKey; label: string; shortLabel: string } =>
+                            t.key !== "ALL" && Boolean(album.sections?.[t.key]?.includes(photo.id))
+                        )
+                      : [];
+                  return (
+                    <div
+                      key={photo.id}
+                      className={`relative aspect-square rounded-2xl overflow-hidden bg-[#FDF4F6] border transition group ${
+                        inActiveSection
+                          ? "border-[#A86274] ring-2 ring-[#A86274]/40"
+                          : "border-[#F2DCE3]"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setLightboxPhoto(photo)}
+                        className="w-full h-full cursor-pointer block"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photo.thumbUrl || photo.url}
+                          alt={photo.caption || "Ảnh album"}
+                          className="w-full h-full object-cover transition group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </button>
+                      {photo.isCover && (
+                        <span className="pointer-events-none absolute top-1.5 left-1.5 p-1 rounded-full bg-white/90 text-amber-500 shadow-xs">
+                          <Star className="size-3 fill-amber-400" />
+                        </span>
+                      )}
+                      {activeSection !== "ALL" && (
+                        <button
+                          type="button"
+                          onClick={() => void handleTogglePhotoInSection(photo.id)}
+                          disabled={savingSection}
+                          aria-label={inActiveSection ? "Bỏ ảnh khỏi mục này" : "Thêm ảnh vào mục này"}
+                          className={`absolute top-1.5 right-1.5 size-7 rounded-full flex items-center justify-center shadow-sm transition cursor-pointer ${
+                            inActiveSection
+                              ? "bg-[#A86274] text-white"
+                              : "bg-white/95 text-[#4A3339] hover:bg-[#FDF4F6]"
+                          }`}
+                        >
+                          {inActiveSection ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
+                        </button>
+                      )}
+                      {activeSection === "ALL" && photoTags.length > 0 && (
+                        <div className="pointer-events-none absolute bottom-1.5 inset-x-1.5 flex flex-wrap gap-1">
+                          {photoTags.map((tag) => (
+                            <span
+                              key={tag.key}
+                              className="px-1.5 py-0.5 rounded-md bg-black/65 text-white text-[9px] font-bold leading-none"
+                            >
+                              {tag.shortLabel}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
 

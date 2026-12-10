@@ -17,6 +17,9 @@ export interface EventItem {
   note?: string;
 }
 
+export type PhotoSectionKey = "heroArch" | "bride" | "groom" | "gallery" | "album";
+export type PhotoSectionsConfig = Partial<Record<PhotoSectionKey, string[]>>;
+
 export interface PhotoItem {
   id?: string;
   url: string;
@@ -36,6 +39,7 @@ export interface WeddingDataPayload extends CanvasCategoryData {
   coverPhotoUrl?: string;
   isReverseOrder?: boolean;
   videoUrl?: string;
+  photoSections?: PhotoSectionsConfig;
   groom: {
     fullName: string;
     shortName?: string;

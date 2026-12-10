@@ -106,6 +106,7 @@ apiRouter.post(
   AlbumPhotoController.add
 );
 apiRouter.delete("/cards/by-slug/:slug/album/photos/:photoId", guestListAccessGuard, AlbumPhotoController.remove);
+apiRouter.put("/cards/by-slug/:slug/album/sections", guestListAccessGuard, AlbumPhotoController.updateSections);
 
 // Đọc cấu hình Album 3D theo slug (xem trước trong trang /gui-thiep, dùng chung mã truy cập)
 apiRouter.get("/cards/by-slug/:slug/album-3d", guestListAccessGuard, Album3DController.getConfigBySlug);

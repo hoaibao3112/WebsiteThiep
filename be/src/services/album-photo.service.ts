@@ -8,6 +8,9 @@ import {
   ALBUM_MAX_PHOTOS,
   AlbumUploadFilesMetaSchema,
   evaluateAlbumCapacity,
+  PHOTO_SECTION_KEYS,
+  type PhotoSectionsConfig,
+  PhotoSectionsUpdateSchema,
 } from "../schemas/album-photo.schema";
 
 const PHOTO_SELECT = {
@@ -36,6 +39,7 @@ export interface AlbumState {
   count: number;
   max: number;
   remaining: number;
+  sections: PhotoSectionsConfig;
 }
 
 export interface AlbumAddResult extends AlbumState {
@@ -57,12 +61,41 @@ function photoOrderBy(): Prisma.CardPhotoOrderByWithRelationInput[] {
   return [{ sortOrder: "asc" }, { createdAt: "asc" }];
 }
 
-function toAlbumState(photos: AlbumPhotoDto[]): AlbumState {
+function extractPhotoSections(categoryData: Prisma.JsonValue | undefined): PhotoSectionsConfig {
+  if (!isJsonObject(categoryData)) return {};
+  const raw = categoryData.photoSections;
+  if (!isJsonObject(raw)) return {};
+  const result: PhotoSectionsConfig = {};
+  for (const key of PHOTO_SECTION_KEYS) {
+    const list = raw[key];
+    if (Array.isArray(list)) {
+      result[key] = list.filter((item): item is string => typeof item === "string" && item.length > 0);
+    }
+  }
+  return result;
+}
+
+function sanitizeSectionsAgainstPhotos(
+  sections: PhotoSectionsConfig,
+  validPhotoIds: ReadonlySet<string>
+): PhotoSectionsConfig {
+  const cleaned: PhotoSectionsConfig = {};
+  for (const key of PHOTO_SECTION_KEYS) {
+    const list = sections[key];
+    if (list !== undefined) {
+      cleaned[key] = Array.from(new Set(list)).filter((id) => validPhotoIds.has(id));
+    }
+  }
+  return cleaned;
+}
+
+function toAlbumState(photos: AlbumPhotoDto[], sections: PhotoSectionsConfig = {}): AlbumState {
   return {
     photos,
     count: photos.length,
     max: ALBUM_MAX_PHOTOS,
     remaining: evaluateAlbumCapacity(photos.length, 0).remaining,
+    sections,
   };
 }
 
@@ -143,7 +176,7 @@ async function lockCardRow(tx: Prisma.TransactionClient, cardId: string): Promis
 async function persistPhotosSnapshot(
   tx: Prisma.TransactionClient,
   cardId: string
-): Promise<AlbumPhotoDto[]> {
+): Promise<{ photos: AlbumPhotoDto[]; sections: PhotoSectionsConfig }> {
   const photos = await tx.cardPhoto.findMany({
     where: { cardId },
     orderBy: photoOrderBy(),
@@ -153,16 +186,23 @@ async function persistPhotosSnapshot(
     where: { id: cardId },
     select: { categoryData: true },
   });
+  const validIds = new Set(photos.map((p) => p.id));
+  const currentSections = extractPhotoSections(card.categoryData);
+  const cleanedSections = sanitizeSectionsAgainstPhotos(currentSections, validIds);
   const withPhotos = buildCategoryDataWithPhotos(card.categoryData, photos);
   const withAlbum3D = buildCategoryDataWithAlbum3DPages(withPhotos as Prisma.JsonValue, photos);
+  const finalCategoryData: Prisma.InputJsonObject =
+    Object.keys(cleanedSections).length > 0
+      ? { ...withAlbum3D, photoSections: cleanedSections as Prisma.InputJsonObject }
+      : withAlbum3D;
   await tx.card.update({
     where: { id: cardId },
     data: {
-      categoryData: withAlbum3D,
+      categoryData: finalCategoryData,
       version: { increment: 1 },
     },
   });
-  return photos;
+  return { photos, sections: cleanedSections };
 }
 
 /** Xóa file trên storage. Không bao giờ throw: lỗi chỉ được ghi log (không lộ ra client). */
@@ -188,12 +228,20 @@ export class AlbumPhotoService {
 
   static async getAlbum(slug: string): Promise<AlbumState> {
     const card = await AlbumPhotoService.findCardOrThrow(slug);
-    const photos = await prisma.cardPhoto.findMany({
-      where: { cardId: card.id },
-      orderBy: photoOrderBy(),
-      select: PHOTO_SELECT,
-    });
-    return toAlbumState(photos);
+    const [photos, cardRow] = await Promise.all([
+      prisma.cardPhoto.findMany({
+        where: { cardId: card.id },
+        orderBy: photoOrderBy(),
+        select: PHOTO_SELECT,
+      }),
+      prisma.card.findUnique({
+        where: { id: card.id },
+        select: { categoryData: true },
+      }),
+    ]);
+    const validIds = new Set(photos.map((p) => p.id));
+    const sections = sanitizeSectionsAgainstPhotos(extractPhotoSections(cardRow?.categoryData), validIds);
+    return toAlbumState(photos, sections);
   }
 
   /**
@@ -223,7 +271,7 @@ export class AlbumPhotoService {
     const uploaded = await AlbumPhotoService.uploadAll(files, card.accountId, card.id);
 
     try {
-      const photos = await prisma.$transaction(async (tx) => {
+      const snapshot = await prisma.$transaction(async (tx) => {
         await lockCardRow(tx, card.id);
 
         const aggregate = await tx.cardPhoto.aggregate({
@@ -255,7 +303,7 @@ export class AlbumPhotoService {
         return persistPhotosSnapshot(tx, card.id);
       }, TX_OPTIONS);
 
-      return { ...toAlbumState(photos), addedCount: uploaded.length };
+      return { ...toAlbumState(snapshot.photos, snapshot.sections), addedCount: uploaded.length };
     } catch (error: unknown) {
       await removeStoredFiles(uploaded.map((image) => image.url));
       throw error;
@@ -272,7 +320,7 @@ export class AlbumPhotoService {
     });
     if (!photo) throw new HttpError(404, "Không tìm thấy ảnh trong album này", "PHOTO_NOT_FOUND");
 
-    const photos = await prisma.$transaction(async (tx) => {
+    const snapshot = await prisma.$transaction(async (tx) => {
       await lockCardRow(tx, card.id);
 
       const removed = await tx.cardPhoto.deleteMany({ where: { id: photo.id, cardId: card.id } });
@@ -295,7 +343,59 @@ export class AlbumPhotoService {
     }, TX_OPTIONS);
 
     await removeStoredFiles([photo.url]);
-    return toAlbumState(photos);
+    return toAlbumState(snapshot.photos, snapshot.sections);
+  }
+
+  /** Cập nhật danh sách photoId cho từng mục hiển thị trên thiệp (Khung vòm, Cô Dâu, Chú Rể, Kỷ Niệm, Album). */
+  static async updateSections(slug: string, rawInput: unknown): Promise<AlbumState> {
+    const parsed = PhotoSectionsUpdateSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new HttpError(400, parsed.error.errors[0]?.message ?? "Dữ liệu phân mục ảnh không hợp lệ", "INVALID_SECTIONS");
+    }
+
+    const card = await AlbumPhotoService.findCardOrThrow(slug);
+
+    return prisma.$transaction(async (tx) => {
+      await lockCardRow(tx, card.id);
+
+      const [photos, cardRow] = await Promise.all([
+        tx.cardPhoto.findMany({
+          where: { cardId: card.id },
+          orderBy: photoOrderBy(),
+          select: PHOTO_SELECT,
+        }),
+        tx.card.findUniqueOrThrow({
+          where: { id: card.id },
+          select: { categoryData: true },
+        }),
+      ]);
+
+      const validIds = new Set(photos.map((p) => p.id));
+      const existing = extractPhotoSections(cardRow.categoryData);
+      const merged: PhotoSectionsConfig = { ...existing };
+
+      for (const key of PHOTO_SECTION_KEYS) {
+        const incoming = parsed.data[key];
+        if (incoming !== undefined) {
+          merged[key] = incoming;
+        }
+      }
+
+      const cleaned = sanitizeSectionsAgainstPhotos(merged, validIds);
+      const base: JsonObject = isJsonObject(cardRow.categoryData) ? cardRow.categoryData : {};
+      await tx.card.update({
+        where: { id: card.id },
+        data: {
+          categoryData: {
+            ...base,
+            photoSections: cleaned as Prisma.InputJsonObject,
+          },
+          version: { increment: 1 },
+        },
+      });
+
+      return toAlbumState(photos, cleaned);
+    }, TX_OPTIONS);
   }
 
   private static async uploadAll(

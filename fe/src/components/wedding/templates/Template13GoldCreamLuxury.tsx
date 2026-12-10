@@ -23,6 +23,7 @@ import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "fra
 import { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { ApiClient } from "@/lib/api";
 import { AnimatedText } from "@/components/wedding/common/AnimatedText";
+import { resolveTemplate13PhotoSections } from "@/lib/template13-photo-sections";
 
 interface Template13GoldCreamLuxuryProps {
   card: CardDetail;
@@ -494,6 +495,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   isPreview = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [albumVisibleCount, setAlbumVisibleCount] = useState(GALLERY_BATCH_SIZE);
 
   // Thanh tiến độ cuộn mượt trên mobile
   const { scrollYProgress } = useScroll();
@@ -672,69 +674,25 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     ];
   }, [card.photos, usePlaceholders]);
 
-  const bridePortraitPhotos = useMemo(() => {
-    const evenUrls = allPhotos.filter((_, idx) => idx % 2 === 0).map((p) => p.url);
-    const extras = [
-      ...(usePlaceholders
-        ? [
-            "/images/demo/templates/t13-gold-cream/photo-24.webp",
-            "/images/demo/templates/t13-gold-cream/photo-15.webp",
-            "/images/demo/templates/t13-gold-cream/photo-25.webp",
-          ]
-        : []),
-      ...evenUrls,
-    ].filter((u) => u && u !== groomAvatar);
-    return Array.from(new Set([brideAvatar, ...extras].filter(Boolean))).slice(0, 5);
-  }, [brideAvatar, groomAvatar, allPhotos, usePlaceholders]);
-
-  const groomPortraitPhotos = useMemo(() => {
-    const brideSet = new Set(bridePortraitPhotos);
-    const oddUrls = allPhotos.filter((_, idx) => idx % 2 === 1).map((p) => p.url);
-    const extras = [
-      ...(usePlaceholders
-        ? [
-            "/images/demo/templates/t13-gold-cream/photo-17.webp",
-            "/images/demo/templates/t13-gold-cream/photo-16.webp",
-            "/images/demo/templates/t13-gold-cream/photo-14.webp",
-          ]
-        : []),
-      ...oddUrls,
-    ].filter((u) => u && u !== brideAvatar && !brideSet.has(u));
-    return Array.from(new Set([groomAvatar, ...extras].filter(Boolean))).slice(0, 5);
-  }, [groomAvatar, brideAvatar, bridePortraitPhotos, allPhotos, usePlaceholders]);
-
-  const heroArchPhotos = useMemo(() => {
-    const pool = [
-      coverPhoto,
-      ...allPhotos.map((p) => p.url),
-      ...(usePlaceholders
-        ? [
-            "/images/demo/templates/t13-gold-cream/photo-24.webp",
-            "/images/demo/templates/t13-gold-cream/photo-20.webp",
-            "/images/demo/templates/t13-gold-cream/photo-18.webp",
-            "/images/demo/templates/t13-gold-cream/photo-17.webp",
-            "/images/demo/templates/t13-gold-cream/photo-15.webp",
-            "/images/demo/templates/t13-gold-cream/photo-27.webp",
-          ]
-        : []),
-    ];
-    return Array.from(new Set(pool.filter(Boolean))).slice(0, HERO_ARCH_MAX_SLIDES);
-  }, [coverPhoto, allPhotos, usePlaceholders]);
-
-  // Chia đôi tập ảnh: phần 1 (#t13-gallery) và phần 2 (#t13-album) không trùng nhau
-  const gallerySplitCount = useMemo(() => {
-    if (allPhotos.length <= 1) return allPhotos.length;
-    return Math.min(GALLERY_BATCH_SIZE, Math.ceil(allPhotos.length / 2));
-  }, [allPhotos.length]);
-
-  const galleryPhotos = useMemo(
-    () => allPhotos.slice(0, gallerySplitCount),
-    [allPhotos, gallerySplitCount]
-  );
-
-  const albumPhotos = useMemo(
-    () => allPhotos.slice(gallerySplitCount),
-    [allPhotos, gallerySplitCount]
+  const {
+    heroArchPhotos,
+    bridePortraitPhotos,
+    groomPortraitPhotos,
+    galleryPhotos,
+    albumPhotos,
+  } = useMemo(
+    () =>
+      resolveTemplate13PhotoSections({
+        allPhotos,
+        photoSections: data.photoSections,
+        coverPhoto,
+        brideAvatar,
+        groomAvatar,
+        usePlaceholders,
+        heroArchMaxSlides: HERO_ARCH_MAX_SLIDES,
+        galleryBatchSize: GALLERY_BATCH_SIZE,
+      }),
+    [allPhotos, data.photoSections, coverPhoto, brideAvatar, groomAvatar, usePlaceholders]
   );
 
   // Ưu tiên tải trước ảnh bìa + slide kế tiếp; trì hoãn preload ảnh phía dưới để không tranh băng thông lúc mới mở trang
@@ -1778,7 +1736,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <span>ALBUM ẢNH CƯỚI</span>
               </h3>
               <div className="grid grid-cols-2 gap-2.5">
-                {albumPhotos.map((photo, idx) => (
+                {albumPhotos.slice(0, albumVisibleCount).map((photo, idx) => (
                   <GalleryPhotoTile
                     key={`album-${photo.id || photo.url}-${idx}`}
                     url={photo.url}
@@ -1788,6 +1746,15 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   />
                 ))}
               </div>
+              {albumPhotos.length > albumVisibleCount && (
+                <button
+                  type="button"
+                  onClick={() => setAlbumVisibleCount((prev) => prev + 20)}
+                  className="w-full py-2.5 rounded-xl bg-[#FDF4F6] hover:bg-[#F9E6EB] border border-[#EFE0E5] text-[#A36172] text-xs font-bold tracking-wide transition cursor-pointer"
+                >
+                  Xem thêm ảnh ({albumPhotos.length - albumVisibleCount} ảnh còn lại)
+                </button>
+              )}
             </div>
           </motion.section>
         )}

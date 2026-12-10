@@ -1,6 +1,7 @@
 import { API_BASE_URL, ApiClient, getCsrfToken, type ApiResult } from "./api";
 import { compressImage } from "./image-upload";
 import { ALBUM_ACCEPTED_MIME_TYPES } from "./album-photo-limits";
+import type { PhotoSectionsConfig } from "@/types/card.types";
 
 export interface AlbumPhoto {
   id: string;
@@ -16,6 +17,7 @@ export interface AlbumState {
   count: number;
   max: number;
   remaining: number;
+  sections?: PhotoSectionsConfig;
 }
 
 export interface AlbumAddResult extends AlbumState {
@@ -28,7 +30,7 @@ export type AlbumUploadOutcome =
 
 const ACCESS_CODE_HEADER = "x-guest-list-code";
 /** File nhỏ hơn mức này được gửi nguyên bản; lớn hơn thì nén phía client để upload nhanh và nhẹ. */
-const COMPRESS_THRESHOLD_BYTES = 1.5 * 1024 * 1024;
+const COMPRESS_THRESHOLD_BYTES = 400 * 1024;
 
 function albumPath(slug: string): string {
   return `/cards/by-slug/${encodeURIComponent(slug)}/album/photos`;
@@ -45,11 +47,26 @@ export function deleteAlbumPhoto(slug: string, accessCode: string, photoId: stri
   });
 }
 
-/** Nén ảnh lớn xuống WebP/JPEG (tối đa 2200px) trước khi gửi; lỗi hoặc không nhẹ hơn thì dùng file gốc. */
+export function updateAlbumSections(
+  slug: string,
+  accessCode: string,
+  sections: PhotoSectionsConfig
+): Promise<ApiResult<AlbumState>> {
+  return ApiClient.request<AlbumState>(`/cards/by-slug/${encodeURIComponent(slug)}/album/sections`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      [ACCESS_CODE_HEADER]: accessCode,
+    },
+    body: JSON.stringify(sections),
+  });
+}
+
+/** Nén ảnh lớn xuống WebP/JPEG (tối đa 1920px, quality 0.82) trước khi gửi; lỗi hoặc không nhẹ hơn thì dùng file gốc. */
 export async function prepareFileForUpload(file: File): Promise<File> {
   if (file.size <= COMPRESS_THRESHOLD_BYTES) return file;
   try {
-    const dataUrl = await compressImage(file, 2200, 0.85);
+    const dataUrl = await compressImage(file, 1920, 0.82);
     const blob = await (await fetch(dataUrl)).blob();
     const acceptedType = (ALBUM_ACCEPTED_MIME_TYPES as readonly string[]).includes(blob.type);
     if (!acceptedType || blob.size >= file.size) return file;

@@ -11,6 +11,26 @@ export const ALBUM_UPLOAD_FIELD = "photos";
 
 export const ALBUM_ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
+export const PHOTO_SECTION_KEYS = ["heroArch", "bride", "groom", "gallery", "album"] as const;
+export type PhotoSectionKey = (typeof PHOTO_SECTION_KEYS)[number];
+
+export type PhotoSectionsConfig = Partial<Record<PhotoSectionKey, string[]>>;
+
+const PhotoSectionIdsSchema = z
+  .array(z.string().trim().min(1, "Mã ảnh không hợp lệ").max(64, "Mã ảnh quá dài"))
+  .max(ALBUM_MAX_PHOTOS, `Mỗi mục tối đa ${ALBUM_MAX_PHOTOS} ảnh`)
+  .optional();
+
+export const PhotoSectionsUpdateSchema = z
+  .object({
+    heroArch: PhotoSectionIdsSchema,
+    bride: PhotoSectionIdsSchema,
+    groom: PhotoSectionIdsSchema,
+    gallery: PhotoSectionIdsSchema,
+    album: PhotoSectionIdsSchema,
+  })
+  .strict();
+
 export const AlbumSlugParamSchema = z.object({
   slug: z
     .string()
