@@ -1618,17 +1618,44 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               <Gift className="size-4 text-[#D494A3]" />
               <span>HỘP MỪNG CƯỚI</span>
             </h3>
-            <motion.button
-              type="button"
-              onClick={onOpenGift}
-              aria-label="Mở hộp mừng cưới VietQR"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              whileTap={{ scale: 0.94 }}
-              className="mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-lg flex items-center justify-center text-[#7A3E4E] hover:scale-105 transition-transform duration-200 cursor-pointer touch-manipulation"
-            >
-              <Gift className="size-12 stroke-[1.75]" />
-            </motion.button>
+            <div className="relative mx-auto w-fit py-1">
+              {/* Vòng sáng lan tỏa phía sau hộp quà */}
+              <motion.span
+                aria-hidden="true"
+                animate={{ scale: [0.95, 1.28], opacity: [0.55, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+                className="pointer-events-none absolute inset-0 m-auto size-28 rounded-3xl bg-[#EABEC9]/60"
+              />
+              <motion.button
+                type="button"
+                onClick={onOpenGift}
+                aria-label="Mở hộp mừng cưới VietQR"
+                animate={{
+                  y: [0, -5, -2, -5, 0],
+                  rotate: [0, -6, 6, -5, 5, -2, 0],
+                  scale: [1, 1.04, 1.03, 1.04, 1],
+                }}
+                transition={{
+                  duration: 1.15,
+                  repeat: Infinity,
+                  repeatDelay: 1.1,
+                  ease: "easeInOut",
+                }}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
+                className="relative mx-auto size-28 rounded-3xl bg-gradient-to-br from-[#F3CFD8] via-[#EABEC9] to-[#D494A3] border-2 border-[#B67283] shadow-[0_12px_28px_-6px_rgba(182,114,131,0.55)] flex items-center justify-center text-[#7A3E4E] cursor-pointer touch-manipulation"
+              >
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ opacity: [0.4, 1, 0.4], scale: [0.85, 1.15, 0.85] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute -top-2 -right-2 size-6 rounded-full bg-white border border-[#F0D5DD] shadow-xs flex items-center justify-center text-[#B67283]"
+                >
+                  <Sparkles className="size-3.5" />
+                </motion.span>
+                <Gift className="size-12 stroke-[1.75]" />
+              </motion.button>
+            </div>
             <p className="text-[11px] text-[#967880]">Bấm vào hộp quà để xem thông tin mừng cưới</p>
           </div>
         </motion.section>

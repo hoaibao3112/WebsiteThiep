@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Gift, Copy, Check, Download } from "lucide-react";
+import { X, Gift, Copy, Check, Download, Sparkles, Heart } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface BankingInfo {
@@ -76,154 +76,219 @@ export const GiftQrBoxModal: React.FC<GiftQrBoxModalProps> = ({
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-3.5 sm:p-4 overflow-y-auto"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3.5 sm:p-4 overflow-y-auto"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{ duration: 0.25 }}
         onClick={onClose}
       >
         <motion.div
-          className="relative w-full max-w-sm sm:max-w-md bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-stone-100 overflow-hidden text-center max-h-[90vh] overflow-y-auto my-auto"
-          initial={{ scale: 0.92, y: 20 }}
-          animate={{ scale: 1, y: 0 }}
-          exit={{ scale: 0.92, y: 20 }}
+          className="relative w-full max-w-sm sm:max-w-[420px] bg-gradient-to-b from-[#FFF9FA] via-white to-[#FFFDFD] rounded-[28px] p-5 sm:p-6 shadow-[0_24px_60px_-12px_rgba(168,98,116,0.35)] border border-[#F2DCE3] overflow-x-hidden overflow-y-auto max-h-[92vh] my-auto text-center"
+          initial={{ scale: 0.88, y: 28, opacity: 0 }}
+          animate={{ scale: 1, y: 0, opacity: 1 }}
+          exit={{ scale: 0.9, y: 20, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 26 }}
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Dải ánh sáng trang trí phía trên */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FCEEF2]/80 via-[#FDF6F8]/40 to-transparent"
+          />
+
+          {/* Họa tiết lấp lánh nhẹ */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ opacity: [0.35, 0.85, 0.35], scale: [0.95, 1.08, 0.95] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+            className="pointer-events-none absolute top-5 left-6 text-[#D494A3]/60"
+          >
+            <Sparkles className="w-4 h-4" />
+          </motion.div>
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, -4, 0], opacity: [0.3, 0.7, 0.3] }}
+            transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
+            className="pointer-events-none absolute top-14 right-7 text-[#D494A3]/45"
+          >
+            <Heart className="w-3.5 h-3.5 fill-current" />
+          </motion.div>
+
           {/* Nút đóng */}
-          <button
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.08, rotate: 90 }}
+            whileTap={{ scale: 0.92 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-9 h-9 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200 active:scale-95 flex items-center justify-center cursor-pointer z-10"
+            aria-label="Đóng hộp mừng cưới"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-8 h-8 rounded-full bg-white/90 border border-[#EFE0E5] text-[#755860] hover:text-[#4A3339] shadow-xs flex items-center justify-center cursor-pointer z-10"
           >
             <X className="w-4 h-4" />
-          </button>
+          </motion.button>
 
           {/* Header */}
-          <div className="flex flex-col items-center pt-1 sm:pt-2">
-            <div
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center mb-2.5 sm:mb-3 shadow-md"
-              style={{ backgroundColor: `${primaryColor}20` }}
+          <div className="relative flex flex-col items-center pt-1">
+            <motion.div
+              animate={{ y: [0, -3, 0], rotate: [0, -4, 4, 0] }}
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              className="w-12 h-12 rounded-2xl flex items-center justify-center mb-2.5 shadow-[0_8px_20px_-4px_rgba(212,148,163,0.45)] border border-white"
+              style={{ background: `linear-gradient(135deg, ${primaryColor}28, ${primaryColor}12)` }}
             >
-              <Gift className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: primaryColor }} />
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold font-serif text-stone-800">
-              {t("giftTitle") || "Mừng Cưới & Chúc Phúc"}
+              <Gift className="w-6 h-6" style={{ color: primaryColor }} />
+            </motion.div>
+            <h2 className="text-lg sm:text-xl font-bold font-serif tracking-wide text-[#4A3339]">
+              {t("giftTitle") || "Hộp Mừng Cưới / Gửi Quà"}
             </h2>
-            <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 max-w-xs leading-relaxed">
-              {t("giftSubtitle") || "Gửi lời chúc phúc và quà mừng đến tân lang & tân nương qua mã QR"}
+            <p className="text-[11px] sm:text-xs text-[#8C6D75] mt-1 max-w-xs leading-relaxed">
+              {t("giftSubtitle") || "Món quà của bạn là lời chúc phúc quý giá nhất dành cho chúng mình."}
             </p>
           </div>
 
           {/* Banner thông báo chế độ demo */}
           {isDemo && (
-            <div className="mt-3.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-[11px] text-left leading-relaxed">
-              <span className="font-semibold">💡 Chế độ xem trước mẫu:</span> Khi bạn tạo thiệp của riêng mình, mã QR này sẽ hiển thị thông tin tài khoản ngân hàng chính chủ của bạn để nhận tiền mừng cưới trực tiếp từ khách mời.
+            <div className="mt-3 px-3.5 py-2 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-900 text-[11px] text-left leading-relaxed">
+              <span className="font-semibold">💡 Chế độ xem trước mẫu:</span> Khi bạn tạo thiệp của riêng mình, mã QR này sẽ hiển thị thông tin tài khoản ngân hàng chính chủ của bạn.
             </div>
           )}
 
-          {/* TAB CHUYỂN ĐỔI CHÚ RỂ / CÔ DÂU */}
+          {/* TAB CHUYỂN ĐỔI CHÚ RỂ / CÔ DÂU VỚI HIỆU ỨNG TRƯỢT */}
           {bankingSecondary && (
-            <div className="flex p-1 bg-stone-100 rounded-xl my-3 sm:my-4 gap-1">
-              <button
-                onClick={() => setActiveTab("primary")}
-                className={`flex-1 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition cursor-pointer min-h-[38px] ${
-                  activeTab === "primary"
-                    ? "bg-white text-stone-900 shadow-xs"
-                    : "text-stone-500 hover:text-stone-800"
-                }`}
-              >
-                {tab1Label}
-              </button>
-              <button
-                onClick={() => setActiveTab("secondary")}
-                className={`flex-1 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition cursor-pointer min-h-[38px] ${
-                  activeTab === "secondary"
-                    ? "bg-white text-stone-900 shadow-xs"
-                    : "text-stone-500 hover:text-stone-800"
-                }`}
-              >
-                {tab2Label}
-              </button>
+            <div className="relative flex p-1 bg-[#F7ECEF] rounded-2xl my-3.5 gap-1 border border-[#EFE0E5]">
+              {(
+                [
+                  { key: "primary", label: tab1Label },
+                  { key: "secondary", label: tab2Label },
+                ] as const
+              ).map((tab) => {
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`relative flex-1 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer min-h-[38px] z-10 ${
+                      isActive ? "text-[#4A3339]" : "text-[#8C6D75] hover:text-[#4A3339]"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="gift-modal-active-tab"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-xl bg-white shadow-sm border border-[#EFE0E5]/70 -z-10"
+                      />
+                    )}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* MÃ QR & THÔNG TIN TÀI KHOẢN */}
-          {currentBanking ? (
-            <div className="flex flex-col items-center mt-2">
-              <div className="p-2.5 sm:p-3 bg-[#FAF7F2] rounded-2xl border border-stone-200 shadow-inner relative group">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qrImageUrl}
-                  alt="VietQR Code"
-                  className={
-                    currentBanking.qrUrl
-                      ? "w-52 max-h-72 sm:w-56 sm:max-h-80 object-contain rounded-xl"
-                      : "w-40 h-40 sm:w-48 sm:h-48 object-contain rounded-lg"
-                  }
-                />
-              </div>
-
-              {/* ACTION: LƯU ẢNH QR */}
-              <button
-                onClick={handleDownloadQr}
-                className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg transition cursor-pointer active:scale-95"
+          {/* MÃ QR & THÔNG TIN TÀI KHOẢN (CHUYỂN TAB MƯỢT MÀ) */}
+          <AnimatePresence mode="wait">
+            {currentBanking ? (
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center mt-1"
               >
-                <Download className="w-3 h-3 text-[#BE944E]" />
-                <span>{t("downloadQrBtn") || "Tải ảnh QR về máy"}</span>
-              </button>
+                <div className="relative p-2.5 bg-white rounded-2xl border border-[#EFE0E5] shadow-[0_10px_28px_-8px_rgba(168,98,116,0.22)] group">
+                  {/* Góc khung trang trí */}
+                  <span aria-hidden="true" className="absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 border-[#D494A3]/60 rounded-tl-md" />
+                  <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 border-[#D494A3]/60 rounded-tr-md" />
+                  <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 border-[#D494A3]/60 rounded-bl-md" />
+                  <span aria-hidden="true" className="absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-[#D494A3]/60 rounded-br-md" />
 
-              {(currentBanking.bankCode || currentBanking.accountName || currentBanking.accountNumber) && (
-                <div className="w-full mt-3 p-3 sm:p-3.5 bg-stone-50 rounded-2xl border border-stone-200 text-left space-y-1.5">
-                  {currentBanking.bankCode && (
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-stone-500">{t("bank") || "Ngân hàng"}:</span>
-                      <span className="font-bold text-stone-800">
-                        {currentBanking.bankCode}
-                      </span>
-                    </div>
-                  )}
-                  {currentBanking.accountName && (
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-stone-500">{t("accountHolder") || "Chủ tài khoản"}:</span>
-                      <span className="font-semibold text-stone-800 truncate max-w-[180px]">
-                        {currentBanking.accountName}
-                      </span>
-                    </div>
-                  )}
-                  {currentBanking.accountNumber && (
-                    <div className={`flex items-center justify-between text-xs ${currentBanking.bankCode || currentBanking.accountName ? "pt-1.5 border-t border-stone-200" : ""}`}>
-                      <span className="text-stone-500">{t("accountNumber") || "Số tài khoản"}:</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-amber-900 text-sm">
-                          {currentBanking.accountNumber}
-                        </span>
-                        <button
-                          onClick={() => handleCopy(currentBanking.accountNumber)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-[11px] font-semibold transition cursor-pointer"
-                          title={t("copyAccountBtn") || "Sao chép"}
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-600" />
-                              <span className="text-emerald-700">{t("copiedSuccessToast") || "Đã chép"}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>{t("copyAccountBtn") || "Sao chép"}</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrImageUrl}
+                    alt="VietQR Code"
+                    className={
+                      currentBanking.qrUrl
+                        ? "w-48 max-h-60 sm:w-52 sm:max-h-64 object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
+                        : "w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
+                    }
+                  />
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="py-8 text-sm text-stone-400">
-              {t("noBankInfoText") || "Chưa có thông tin tài khoản"}
-            </div>
-          )}
+
+                {/* ACTION: LƯU ẢNH QR */}
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleDownloadQr}
+                  className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold text-[#7A4A58] bg-[#FDF4F6] hover:bg-[#F9E6EB] border border-[#F0D5DD] rounded-full transition cursor-pointer shadow-2xs"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#B67283]" />
+                  <span>{t("downloadQrBtn") || "Tải ảnh QR về máy"}</span>
+                </motion.button>
+
+                {(currentBanking.bankCode || currentBanking.accountName || currentBanking.accountNumber) && (
+                  <div className="w-full mt-3 p-3.5 bg-gradient-to-br from-[#FFF9FA] to-white rounded-2xl border border-[#F0DCE2] text-left space-y-2 shadow-2xs">
+                    {currentBanking.bankCode && (
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-[#8C6D75]">{t("bank") || "Ngân hàng"}:</span>
+                        <span className="font-bold text-[#4A3339] px-2 py-0.5 rounded-md bg-[#FDF4F6] border border-[#F2DCE3]">
+                          {currentBanking.bankCode}
+                        </span>
+                      </div>
+                    )}
+                    {currentBanking.accountName && (
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-[#8C6D75]">{t("accountHolder") || "Chủ tài khoản"}:</span>
+                        <span className="font-bold text-[#4A3339] truncate max-w-[190px]">
+                          {currentBanking.accountName}
+                        </span>
+                      </div>
+                    )}
+                    {currentBanking.accountNumber && (
+                      <div className={`flex items-center justify-between text-xs ${currentBanking.bankCode || currentBanking.accountName ? "pt-2 border-t border-[#F4E4E9]" : ""}`}>
+                        <span className="text-[#8C6D75]">{t("accountNumber") || "Số tài khoản"}:</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold text-[#7A3E4E] text-sm tracking-tight">
+                            {currentBanking.accountNumber}
+                          </span>
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.92 }}
+                            onClick={() => handleCopy(currentBanking.accountNumber)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F9E6EB] hover:bg-[#F3D5DE] text-[#7A3E4E] text-[11px] font-bold transition cursor-pointer"
+                            title={t("copyAccountBtn") || "Sao chép"}
+                          >
+                            {copied ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-600" />
+                                <span className="text-emerald-700">{t("copiedSuccessToast") || "Đã chép"}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>{t("copyAccountBtn") || "Sao chép"}</span>
+                              </>
+                            )}
+                          </motion.button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="py-8 text-sm text-[#967880]"
+              >
+                {t("noBankInfoText") || "Chưa có thông tin tài khoản"}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
       </motion.div>
     </AnimatePresence>
