@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
@@ -20,27 +20,26 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GuestRsvpPanel } from "@/components/wedding/GuestRsvpPanel";
-import { GuestAlbumPanel } from "@/components/wedding/GuestAlbumPanel";
 
 const ACCESS_PASSWORD = "damcuoi";
 const SESSION_UNLOCK_KEY = "t13_guest_link_unlocked_v1";
 const SAVED_GUESTS_KEY = "t13_guest_link_items_v1";
-// Slug thiá»‡p tháº­t cá»§a Nguyá»…n ThÃ¡i & VÅ© LÃ nh (template wedding-gold-cream-luxury) trong DB.
-// Cá»‘ Ä‘á»‹nh trong code, KHÃ”NG Ä‘á»c tá»« biáº¿n mÃ´i trÆ°á»ng Ä‘á»ƒ trÃ¡nh cáº¥u hÃ¬nh sai trÃªn Vercel.
-// LÆ°u Ã½: "damcuoi" chá»‰ lÃ  Máº¬T KHáº¨U má»Ÿ form, KHÃ”NG pháº£i slug thiá»‡p -> gá»i API sáº½ 404.
+// Slug thiệp thật của Nguyễn Thái & Vũ Lành (template wedding-gold-cream-luxury) trong DB.
+// Cố định trong code, KHÔNG đọc từ biến môi trường để tránh cấu hình sai trên Vercel.
+// Lưu ý: "damcuoi" chỉ là MẬT KHẨU mở form, KHÔNG phải slug thiệp -> gọi API sẽ 404.
 const DEFAULT_CARD_SLUG = "thiep-549194";
 
 const SALUTATION_PRESETS = [
   "",
   "Anh",
-  "Chá»‹",
+  "Chị",
   "Em",
-  "Báº¡n",
-  "CÃ´",
-  "ChÃº",
-  "BÃ¡c",
-  "Gia Ä‘Ã¬nh",
-  "Vá»£ chá»“ng",
+  "Bạn",
+  "Cô",
+  "Chú",
+  "Bác",
+  "Gia đình",
+  "Vợ chồng",
 ];
 
 interface GeneratedGuestLink {
@@ -57,7 +56,7 @@ export function GuestLinkGeneratorClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
 
-  // Mode: "single" (nháº­p tá»«ng ngÆ°á»i) | "bulk" (nháº­p nhiá»u ngÆ°á»i cÃ¹ng lÃºc)
+  // Mode: "single" (nhập từng người) | "bulk" (nhập nhiều người cùng lúc)
   const [inputMode, setInputMode] = useState<"single" | "bulk">("single");
   const [salutation, setSalutation] = useState("");
   const [singleName, setSingleName] = useState("");
@@ -72,7 +71,7 @@ export function GuestLinkGeneratorClient() {
   const [items, setItems] = useState<GeneratedGuestLink[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
-  const [activeTab, setActiveTab] = useState<"links" | "rsvp" | "album">("links");
+  const [activeTab, setActiveTab] = useState<"links" | "rsvp">("links");
 
   useEffect(() => {
     setHydrated(true);
@@ -90,7 +89,7 @@ export function GuestLinkGeneratorClient() {
           }
         }
       } catch {
-        // Bá» qua lá»—i Ä‘á»c localStorage
+        // Bỏ qua lỗi đọc localStorage
       }
     }
   }, []);
@@ -100,7 +99,7 @@ export function GuestLinkGeneratorClient() {
     try {
       window.localStorage.setItem(SAVED_GUESTS_KEY, JSON.stringify(items));
     } catch {
-      // Bá» qua lá»—i ghi localStorage
+      // Bỏ qua lỗi ghi localStorage
     }
   }, [items, hydrated]);
 
@@ -124,7 +123,7 @@ export function GuestLinkGeneratorClient() {
         window.sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
       }
     } else {
-      setPasswordError("Máº­t kháº©u chÆ°a Ä‘Ãºng. Vui lÃ²ng thá»­ láº¡i!");
+      setPasswordError("Mật khẩu chưa đúng. Vui lòng thử lại!");
     }
   };
 
@@ -187,7 +186,7 @@ export function GuestLinkGeneratorClient() {
 
   const copyInviteMessage = async (item: GeneratedGuestLink) => {
     const liveUrl = buildGuestUrl(item.name);
-    const msg = `ðŸ’Œ TrÃ¢n trá»ng kÃ­nh má»i ${item.name} Ä‘áº¿n chung vui Lá»… ThÃ nh HÃ´n cá»§a Nguyá»…n ThÃ¡i & VÅ© LÃ nh!\nXem thiá»‡p cÆ°á»›i & xÃ¡c nháº­n tham dá»± táº¡i Ä‘Ã¢y nhÃ©: ${liveUrl}`;
+    const msg = `💌 Trân trọng kính mời ${item.name} đến chung vui Lễ Thành Hôn của Nguyễn Thái & Vũ Lành!\nXem thiệp cưới & xác nhận tham dự tại đây nhé: ${liveUrl}`;
     await copyText(msg, `msg-${item.id}`);
   };
 
@@ -220,7 +219,7 @@ export function GuestLinkGeneratorClient() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#FFF9FA] via-[#FDF4F6] to-[#FAF0F3] text-[#4A3339] px-4 py-8 sm:py-12">
       <div className="max-w-xl mx-auto">
-        {/* Header thÆ°Æ¡ng hiá»‡u thiá»‡p 13 */}
+        {/* Header thương hiệu thiệp 13 */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -229,19 +228,19 @@ export function GuestLinkGeneratorClient() {
         >
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#F2DCE3] text-[11px] font-bold tracking-[0.18em] text-[#B67283] uppercase shadow-xs">
             <Sparkles className="size-3.5 text-[#D494A3]" />
-            <span>Thiá»‡p Máº«u 13 Â· Gold Cream Luxury</span>
+            <span>Thiệp Mẫu 13 · Gold Cream Luxury</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#4A3339]">
-            Nguyá»…n ThÃ¡i &amp; VÅ© LÃ nh
+            Nguyễn Thái &amp; Vũ Lành
           </h1>
           <p className="text-xs sm:text-sm text-[#755860]">
-            CÃ´ng cá»¥ táº¡o nhanh link thiá»‡p cÆ°á»›i cÃ¡ nhÃ¢n hÃ³a cho tá»«ng khÃ¡ch má»i
+            Công cụ tạo nhanh link thiệp cưới cá nhân hóa cho từng khách mời
           </p>
         </motion.div>
 
         <AnimatePresence mode="wait">
           {!unlocked ? (
-            /* â”€â”€ MÃ€N HÃŒNH NHáº¬P Máº¬T KHáº¨U â”€â”€ */
+            /* ── MÀN HÌNH NHẬP MẬT KHẨU ── */
             <motion.form
               key="lock-screen"
               onSubmit={handleUnlock}
@@ -256,16 +255,16 @@ export function GuestLinkGeneratorClient() {
                   <Lock className="size-6" />
                 </div>
                 <h2 className="text-base font-serif font-bold text-[#4A3339]">
-                  Nháº­p máº­t kháº©u truy cáº­p
+                  Nhập mật khẩu truy cập
                 </h2>
                 <p className="text-xs text-[#755860]">
-                  Vui lÃ²ng nháº­p máº­t kháº©u Ä‘á»ƒ má»Ÿ trang xuáº¥t link má»i khÃ¡ch cho thiá»‡p cÆ°á»›i.
+                  Vui lòng nhập mật khẩu để mở trang xuất link mời khách cho thiệp cưới.
                 </p>
               </div>
 
               <div className="space-y-2">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-[#755860] block">
-                  Máº­t kháº©u
+                  Mật khẩu
                 </label>
                 <div className="relative">
                   <input
@@ -275,14 +274,14 @@ export function GuestLinkGeneratorClient() {
                       setPasswordInput(e.target.value);
                       if (passwordError) setPasswordError("");
                     }}
-                    placeholder="Nháº­p máº­t kháº©u..."
+                    placeholder="Nhập mật khẩu..."
                     autoFocus
                     className="w-full pl-4 pr-11 py-3 rounded-2xl border border-[#EFE0E5] bg-[#FFFDFD] text-sm text-[#4A3339] focus:outline-none focus:ring-2 focus:ring-[#D494A3]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "áº¨n máº­t kháº©u" : "Hiá»‡n máº­t kháº©u"}
+                    aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#967880] hover:text-[#4A3339] cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -298,11 +297,11 @@ export function GuestLinkGeneratorClient() {
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#D494A3] to-[#C2788B] text-white text-xs font-bold tracking-wider uppercase shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Unlock className="size-4" />
-                <span>Má»Ÿ KhÃ³a Trang Xuáº¥t Link</span>
+                <span>Mở Khóa Trang Xuất Link</span>
               </button>
             </motion.form>
           ) : (
-            /* â”€â”€ GIAO DIá»†N Táº O LINK KHÃCH Má»œI â”€â”€ */
+            /* ── GIAO DIỆN TẠO LINK KHÁCH MỜI ── */
             <motion.div
               key="generator-screen"
               initial={{ opacity: 0, y: 16 }}
@@ -311,7 +310,7 @@ export function GuestLinkGeneratorClient() {
               className="space-y-5"
             >
               <div className="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#EFE0E5] w-fit mx-auto">
-                {(["links", "rsvp", "album"] as const).map((tab) => (
+                {(["links", "rsvp"] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
@@ -320,21 +319,19 @@ export function GuestLinkGeneratorClient() {
                       activeTab === tab ? "bg-[#D494A3] text-white shadow-xs" : "text-[#755860] hover:text-[#4A3339]"
                     }`}
                   >
-                    {tab === "links" ? "Táº¡o link khÃ¡ch" : "ÄÃ£ xÃ¡c nháº­n"}
+                    {tab === "links" ? "Tạo link khách" : "Đã xác nhận"}
                   </button>
                 ))}
               </div>
               {activeTab === "rsvp" ? (
                 <GuestRsvpPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
-              ) : activeTab === "album" ? (
-                <GuestAlbumPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
               ) : (
                 <>              {!cleanSlug && (
                 <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">
-                  ChÆ°a cÃ³ slug thiá»‡p nÃªn chÆ°a thá»ƒ táº¡o link. HÃ£y nháº­p slug á»Ÿ pháº§n cáº¥u hÃ¬nh bÃªn dÆ°á»›i,.
+                  Chưa có slug thiệp nên chưa thể tạo link. Hãy nhập slug ở phần cấu hình bên dưới,.
                 </div>
               )}
-              {/* Card nháº­p thÃ´ng tin khÃ¡ch má»i */}
+              {/* Card nhập thông tin khách mời */}
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#F2DCE3] shadow-[0_14px_38px_rgba(168,98,116,0.1)] space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">
@@ -348,7 +345,7 @@ export function GuestLinkGeneratorClient() {
                       }`}
                     >
                       <UserPlus className="size-3.5" />
-                      <span>Tá»«ng ngÆ°á»i</span>
+                      <span>Từng người</span>
                     </button>
                     <button
                       type="button"
@@ -360,7 +357,7 @@ export function GuestLinkGeneratorClient() {
                       }`}
                     >
                       <Users className="size-3.5" />
-                      <span>Nhiá»u ngÆ°á»i (hÃ ng loáº¡t)</span>
+                      <span>Nhiều người (hàng loạt)</span>
                     </button>
                   </div>
 
@@ -368,7 +365,7 @@ export function GuestLinkGeneratorClient() {
                     <button
                       type="button"
                       onClick={() => setShowSlugConfig((v) => !v)}
-                      title="Cáº¥u hÃ¬nh slug thiá»‡p"
+                      title="Cấu hình slug thiệp"
                       className="p-2 rounded-xl border border-[#EFE0E5] text-[#755860] hover:bg-[#FDF4F6] transition cursor-pointer"
                     >
                       <Settings2 className="size-4" />
@@ -376,7 +373,7 @@ export function GuestLinkGeneratorClient() {
                     <button
                       type="button"
                       onClick={handleLock}
-                      title="KhÃ³a láº¡i"
+                      title="Khóa lại"
                       className="p-2 rounded-xl border border-[#EFE0E5] text-[#755860] hover:bg-[#FDF4F6] transition cursor-pointer"
                     >
                       <Lock className="size-4" />
@@ -387,7 +384,7 @@ export function GuestLinkGeneratorClient() {
                 {showSlugConfig && (
                   <div className="p-3.5 rounded-2xl bg-[#FFF9FA] border border-[#F2DCE3] space-y-1.5">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block">
-                      ÄÆ°á»ng dáº«n thiá»‡p (Slug)
+                      Đường dẫn thiệp (Slug)
                     </label>
                     <input
                       type="text"
@@ -397,7 +394,7 @@ export function GuestLinkGeneratorClient() {
                       className="w-full px-3 py-2 rounded-xl border border-[#EFE0E5] bg-white text-xs text-[#4A3339] focus:outline-none focus:ring-2 focus:ring-[#D494A3]"
                     />
                     <p className="text-[10px] text-[#967880]">
-                      Máº·c Ä‘á»‹nh lÃ  máº«u 13: <code className="font-mono">{DEFAULT_CARD_SLUG}</code>
+                      Mặc định là mẫu 13: <code className="font-mono">{DEFAULT_CARD_SLUG}</code>
                     </p>
                   </div>
                 )}
@@ -406,7 +403,7 @@ export function GuestLinkGeneratorClient() {
                   <form onSubmit={handleAddSingle} className="space-y-3.5">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1.5">
-                        XÆ°ng hÃ´ nhanh (tÃ¹y chá»n)
+                        Xưng hô nhanh (tùy chọn)
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {SALUTATION_PRESETS.map((preset) => (
@@ -420,7 +417,7 @@ export function GuestLinkGeneratorClient() {
                                 : "bg-white text-[#664B52] border-[#EFE0E5] hover:bg-[#FDF4F6]"
                             }`}
                           >
-                            {preset || "KhÃ´ng dÃ¹ng"}
+                            {preset || "Không dùng"}
                           </button>
                         ))}
                       </div>
@@ -428,13 +425,13 @@ export function GuestLinkGeneratorClient() {
 
                     <div>
                       <label className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1">
-                        TÃªn khÃ¡ch má»i *
+                        Tên khách mời *
                       </label>
                       <input
                         type="text"
                         value={singleName}
                         onChange={(e) => setSingleName(e.target.value)}
-                        placeholder="VD: Minh Tuáº¥n, Lan Anh, BÃ¡c Háº£i..."
+                        placeholder="VD: Minh Tuấn, Lan Anh, Bác Hải..."
                         className="w-full px-4 py-3 rounded-2xl border border-[#EFE0E5] bg-[#FFFDFD] text-sm focus:outline-none focus:ring-2 focus:ring-[#D494A3]"
                       />
                     </div>
@@ -445,24 +442,24 @@ export function GuestLinkGeneratorClient() {
                       className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#D494A3] to-[#C2788B] text-white text-xs font-bold tracking-wider uppercase shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <Heart className="size-4 fill-white" />
-                      <span>Xuáº¥t Link Thiá»‡p Ngay</span>
+                      <span>Xuất Link Thiệp Ngay</span>
                     </button>
                   </form>
                 ) : (
                   <form onSubmit={handleAddBulk} className="space-y-3.5">
                     <div>
                       <label className="text-[10px] font-bold uppercase tracking-wider text-[#755860] block mb-1">
-                        Danh sÃ¡ch khÃ¡ch má»i (má»—i ngÆ°á»i 1 dÃ²ng)
+                        Danh sách khách mời (mỗi người 1 dòng)
                       </label>
                       <textarea
                         rows={5}
                         value={bulkText}
                         onChange={(e) => setBulkText(e.target.value)}
-                        placeholder={"Anh Minh Tuáº¥n\nChá»‹ Ngá»c HÃ \nGia Ä‘Ã¬nh BÃ¡c Háº£i\nBáº¡n Lan Anh\nEm HoÃ ng Nam"}
+                        placeholder={"Anh Minh Tuấn\nChị Ngọc Hà\nGia đình Bác Hải\nBạn Lan Anh\nEm Hoàng Nam"}
                         className="w-full px-4 py-3 rounded-2xl border border-[#EFE0E5] bg-[#FFFDFD] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#D494A3]"
                       />
                       <p className="text-[11px] text-[#967880] mt-1">
-                        Nháº­p bao nhiÃªu dÃ²ng sáº½ xuáº¥t ra báº¥y nhiÃªu link riÃªng (VD: 5 dÃ²ng â†’ 5 link).
+                        Nhập bao nhiêu dòng sẽ xuất ra bấy nhiêu link riêng (VD: 5 dòng → 5 link).
                       </p>
                     </div>
 
@@ -473,25 +470,25 @@ export function GuestLinkGeneratorClient() {
                     >
                       <Link2 className="size-4" />
                       <span>
-                        Xuáº¥t{" "}
+                        Xuất{" "}
                         {bulkText
                           .split(/\r?\n/)
                           .map((l) => l.trim())
                           .filter(Boolean).length || ""}{" "}
-                        Link Thiá»‡p
+                        Link Thiệp
                       </span>
                     </button>
                   </form>
                 )}
               </div>
 
-              {/* Danh sÃ¡ch link Ä‘Ã£ xuáº¥t */}
+              {/* Danh sách link đã xuất */}
               {items.length > 0 && (
                 <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#F2DCE3] shadow-[0_14px_38px_rgba(168,98,116,0.08)] space-y-4">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <h2 className="text-sm font-serif font-bold text-[#4A3339] flex items-center gap-1.5">
                       <Sparkles className="size-4 text-[#D494A3]" />
-                      <span>Danh sÃ¡ch link Ä‘Ã£ táº¡o ({items.length})</span>
+                      <span>Danh sách link đã tạo ({items.length})</span>
                     </h2>
                     <div className="flex items-center gap-2">
                       <button
@@ -500,14 +497,14 @@ export function GuestLinkGeneratorClient() {
                         className="px-3 py-1.5 rounded-xl bg-[#FDF4F6] hover:bg-[#F8E6EC] border border-[#F2DCE3] text-[#A36172] text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer"
                       >
                         {copiedAll ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
-                        <span>{copiedAll ? "ÄÃ£ copy táº¥t cáº£" : "Copy táº¥t cáº£"}</span>
+                        <span>{copiedAll ? "Đã copy tất cả" : "Copy tất cả"}</span>
                       </button>
                       <button
                         type="button"
                         onClick={clearAll}
                         className="px-2.5 py-1.5 rounded-xl border border-[#EFE0E5] text-[#967880] hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold transition cursor-pointer"
                       >
-                        XÃ³a háº¿t
+                        Xóa hết
                       </button>
                     </div>
                   </div>
@@ -527,7 +524,7 @@ export function GuestLinkGeneratorClient() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-[#4A3339] truncate">
-                                KÃ­nh má»i: <span className="text-[#B67283]">{item.name}</span>
+                                Kính mời: <span className="text-[#B67283]">{item.name}</span>
                               </p>
                               <p className="text-[11px] text-[#755860] truncate mt-0.5 font-mono">
                                 {liveUrl}
@@ -536,7 +533,7 @@ export function GuestLinkGeneratorClient() {
                             <button
                               type="button"
                               onClick={() => removeItem(item.id)}
-                              aria-label="XÃ³a khÃ¡ch má»i"
+                              aria-label="Xóa khách mời"
                               className="p-1.5 text-[#967880] hover:text-rose-600 transition cursor-pointer shrink-0"
                             >
                               <Trash2 className="size-3.5" />
@@ -552,7 +549,7 @@ export function GuestLinkGeneratorClient() {
                               {isLinkCopied ? (
                                 <>
                                   <Check className="size-3.5 text-emerald-600" />
-                                  <span className="text-emerald-700">ÄÃ£ copy link</span>
+                                  <span className="text-emerald-700">Đã copy link</span>
                                 </>
                               ) : (
                                 <>
@@ -570,12 +567,12 @@ export function GuestLinkGeneratorClient() {
                               {isMsgCopied ? (
                                 <>
                                   <Check className="size-3.5 text-emerald-600" />
-                                  <span className="text-emerald-700">ÄÃ£ copy lá»i má»i</span>
+                                  <span className="text-emerald-700">Đã copy lời mời</span>
                                 </>
                               ) : (
                                 <>
                                   <MessageSquareHeart className="size-3.5" />
-                                  <span>Copy KÃ¨m Lá»i Má»i</span>
+                                  <span>Copy Kèm Lời Mời</span>
                                 </>
                               )}
                             </button>
@@ -605,3 +602,4 @@ export function GuestLinkGeneratorClient() {
     </div>
   );
 }
+
