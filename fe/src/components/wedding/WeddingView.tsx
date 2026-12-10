@@ -17,6 +17,7 @@ import { getWeddingScene } from "@/lib/editor/wedding-scene";
 import { LiveEventBanner } from "../shared/LiveEventBanner";
 import { Album3DConfig, resolveEffectiveAlbum3DConfig } from "@/types/album-3d.types";
 import { DEMO_TEMPLATES_MAP } from "@/app/(public)/thiep/[slug]/demo-templates-data";
+import { optimizeImageUrl } from "@/lib/optimize-image-url";
 
 // Tách bundle từng mẫu thiệp & modal để khách chỉ tải đúng mẫu đang xem -> giảm JS và tăng tốc mở thiệp
 const GiftQrBoxModal = dynamic(() => import("../shared/GiftQrBoxModal").then((m) => m.GiftQrBoxModal));
@@ -373,7 +374,7 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
               initial={{ scale: 0.9 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.9 }}
-              src={selectedPhoto}
+              src={optimizeImageUrl(selectedPhoto, 1600)}
               alt="Ảnh phóng to"
               className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
               onClick={(e) => e.stopPropagation()}

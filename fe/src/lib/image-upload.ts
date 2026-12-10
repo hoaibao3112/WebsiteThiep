@@ -29,14 +29,13 @@ export async function compressImage(file: File, maxWidth = 1600, quality = 0.85)
 
         ctx.drawImage(img, 0, 0, width, height);
 
-        // Chuyển sang WebP hoặc JPEG chất lượng cao dung lượng nhẹ
-        try {
-          const dataUrl = canvas.toDataURL("image/webp", quality);
-          resolve(dataUrl);
-        } catch {
-          const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          resolve(dataUrl);
+        // Safari/iOS không xuất được WebP mà âm thầm trả PNG (nặng hơn nhiều), khi đó chuyển sang JPEG.
+        // Ảnh gốc là PNG thì giữ PNG để không mất nền trong suốt.
+        let dataUrl = canvas.toDataURL("image/webp", quality);
+        if (!dataUrl.startsWith("data:image/webp") && file.type !== "image/png") {
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
         }
+        resolve(dataUrl);
       };
       img.onerror = () => {
         resolve(event.target?.result as string);

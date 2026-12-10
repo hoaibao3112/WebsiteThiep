@@ -24,6 +24,8 @@ import { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { ApiClient } from "@/lib/api";
 import { AnimatedText } from "@/components/wedding/common/AnimatedText";
 import { resolveTemplate13PhotoSections } from "@/lib/template13-photo-sections";
+import { optimizeImageUrl } from "@/lib/optimize-image-url";
+import { useOnScreen } from "@/lib/use-on-screen";
 
 interface Template13GoldCreamLuxuryProps {
   card: CardDetail;
@@ -77,17 +79,11 @@ const MOBILE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const SECTION_VIEWPORT = { once: true, amount: 0.08 as const };
 const preloadedUrlSet = new Set<string>();
 
-function optimizeGalleryThumb(url: string, width = 800): string {
-  if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) return url;
-  if (url.includes("/image/upload/f_auto") || url.includes("/image/upload/w_")) return url;
-  return url.replace("/image/upload/", `/image/upload/f_auto,q_auto:good,w_${width},c_limit/`);
-}
-
 function preloadImageUrls(urls: Array<string | undefined>, width = 800): void {
   if (typeof window === "undefined" || typeof window.Image === "undefined") return;
   for (const rawUrl of urls) {
     if (!rawUrl) continue;
-    const optimized = optimizeGalleryThumb(rawUrl, width);
+    const optimized = optimizeImageUrl(rawUrl, width);
     if (preloadedUrlSet.has(optimized)) continue;
     preloadedUrlSet.add(optimized);
     const img = new window.Image();
@@ -133,28 +129,22 @@ function usePhotoSlider(photos: string[], intervalMs = 4200, preloadWidth = 800)
 
   const safeIndex = total > 0 ? index % total : 0;
 
-  // Tải trước & giải mã sẵn 2 ảnh kế tiếp và 1 ảnh trước đó để lướt không bị giật/chớp
-  useEffect(() => {
-    if (total <= 1) return;
-    preloadImageUrls(
-      [
-        photos[safeIndex],
-        photos[(safeIndex + 1) % total],
-        photos[(safeIndex + 2) % total],
-        photos[(safeIndex - 1 + total) % total],
-      ],
-      preloadWidth
-    );
-  }, [photos, total, safeIndex, preloadWidth]);
+  // Chỉ tải trước và tự chuyển slide khi khung ảnh đang trên màn hình, tránh tải ảnh khách chưa xem tới
+  const [containerRef, onScreen] = useOnScreen();
 
   useEffect(() => {
-    if (total <= 1 || isPaused) return;
+    if (total <= 1 || !onScreen) return;
+    preloadImageUrls([photos[(safeIndex + 1) % total]], preloadWidth);
+  }, [photos, total, safeIndex, preloadWidth, onScreen]);
+
+  useEffect(() => {
+    if (total <= 1 || isPaused || !onScreen) return;
     const timer = setInterval(() => {
       setDirection(1);
       setIndex((prev) => (prev + 1) % total);
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [total, isPaused, intervalMs]);
+  }, [total, isPaused, intervalMs, onScreen]);
 
   const goPrev = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -199,7 +189,7 @@ function usePhotoSlider(photos: string[], intervalMs = 4200, preloadWidth = 800)
     },
   };
 
-  return { safeIndex, direction, goPrev, goNext, goTo, interactionHandlers };
+  return { containerRef, safeIndex, direction, goPrev, goNext, goTo, interactionHandlers };
 }
 
 interface HeroArchCarouselProps {
@@ -214,9 +204,9 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
   onSelectPhoto,
 }) => {
   const total = photos.length;
-  const { safeIndex, direction, goTo, interactionHandlers } = usePhotoSlider(photos, 4500, 900);
+  const { containerRef, safeIndex, direction, goTo, interactionHandlers } = usePhotoSlider(photos, 4500, 900);
   const rawCurrentUrl = photos[safeIndex] || "";
-  const currentUrl = optimizeGalleryThumb(rawCurrentUrl, 900);
+  const currentUrl = optimizeImageUrl(rawCurrentUrl, 900);
 
   if (total === 0) return null;
 
@@ -260,6 +250,7 @@ const HeroArchCarousel: React.FC<HeroArchCarouselProps> = ({
           className="pointer-events-none absolute -inset-2 -z-10 rounded-[38px] bg-[radial-gradient(ellipse_at_center,rgba(220,159,174,0.45),transparent_70%)] blur-xl"
         />
         <motion.div
+          ref={containerRef}
           whileTap={{ scale: 0.99 }}
           data-editable-field="cover-photo"
           data-editable-type="image"
@@ -345,14 +336,19 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
   onSelectPhoto,
 }) => {
   const total = photos.length;
-  const { safeIndex, direction, goPrev, goNext, goTo, interactionHandlers } = usePhotoSlider(photos, 4200, 720);
+  const { containerRef, safeIndex, direction, goPrev, goNext, goTo, interactionHandlers } = usePhotoSlider(
+    photos,
+    4200,
+    720
+  );
   const rawCurrentUrl = photos[safeIndex] || "";
-  const currentUrl = optimizeGalleryThumb(rawCurrentUrl, 720);
+  const currentUrl = optimizeImageUrl(rawCurrentUrl, 720);
 
   if (total === 0) return null;
 
   return (
     <motion.div
+      ref={containerRef}
       data-editable-field={editableField}
       data-editable-type="image"
       onClick={() => rawCurrentUrl && onSelectPhoto(rawCurrentUrl)}
@@ -368,7 +364,7 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
           key={`${rawCurrentUrl}-${safeIndex}`}
           src={currentUrl}
           alt={alt}
-          loading="eager"
+          loading="lazy"
           decoding="async"
           custom={direction}
           initial={{ opacity: 0, x: direction * 20 }}
@@ -434,12 +430,13 @@ const PortraitCarousel: React.FC<PortraitCarouselProps> = ({
 
 interface GalleryPhotoTileProps {
   url: string;
+  thumbUrl?: string | null;
   caption?: string;
   index: number;
   onSelect: (url: string) => void;
 }
 
-const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, index, onSelect }) => {
+const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, thumbUrl, caption, index, onSelect }) => {
   const [loaded, setLoaded] = useState(false);
   const imgRef = React.useRef<HTMLImageElement | null>(null);
 
@@ -469,15 +466,15 @@ const GalleryPhotoTile = React.memo<GalleryPhotoTileProps>(({ url, caption, inde
       )}
       <img
         ref={imgRef}
-        src={optimizeGalleryThumb(url, 560)}
+        src={optimizeImageUrl(thumbUrl || url, 560)}
         alt={caption || `Ảnh cưới ${index + 1}`}
         onLoad={() => setLoaded(true)}
         className={`w-full h-full object-cover object-top group-hover:scale-105 transition-[transform,opacity] duration-300 ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
-        loading={index < 4 ? "eager" : "lazy"}
+        loading="lazy"
         decoding="async"
-        fetchPriority={index < 2 ? "high" : "low"}
+        fetchPriority="low"
       />
     </motion.button>
   );
@@ -694,17 +691,6 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       }),
     [allPhotos, data.photoSections, coverPhoto, brideAvatar, groomAvatar, usePlaceholders]
   );
-
-  // Ưu tiên tải trước ảnh bìa + slide kế tiếp; trì hoãn preload ảnh phía dưới để không tranh băng thông lúc mới mở trang
-  useEffect(() => {
-    preloadImageUrls([coverPhoto, heroArchPhotos[1]], 900);
-    const timer = window.setTimeout(() => {
-      preloadImageUrls(heroArchPhotos.slice(2, 4), 900);
-      preloadImageUrls([brideAvatar, groomAvatar], 720);
-      preloadImageUrls(galleryPhotos.slice(0, 4).map((p) => p.url), 560);
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [coverPhoto, heroArchPhotos, brideAvatar, groomAvatar, galleryPhotos]);
 
   const initialOf = (name: string, fallback: string) =>
     (name.trim().split(/\s+/).pop()?.[0] || fallback).toLocaleUpperCase("vi");
@@ -1391,6 +1377,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   <GalleryPhotoTile
                     key={photo.id || `${photo.url}-${idx}`}
                     url={photo.url}
+                    thumbUrl={photo.thumbUrl}
                     caption={photo.caption}
                     index={idx}
                     onSelect={onSelectPhoto}
@@ -1740,6 +1727,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   <GalleryPhotoTile
                     key={`album-${photo.id || photo.url}-${idx}`}
                     url={photo.url}
+                    thumbUrl={photo.thumbUrl}
                     caption={photo.caption}
                     index={idx}
                     onSelect={onSelectPhoto}
