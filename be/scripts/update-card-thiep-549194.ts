@@ -16,7 +16,7 @@ import path from "node:path";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 
-const SLUG = "thiep-549194";
+const SLUG = "thai-lanh8386";
 const NEW_MUSIC_URL = "/music/truc-nhan-ngay-lanh-thang-tot.mp3";
 const MUSIC_FILE = path.resolve(__dirname, "../../fe/public", NEW_MUSIC_URL.replace(/^\//, ""));
 

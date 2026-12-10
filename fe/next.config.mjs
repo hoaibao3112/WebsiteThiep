@@ -41,8 +41,13 @@ const nextConfig = {
     // Link cũ bị tạo nhầm bằng mật khẩu "damcuoi" làm slug -> chuyển sang thiệp thật (giữ nguyên ?moi=...)
     return [
       {
+        source: "/thiep/thiep-549194",
+        destination: "/thiep/thai-lanh8386",
+        permanent: false,
+      },
+      {
         source: "/thiep/damcuoi",
-        destination: "/thiep/thiep-549194",
+        destination: "/thiep/thai-lanh8386",
         permanent: false,
       },
     ];

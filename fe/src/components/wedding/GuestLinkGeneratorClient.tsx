@@ -27,7 +27,7 @@ const SESSION_ACCESS_CODE_KEY = "t13_guest_link_code_v2";
 const SAVED_GUESTS_KEY = "t13_guest_link_items_v1";
 // Slug thiệp thật của Nguyễn Thái & Vũ Lành (template wedding-gold-cream-luxury) trong DB.
 // Cố định trong code, KHÔNG đọc từ biến môi trường để tránh cấu hình sai trên Vercel.
-const DEFAULT_CARD_SLUG = "thiep-549194";
+const DEFAULT_CARD_SLUG = "thai-lanh8386";
 
 const SALUTATION_PRESETS = [
   "",
