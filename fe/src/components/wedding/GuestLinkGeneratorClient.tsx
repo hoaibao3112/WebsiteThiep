@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GuestRsvpPanel } from "@/components/wedding/GuestRsvpPanel";
+import { GuestAlbumPanel } from "@/components/wedding/GuestAlbumPanel";
 
 const ACCESS_PASSWORD = "damcuoi";
 const SESSION_UNLOCK_KEY = "t13_guest_link_unlocked_v1";
@@ -71,7 +72,7 @@ export function GuestLinkGeneratorClient() {
   const [items, setItems] = useState<GeneratedGuestLink[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
-  const [activeTab, setActiveTab] = useState<"links" | "rsvp">("links");
+  const [activeTab, setActiveTab] = useState<"links" | "rsvp" | "album">("links");
 
   useEffect(() => {
     setHydrated(true);
@@ -310,7 +311,7 @@ export function GuestLinkGeneratorClient() {
               className="space-y-5"
             >
               <div className="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#EFE0E5] w-fit mx-auto">
-                {(["links", "rsvp"] as const).map((tab) => (
+                {(["links", "rsvp", "album"] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
@@ -319,12 +320,14 @@ export function GuestLinkGeneratorClient() {
                       activeTab === tab ? "bg-[#D494A3] text-white shadow-xs" : "text-[#755860] hover:text-[#4A3339]"
                     }`}
                   >
-                    {tab === "links" ? "Tạo link khách" : "Đã xác nhận"}
+                    {tab === "links" ? "Tạo link khách" : tab === "rsvp" ? "Đã xác nhận" : "Album ảnh cưới"}
                   </button>
                 ))}
               </div>
               {activeTab === "rsvp" ? (
                 <GuestRsvpPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
+              ) : activeTab === "album" ? (
+                <GuestAlbumPanel slug={cleanSlug} accessCode={ACCESS_PASSWORD} />
               ) : (
                 <>              {!cleanSlug && (
                 <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">
@@ -602,4 +605,3 @@ export function GuestLinkGeneratorClient() {
     </div>
   );
 }
-
