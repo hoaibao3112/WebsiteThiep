@@ -23,6 +23,41 @@ const MUSIC_FILE = path.resolve(__dirname, "../../fe/public", NEW_MUSIC_URL.repl
 const GROOM = "Nguyễn Thái";
 const BRIDE = "Vũ Lành";
 
+const BANKING_PRIMARY = {
+  bankCode: "MB",
+  accountNumber: "1190199768888",
+  accountName: "NGUYEN VAN THAI",
+  qrUrl: "/qr/qr-chu-re-thai.jpg",
+};
+
+const BANKING_SECONDARY = {
+  bankCode: "MB",
+  accountNumber: "0131892368888",
+  accountName: "VU THI LANH",
+  qrUrl: "/qr/qr-co-dau-lanh.jpg",
+};
+
+const UPDATED_EVENTS = [
+  {
+    eventName: "Hôn Lễ & Tiệc Cưới Nhà Trai",
+    eventDate: new Date("2026-12-20T09:30:00+07:00"),
+    lunarDate: "Ngày 12 Tháng 11 Năm Bính Ngọ",
+    venueName: "Nhà Hàng Rùa Vàng",
+    address: "Số 3, Đường Hùng Vương 1, Phường Bắc Giang, Thành phố Bắc Ninh",
+    welcomingTime: "09:30 Hôn Lễ · 10:00 Khai Tiệc",
+    mapUrl: "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz",
+  },
+  {
+    eventName: "Tiệc Cưới & Lễ Gia Tiên Nhà Gái",
+    eventDate: new Date("2026-12-19T15:30:00+07:00"),
+    lunarDate: "Ngày 11 Tháng 11 Năm Bính Ngọ",
+    venueName: "Tại Tư Gia",
+    address: "Thôn Đồng Phúc, Xã Đồng Việt, Thành phố Bắc Ninh",
+    welcomingTime: "15:30 Tiệc (19/12) · 07:00 Lễ (20/12)",
+    mapUrl: "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz",
+  },
+];
+
 type JsonPrimitive = string | number | boolean | null;
 type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
 
@@ -117,19 +152,86 @@ async function main(): Promise<void> {
     return;
   }
 
+  const baseCategoryData =
+    newCategoryData !== null && typeof newCategoryData === "object" && !Array.isArray(newCategoryData)
+      ? (newCategoryData as Record<string, JsonValue>)
+      : {};
+  const oldGroom =
+    baseCategoryData.groom !== null && typeof baseCategoryData.groom === "object" && !Array.isArray(baseCategoryData.groom)
+      ? (baseCategoryData.groom as Record<string, JsonValue>)
+      : {};
+  const oldBride =
+    baseCategoryData.bride !== null && typeof baseCategoryData.bride === "object" && !Array.isArray(baseCategoryData.bride)
+      ? (baseCategoryData.bride as Record<string, JsonValue>)
+      : {};
+  const oldEnvelope =
+    baseCategoryData.envelopeConfig !== null &&
+    typeof baseCategoryData.envelopeConfig === "object" &&
+    !Array.isArray(baseCategoryData.envelopeConfig)
+      ? (baseCategoryData.envelopeConfig as Record<string, JsonValue>)
+      : {};
+
+  const mergedCategoryData: Record<string, JsonValue> = {
+    ...baseCategoryData,
+    ceremonyAnnouncementType: "THANH_HON",
+    heroSubtitle: "TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN",
+    envelopeConfig: {
+      ...oldEnvelope,
+      groomName: GROOM,
+      brideName: BRIDE,
+      weddingDateText: "CHỦ NHẬT, 20/12/2026",
+    },
+    groom: {
+      ...oldGroom,
+      fullName: GROOM,
+      shortName: GROOM,
+      birthOrder: "Con trưởng",
+      address: "Phường Bắc Giang, Thành phố Bắc Ninh",
+      parents: {
+        fatherName: "Ông: Nguyễn Văn Bình",
+        motherName: "Bà: Nguyễn Thị Hải",
+        address: "Phường Bắc Giang, Thành phố Bắc Ninh",
+      },
+    },
+    bride: {
+      ...oldBride,
+      fullName: BRIDE,
+      shortName: BRIDE,
+      birthOrder: "Con út",
+      address: "Xã Đồng Việt, Thành phố Bắc Ninh",
+      parents: {
+        fatherName: "Ông: Vũ Trí Thăng",
+        motherName: "Bà: Nguyễn Thị Vân",
+        address: "Xã Đồng Việt, Thành phố Bắc Ninh",
+      },
+    },
+    timelineEvents: [
+      { time: "15:30 · 19/12/2026", title: "Tiệc Cưới Nhà Gái — Tư Gia Thôn Đồng Phúc (11/11 Bính Ngọ)", icon: "heart" },
+      { time: "07:00 · 20/12/2026", title: "Lễ Gia Tiên Nhà Gái — Thôn Đồng Phúc (12/11 Bính Ngọ)", icon: "ring" },
+      { time: "09:30 · 20/12/2026", title: "Hôn Lễ Nhà Trai — Nhà Hàng Rùa Vàng (12/11 Bính Ngọ)", icon: "ring" },
+      { time: "10:00 · 20/12/2026", title: "Khai Tiệc Nhà Trai — Nhà Hàng Rùa Vàng (12/11 Bính Ngọ)", icon: "glass" },
+    ],
+  };
+
   await prisma.$transaction(async (tx) => {
     const updated = await tx.card.updateMany({
       where: { id: card.id, version: card.version }, // khoá lạc quan: fail nếu có người sửa giữa chừng
       data: {
         musicUrl: NEW_MUSIC_URL,
         greetingMessage: newGreeting,
-        categoryData: newCategoryData as Prisma.InputJsonValue,
+        categoryData: mergedCategoryData as Prisma.InputJsonValue,
+        bankingPrimary: BANKING_PRIMARY as Prisma.InputJsonValue,
+        bankingSecondary: BANKING_SECONDARY as Prisma.InputJsonValue,
         version: { increment: 1 },
       },
     });
     if (updated.count !== 1) {
       throw new Error("Thiệp đã bị thay đổi bởi tiến trình khác (version lệch). Hủy.");
     }
+    await tx.cardEvent.deleteMany({ where: { cardId: card.id } });
+    await tx.cardEvent.createMany({
+      data: UPDATED_EVENTS.map((ev) => ({ ...ev, cardId: card.id })),
+    });
     for (const photo of photoUpdates) {
       await tx.cardPhoto.update({ where: { id: photo.id }, data: { caption: photo.after } });
     }

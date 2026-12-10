@@ -98,13 +98,26 @@ function preloadImageUrls(urls: Array<string | undefined>, width = 800): void {
   }
 }
 
-function getCalendarGrid(year: number, monthIndex: number): Array<number | null> {
-  const firstDay = new Date(year, monthIndex, 1).getDay(); // 0=CN, 1=T2 ... 6=T7
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  const cells: Array<number | null> = [];
-  for (let i = 0; i < firstDay; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  return cells;
+export const CALENDAR_DAY_HEADERS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] as const;
+
+/**
+ * Sinh ma trận lịch theo tuần bắt đầu từ Thứ Hai (getDay() trả 0 cho Chủ nhật nên +6 % 7).
+ * Mỗi hàng luôn đủ 7 ô, ô trống cuối tháng được điền null.
+ */
+export function buildCalendarGrid(year: number, month: number): Array<Array<number | null>> {
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+  const cells: Array<number | null> = [
+    ...Array<null>(offset).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  const weeks: Array<Array<number | null>> = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    const week = cells.slice(i, i + 7);
+    while (week.length < 7) week.push(null);
+    weeks.push(week);
+  }
+  return weeks;
 }
 
 /**
@@ -597,7 +610,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   // Calendar grid for target month
   const calYear = targetDate.getFullYear();
   const calMonth = targetDate.getMonth();
-  const calCells = useMemo(() => getCalendarGrid(calYear, calMonth), [calYear, calMonth]);
+  const calCells = useMemo(() => buildCalendarGrid(calYear, calMonth).flat(), [calYear, calMonth]);
   const highlightedDays = useMemo(() => {
     const set = new Set<number>();
     events.forEach((ev) => {
@@ -981,7 +994,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 </motion.h2>
 
                 <div className="grid grid-cols-7 gap-y-2 text-[11px] font-semibold">
-                  {["CN", "T2", "T3", "T4", "T5", "T6", "T7"].map((d) => (
+                  {CALENDAR_DAY_HEADERS.map((d) => (
                     <div key={d} className="text-[#F6D5DF] pb-1">
                       {d}
                     </div>

@@ -237,11 +237,13 @@ export interface CardDetail {
     bankCode: string;
     accountNumber: string;
     accountName: string;
+    qrUrl?: string;
   } | null;
   bankingSecondary?: {
     bankCode: string;
     accountNumber: string;
     accountName: string;
+    qrUrl?: string;
   } | null;
   events: EventItem[];
   photos: PhotoItem[];

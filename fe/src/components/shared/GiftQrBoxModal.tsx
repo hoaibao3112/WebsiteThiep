@@ -154,7 +154,11 @@ export const GiftQrBoxModal: React.FC<GiftQrBoxModalProps> = ({
                 <img
                   src={qrImageUrl}
                   alt="VietQR Code"
-                  className="w-40 h-40 sm:w-48 sm:h-48 object-contain rounded-lg"
+                  className={
+                    currentBanking.qrUrl
+                      ? "w-52 max-h-72 sm:w-56 sm:max-h-80 object-contain rounded-xl"
+                      : "w-40 h-40 sm:w-48 sm:h-48 object-contain rounded-lg"
+                  }
                 />
               </div>
 
@@ -167,45 +171,53 @@ export const GiftQrBoxModal: React.FC<GiftQrBoxModalProps> = ({
                 <span>{t("downloadQrBtn") || "Tải ảnh QR về máy"}</span>
               </button>
 
-              <div className="w-full mt-3 p-3 sm:p-3.5 bg-stone-50 rounded-2xl border border-stone-200 text-left space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-stone-500">{t("bank") || "Ngân hàng"}:</span>
-                  <span className="font-bold text-stone-800">
-                    {currentBanking.bankCode}
-                  </span>
+              {(currentBanking.bankCode || currentBanking.accountName || currentBanking.accountNumber) && (
+                <div className="w-full mt-3 p-3 sm:p-3.5 bg-stone-50 rounded-2xl border border-stone-200 text-left space-y-1.5">
+                  {currentBanking.bankCode && (
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-stone-500">{t("bank") || "Ngân hàng"}:</span>
+                      <span className="font-bold text-stone-800">
+                        {currentBanking.bankCode}
+                      </span>
+                    </div>
+                  )}
+                  {currentBanking.accountName && (
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-stone-500">{t("accountHolder") || "Chủ tài khoản"}:</span>
+                      <span className="font-semibold text-stone-800 truncate max-w-[180px]">
+                        {currentBanking.accountName}
+                      </span>
+                    </div>
+                  )}
+                  {currentBanking.accountNumber && (
+                    <div className={`flex items-center justify-between text-xs ${currentBanking.bankCode || currentBanking.accountName ? "pt-1.5 border-t border-stone-200" : ""}`}>
+                      <span className="text-stone-500">{t("accountNumber") || "Số tài khoản"}:</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-bold text-amber-900 text-sm">
+                          {currentBanking.accountNumber}
+                        </span>
+                        <button
+                          onClick={() => handleCopy(currentBanking.accountNumber)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-[11px] font-semibold transition cursor-pointer"
+                          title={t("copyAccountBtn") || "Sao chép"}
+                        >
+                          {copied ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-600" />
+                              <span className="text-emerald-700">{t("copiedSuccessToast") || "Đã chép"}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>{t("copyAccountBtn") || "Sao chép"}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-stone-500">{t("accountHolder") || "Chủ tài khoản"}:</span>
-                  <span className="font-semibold text-stone-800 truncate max-w-[180px]">
-                    {currentBanking.accountName}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs pt-1.5 border-t border-stone-200">
-                  <span className="text-stone-500">{t("accountNumber") || "Số tài khoản"}:</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-amber-900 text-sm">
-                      {currentBanking.accountNumber}
-                    </span>
-                    <button
-                      onClick={() => handleCopy(currentBanking.accountNumber)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-[11px] font-semibold transition cursor-pointer"
-                      title={t("copyAccountBtn") || "Sao chép"}
-                    >
-                      {copied ? (
-                        <>
-                          <Check className="w-3 h-3 text-emerald-600" />
-                          <span className="text-emerald-700">{t("copiedSuccessToast") || "Đã chép"}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3" />
-                          <span>{t("copyAccountBtn") || "Sao chép"}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
           ) : (
             <div className="py-8 text-sm text-stone-400">

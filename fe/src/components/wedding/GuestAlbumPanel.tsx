@@ -149,7 +149,19 @@ export function GuestAlbumPanel({ slug, accessCode }: GuestAlbumPanelProps) {
 
       if (newItems.length > 0) {
         setPending((prev) => [...newItems, ...prev]);
-        newItems.forEach((item) => void uploadOne(item));
+        // Giới hạn tối đa 3 ảnh nén + upload đồng thời để tránh nghẽn mạng / tràn RAM mobile
+        const CONCURRENCY = 3;
+        const queue = [...newItems];
+        const runWorker = async () => {
+          while (queue.length > 0) {
+            const next = queue.shift();
+            if (next) await uploadOne(next);
+          }
+        };
+        const workerCount = Math.min(CONCURRENCY, queue.length);
+        for (let i = 0; i < workerCount; i += 1) {
+          void runWorker();
+        }
       }
     },
     [usedSlots, maxPhotos, uploadOne]
