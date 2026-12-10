@@ -175,6 +175,7 @@ async function main(): Promise<void> {
     ...baseCategoryData,
     ceremonyAnnouncementType: "THANH_HON",
     heroSubtitle: "TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN",
+    coverPhotoUrl: "/images/anhbia-thiep-549194.jpg",
     envelopeConfig: {
       ...oldEnvelope,
       groomName: GROOM,

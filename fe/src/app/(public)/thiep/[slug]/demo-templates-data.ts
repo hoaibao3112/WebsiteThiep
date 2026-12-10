@@ -1281,7 +1281,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
       cardCategory: "WEDDING",
       ceremonyAnnouncementType: "THANH_HON",
       heroSubtitle: "TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN",
-      coverPhotoUrl: "/images/demo/templates/t13-gold-cream/photo-25.webp",
+      coverPhotoUrl: "/images/anhbia-thiep-549194.jpg",
       envelopeConfig: {
         enabled: true,
         styleId: "wedding-imperial-dragon-crimson",
