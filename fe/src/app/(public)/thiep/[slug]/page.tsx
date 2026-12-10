@@ -181,7 +181,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   }
 
   // OG image: Luôn dùng URL ảnh thật (JPG/PNG) bắt đầu bằng https:// để Zalo/Facebook/Telegram hiển thị ảnh bìa cô dâu chú rể
-  const defaultWeddingOg = `${appUrl}/images/demo/templates/t13-gold-cream/og-cover.jpg?v=2`;
+  const defaultWeddingOg = `${appUrl}/images/demo/templates/t13-gold-cream/og-cover.jpg?v=3`;
   const rawCoverCandidate =
     (typeof categoryData.coverPhotoUrl === "string" && categoryData.coverPhotoUrl.trim()) ||
     card.photos?.find((p) => p.isCover)?.url ||
