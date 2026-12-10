@@ -107,7 +107,7 @@ export const WeddingView: React.FC<WeddingViewProps> = ({
 
   const groomShortName = data.groom?.shortName || data.groom?.fullName || "Chú rể";
   const brideShortName = data.bride?.shortName || data.bride?.fullName || "Cô dâu";
-  const isDemoCard = isDemo || Boolean(card.id?.startsWith("demo-")) || Boolean(DEMO_TEMPLATES_MAP[card.slug]) || Boolean(templateSlug && DEMO_TEMPLATES_MAP[templateSlug]);
+  const isDemoCard = isDemo || Boolean(card.id?.startsWith("demo-")) || Boolean(DEMO_TEMPLATES_MAP[card.slug]);
 
   const activeGuestName = resolvedGuestName || guestName;
   const envelopeConfig = (data.envelopeConfig || (card.categoryData as any)?.envelopeConfig) as import("@/types/card.types").EnvelopeConfig | undefined;
