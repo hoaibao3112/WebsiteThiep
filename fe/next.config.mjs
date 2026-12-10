@@ -7,6 +7,7 @@ const backendCspOrigin = process.env.NEXT_PUBLIC_BACKEND_CSP_ORIGIN ||
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.google.com https://*.googleapis.com https://accounts.google.com https://apis.google.com;
+  worker-src 'self' blob:;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com;
   img-src 'self' https: data: blob: res.cloudinary.com https://*.googleusercontent.com https://*.google.com;
   font-src 'self' https://fonts.gstatic.com data:;
