@@ -37,7 +37,9 @@ export function isValidGuestListCode(input: string, cardKey: string): boolean {
   const trimmedKey = cardKey.trim();
   if (!trimmedInput || !trimmedKey) return false;
 
-  const expected = deriveGuestListCode(trimmedKey);
+  // GUEST_LIST_ACCESS_CODE (nếu có) là một mật khẩu cố định dùng chung; không có thì dùng mã riêng theo thiệp.
+  const fixedCode = process.env.GUEST_LIST_ACCESS_CODE?.trim().toLowerCase();
+  const expected = fixedCode || deriveGuestListCode(trimmedKey);
   const a = Buffer.from(trimmedInput);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
