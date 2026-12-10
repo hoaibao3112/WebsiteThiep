@@ -494,8 +494,6 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   isPreview = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [galleryTab, setGalleryTab] = useState<"ALL" | "STUDIO" | "OUTDOOR">("ALL");
-  const [visiblePhotoCount, setVisiblePhotoCount] = useState(GALLERY_BATCH_SIZE);
 
   // Thanh tiến độ cuộn mượt trên mobile
   const { scrollYProgress } = useScroll();
@@ -675,6 +673,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
   }, [card.photos, usePlaceholders]);
 
   const bridePortraitPhotos = useMemo(() => {
+    const evenUrls = allPhotos.filter((_, idx) => idx % 2 === 0).map((p) => p.url);
     const extras = [
       ...(usePlaceholders
         ? [
@@ -683,12 +682,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             "/images/demo/templates/t13-gold-cream/photo-25.webp",
           ]
         : []),
-      ...allPhotos.map((p) => p.url),
-    ];
+      ...evenUrls,
+    ].filter((u) => u && u !== groomAvatar);
     return Array.from(new Set([brideAvatar, ...extras].filter(Boolean))).slice(0, 5);
-  }, [brideAvatar, allPhotos, usePlaceholders]);
+  }, [brideAvatar, groomAvatar, allPhotos, usePlaceholders]);
 
   const groomPortraitPhotos = useMemo(() => {
+    const brideSet = new Set(bridePortraitPhotos);
+    const oddUrls = allPhotos.filter((_, idx) => idx % 2 === 1).map((p) => p.url);
     const extras = [
       ...(usePlaceholders
         ? [
@@ -697,10 +698,10 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             "/images/demo/templates/t13-gold-cream/photo-14.webp",
           ]
         : []),
-      ...allPhotos.map((p) => p.url),
-    ];
+      ...oddUrls,
+    ].filter((u) => u && u !== brideAvatar && !brideSet.has(u));
     return Array.from(new Set([groomAvatar, ...extras].filter(Boolean))).slice(0, 5);
-  }, [groomAvatar, allPhotos, usePlaceholders]);
+  }, [groomAvatar, brideAvatar, bridePortraitPhotos, allPhotos, usePlaceholders]);
 
   const heroArchPhotos = useMemo(() => {
     const pool = [
@@ -720,11 +721,21 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     return Array.from(new Set(pool.filter(Boolean))).slice(0, HERO_ARCH_MAX_SLIDES);
   }, [coverPhoto, allPhotos, usePlaceholders]);
 
-  const filteredPhotos = useMemo(() => {
-    if (galleryTab === "ALL") return allPhotos;
-    const matched = allPhotos.filter((p) => p.category === galleryTab);
-    return matched.length > 0 ? matched : allPhotos;
-  }, [allPhotos, galleryTab]);
+  // Chia đôi tập ảnh: phần 1 (#t13-gallery) và phần 2 (#t13-album) không trùng nhau
+  const gallerySplitCount = useMemo(() => {
+    if (allPhotos.length <= 1) return allPhotos.length;
+    return Math.min(GALLERY_BATCH_SIZE, Math.ceil(allPhotos.length / 2));
+  }, [allPhotos.length]);
+
+  const galleryPhotos = useMemo(
+    () => allPhotos.slice(0, gallerySplitCount),
+    [allPhotos, gallerySplitCount]
+  );
+
+  const albumPhotos = useMemo(
+    () => allPhotos.slice(gallerySplitCount),
+    [allPhotos, gallerySplitCount]
+  );
 
   // Tải trước các ảnh đầu tiên ngay khi vào thiệp để cuộn xuống là ảnh đã hiện tức thì
   useEffect(() => {
@@ -1397,8 +1408,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             </div>
           </motion.section>
 
-          {/* ── 7. KHOẢNH KHẮC KỶ NIỆM (PHOTO GALLERY + FILTER TABS) ── */}
-          {allPhotos.length > 0 && (
+          {/* ── 7. KHOẢNH KHẮC KỶ NIỆM (KHÔNG TAB, KHÔNG TRÙNG VỚI ALBUM BÊN DƯỚI) ── */}
+          {galleryPhotos.length > 0 && (
           <motion.section
             id="t13-gallery"
             initial={{ opacity: 0, y: 24 }}
@@ -1413,39 +1424,8 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <span>KHOẢNH KHẮC KỶ NIỆM</span>
               </h3>
 
-              <div className="flex items-center justify-center gap-1.5 bg-[#FDF4F6] p-1 rounded-full border border-[#EFE0E5]">
-                {[
-                  { key: "ALL", label: "Tất Cả" },
-                  { key: "STUDIO", label: "Ảnh Studio" },
-                  { key: "OUTDOOR", label: "Ngoại Cảnh" },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => {
-                      setGalleryTab(tab.key as "ALL" | "STUDIO" | "OUTDOOR");
-                      setVisiblePhotoCount(GALLERY_BATCH_SIZE);
-                    }}
-                    className={`relative px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer touch-manipulation ${
-                      galleryTab === tab.key
-                        ? "text-white"
-                        : "text-[#755860] hover:text-[#4A3339]"
-                    }`}
-                  >
-                    {galleryTab === tab.key && (
-                      <motion.span
-                        layoutId="t13-gallery-active-pill"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-[#DC9FAE] shadow-xs"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
-
               <div className="grid grid-cols-2 gap-2.5">
-                {filteredPhotos.slice(0, visiblePhotoCount).map((photo, idx) => (
+                {galleryPhotos.map((photo, idx) => (
                   <GalleryPhotoTile
                     key={photo.id || `${photo.url}-${idx}`}
                     url={photo.url}
@@ -1752,7 +1732,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
           </form>
         </motion.section>
 
-        {allPhotos.length > 0 && (
+        {albumPhotos.length > 0 && (
           <motion.section
             id="t13-album"
             initial={{ opacity: 0, y: 24 }}
@@ -1767,7 +1747,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <span>ALBUM ẢNH CƯỚI</span>
               </h3>
               <div className="grid grid-cols-2 gap-2.5">
-                {allPhotos.map((photo, idx) => (
+                {albumPhotos.map((photo, idx) => (
                   <GalleryPhotoTile
                     key={`album-${photo.id || photo.url}-${idx}`}
                     url={photo.url}

@@ -49,8 +49,8 @@ describe("Template13GoldCreamLuxury Suite", () => {
     expect(demoCard.photos.length).toBe(83);
   });
 
-  it("filters photo gallery by Studio and Outdoor tabs and opens photo on click", () => {
-    render(
+  it("renders non-overlapping photos across the two gallery sections without filter tabs and opens photo on click", () => {
+    const { container } = render(
       <Template13GoldCreamLuxury
         card={demoCard}
         data={demoData}
@@ -60,10 +60,17 @@ describe("Template13GoldCreamLuxury Suite", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Ảnh Studio" }));
-    expect(screen.getAllByAltText(/Cô dâu|Chú rể/i).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Ảnh Studio" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ngoại Cảnh" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tất Cả" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tất Cả" }));
+    const galleryImgs = Array.from(container.querySelectorAll("#t13-gallery img")).map((img) => img.getAttribute("src"));
+    const albumImgs = Array.from(container.querySelectorAll("#t13-album img")).map((img) => img.getAttribute("src"));
+    expect(galleryImgs.length).toBeGreaterThan(0);
+    expect(albumImgs.length).toBeGreaterThan(0);
+    const overlap = galleryImgs.filter((src) => albumImgs.includes(src));
+    expect(overlap).toEqual([]);
+
     const coverImg = screen.getByAltText("Nguyễn Thái & Vũ Lành");
     fireEvent.click(coverImg.parentElement!);
     expect(onSelectPhotoMock).toHaveBeenCalled();
