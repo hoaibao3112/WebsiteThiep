@@ -60,12 +60,11 @@ export class RsvpController {
         "Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút!"
       );
 
+      const slug = req.params.slug as string;
       const code = req.headers["x-guest-list-code"];
-      if (typeof code !== "string" || !code || !isValidGuestListCode(code)) {
+      if (typeof code !== "string" || !code || !slug || !isValidGuestListCode(code, slug)) {
         throw new HttpError(401, "Mã truy cập không đúng", "INVALID_ACCESS_CODE");
       }
-
-      const slug = req.params.slug as string;
       const data = await RsvpService.getGuestListBySlug(slug);
       res.setHeader("Cache-Control", "no-store");
       res.status(200).json({ success: true, data });

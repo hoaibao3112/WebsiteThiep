@@ -76,9 +76,19 @@ vi.mock("../../src/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(),
 vi.mock("../../src/lib/rate-limiter", () => ({ checkRateLimit: vi.fn(async () => undefined) }));
 vi.mock("../../src/services/media.service", () => ({ MediaService: mediaMock }));
 
-import { AlbumPhotoService, buildCategoryDataWithPhotos } from "../../src/services/album-photo.service";
+import {
+  AlbumPhotoService,
+  buildCategoryDataWithAlbum3DPages,
+  buildCategoryDataWithPhotos,
+} from "../../src/services/album-photo.service";
 import { ALBUM_MAX_PHOTOS, evaluateAlbumCapacity } from "../../src/schemas/album-photo.schema";
-import { assertGuestListAccess, guestListAccessGuard } from "../../src/lib/guest-list-access";
+import {
+  assertGuestListAccess,
+  deriveGuestListCode,
+  guestListAccessGuard,
+  isValidGuestListCode,
+} from "../../src/lib/guest-list-access";
+import { logger } from "../../src/lib/logger";
 import { HttpError } from "../../src/lib/http-error";
 
 function seed(count: number, cardId: string = CARD.id): void {
@@ -356,6 +366,54 @@ describe("AlbumPhotoService.deletePhoto", () => {
     const result = await AlbumPhotoService.deletePhoto(CARD.slug, target.id);
     expect(result.count).toBe(1);
   });
+
+  it("cảnh báo logger.warn khi xóa ảnh có URL không thuộc provider lưu trữ đã cấu hình", async () => {
+    seed(1);
+    const target = store.rows[0];
+    if (!target) throw new Error("seed lỗi");
+    target.url = "https://untrusted-cdn.example.com/photo.jpg";
+
+    const warnSpy = vi.mocked(logger.warn);
+    warnSpy.mockClear();
+
+    const result = await AlbumPhotoService.deletePhoto(CARD.slug, target.id);
+    expect(result.count).toBe(0);
+    expect(mediaMock.deleteByUrl).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("buildCategoryDataWithAlbum3DPages (merge an toàn)", () => {
+  it("giữ nguyên thứ tự & caption đã chỉnh tay, chỉ xóa trang của ảnh đã mất và thêm ảnh mới vào cuối", () => {
+    const result = buildCategoryDataWithAlbum3DPages(
+      {
+        album3d: {
+          theme: "gold",
+          pages: [
+            { id: "p2", url: "u2", caption: "Caption sửa tay", sortOrder: 0 },
+            { id: "p-deleted", url: "u-deleted", caption: "Đã xóa", sortOrder: 1 },
+            { id: "p1", url: "u1", caption: null, sortOrder: 2 },
+          ],
+        },
+      },
+      [
+        { id: "p1", url: "u1", thumbUrl: null, caption: "Gốc 1", isCover: true, sortOrder: 0 },
+        { id: "p2", url: "u2", thumbUrl: null, caption: "Gốc 2", isCover: false, sortOrder: 1 },
+        { id: "p3", url: "u3", thumbUrl: null, caption: "Ảnh mới", isCover: false, sortOrder: 2 },
+      ]
+    );
+
+    expect(result).toEqual({
+      album3d: {
+        theme: "gold",
+        pages: [
+          { id: "p2", url: "u2", caption: "Caption sửa tay", sortOrder: 0 },
+          { id: "p1", url: "u1", caption: null, sortOrder: 1 },
+          { id: "p3", url: "u3", caption: "Ảnh mới", sortOrder: 2 },
+        ],
+      },
+    });
+  });
 });
 
 describe("buildCategoryDataWithPhotos", () => {
@@ -376,33 +434,54 @@ describe("buildCategoryDataWithPhotos", () => {
   });
 });
 
-describe("Quyền truy cập bằng mã x-guest-list-code", () => {
-  const makeReq = (code?: string): Request =>
+describe("Quyền truy cập bằng mã x-guest-list-code theo từng thiệp", () => {
+  const makeReq = (code?: string, slug: string = "thiep-549194"): Request =>
     ({
+      params: slug ? { slug } : {},
       headers: code === undefined ? {} : { "x-guest-list-code": code },
       ip: "1.2.3.4",
       socket: { remoteAddress: "1.2.3.4" },
     }) as unknown as Request;
 
   beforeEach(() => {
-    process.env.GUEST_LIST_ACCESS_CODE = "ma-test-123";
+    process.env.GUEST_LIST_ACCESS_SECRET = "test-secret-key-at-least-32-chars-long";
   });
 
-  it("mã đúng (không phân biệt hoa thường, bỏ khoảng trắng) -> cho phép", async () => {
-    await expect(assertGuestListAccess(makeReq("  MA-TEST-123 "))).resolves.toBeUndefined();
+  it("thiếu GUEST_LIST_ACCESS_SECRET -> throw lỗi rõ ràng, không fallback về 'damcuoi'", () => {
+    delete process.env.GUEST_LIST_ACCESS_SECRET;
+    expect(() => deriveGuestListCode("thiep-549194")).toThrow(/GUEST_LIST_ACCESS_SECRET/);
+    expect(() => isValidGuestListCode("damcuoi", "thiep-549194")).toThrow(/GUEST_LIST_ACCESS_SECRET/);
+  });
+
+  it("mỗi thiệp có mã HMAC riêng: mã của thiệp A không dùng được cho thiệp B", async () => {
+    const codeA = deriveGuestListCode("thiep-a");
+    const codeB = deriveGuestListCode("thiep-b");
+    expect(codeA).not.toBe(codeB);
+
+    await expect(assertGuestListAccess(makeReq(codeA, "thiep-a"))).resolves.toBeUndefined();
+    await expectHttpError(assertGuestListAccess(makeReq(codeA, "thiep-b")), 401, "INVALID_ACCESS_CODE");
+  });
+
+  it("mã đúng của thiệp (không phân biệt hoa thường, bỏ khoảng trắng) -> cho phép", async () => {
+    const validCode = deriveGuestListCode("thiep-549194");
+    await expect(assertGuestListAccess(makeReq(`  ${validCode.toUpperCase()} `, "thiep-549194"))).resolves.toBeUndefined();
   });
 
   it("mã sai -> 401", async () => {
-    await expectHttpError(assertGuestListAccess(makeReq("sai-ma")), 401, "INVALID_ACCESS_CODE");
+    await expectHttpError(assertGuestListAccess(makeReq("sai-ma", "thiep-549194")), 401, "INVALID_ACCESS_CODE");
   });
 
   it("thiếu header -> 401", async () => {
-    await expectHttpError(assertGuestListAccess(makeReq()), 401, "INVALID_ACCESS_CODE");
+    await expectHttpError(assertGuestListAccess(makeReq(undefined, "thiep-549194")), 401, "INVALID_ACCESS_CODE");
+  });
+
+  it("thiếu slug/cardId trong request -> 400 INVALID_PARAMS", async () => {
+    await expectHttpError(assertGuestListAccess(makeReq("abc", "")), 400, "INVALID_PARAMS");
   });
 
   it("guard: mã sai gọi next(HttpError 401), không gọi next() rỗng", async () => {
     const next = vi.fn() as unknown as NextFunction;
-    await guestListAccessGuard(makeReq("sai-ma"), {} as Response, next);
+    await guestListAccessGuard(makeReq("sai-ma", "thiep-549194"), {} as Response, next);
 
     expect(next).toHaveBeenCalledTimes(1);
     const arg = (next as unknown as ReturnType<typeof vi.fn>).mock.calls[0]?.[0];
@@ -410,9 +489,10 @@ describe("Quyền truy cập bằng mã x-guest-list-code", () => {
     expect((arg as HttpError).status).toBe(401);
   });
 
-  it("guard: mã đúng gọi next() không lỗi", async () => {
+  it("guard: mã đúng của thiệp gọi next() không lỗi", async () => {
+    const validCode = deriveGuestListCode("thiep-549194");
     const next = vi.fn() as unknown as NextFunction;
-    await guestListAccessGuard(makeReq("ma-test-123"), {} as Response, next);
+    await guestListAccessGuard(makeReq(validCode, "thiep-549194"), {} as Response, next);
 
     expect(next).toHaveBeenCalledWith();
   });

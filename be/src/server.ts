@@ -12,6 +12,7 @@ import { createCorsOptions, parseAllowedOrigins } from "./config/security";
 import { errorHandler } from "./middlewares/error.middleware";
 import { correlationMiddleware } from "./middlewares/correlation.middleware";
 import { validateRuntimeEnv } from "./config/env";
+import { getGuestListAccessSecret } from "./lib/guest-list-access";
 import { prisma } from "./lib/prisma";
 import { redis } from "./lib/redis";
 import { rsvpNotificationQueue } from "./queues/rsvp-notification.queue";
@@ -19,6 +20,9 @@ import { rsvpNotificationQueue } from "./queues/rsvp-notification.queue";
 import { AuthService } from "./services/auth.service";
 
 validateRuntimeEnv(process.env);
+if (process.env.NODE_ENV !== "test") {
+  getGuestListAccessSecret();
+}
 
 const isProduction = process.env.NODE_ENV === "production";
 const app = express();

@@ -17,6 +17,7 @@ const BaseEnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
+  GUEST_LIST_ACCESS_SECRET: z.string().min(16).optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   APP_URL: z.string().optional(),
 });
@@ -31,6 +32,7 @@ export function validateRuntimeEnv(input: NodeJS.ProcessEnv) {
   if (env.NODE_ENV === "production") {
     const required = [
       "JWT_SECRET",
+      "GUEST_LIST_ACCESS_SECRET",
       "DATABASE_URL",
       "ALLOWED_ORIGINS",
       "BANK_CODE",

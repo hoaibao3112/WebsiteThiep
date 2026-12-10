@@ -128,9 +128,10 @@ export function buildCategoryDataWithPhotos(
 }
 
 /**
- * Đồng bộ danh sách CardPhoto làm CÁC TRANG TRONG của khung Album 3D thật (`categoryData.album3d.pages`),
- * giữ nguyên mọi cấu hình khác của album3d (bìa trước/sau, theme, tiêu đề...). Nhờ đó ảnh chủ tiệc
- * upload qua `/gui-thiep` sẽ hiện ngay trong cuốn album 3D thật trên thiệp, không cần vào Editor.
+ * Hợp nhất an toàn `categoryData.album3d.pages` với danh sách `CardPhoto` hiện có:
+ * - Giữ nguyên thứ tự và caption của các trang hiện có mà ảnh vẫn còn tồn tại.
+ * - Chỉ loại bỏ các trang tương ứng với ảnh đã bị xóa khỏi `CardPhoto`.
+ * - Chỉ thêm các ảnh mới (chưa có trong `pages`) vào cuối danh sách.
  */
 export function buildCategoryDataWithAlbum3DPages(
   categoryData: Prisma.JsonValue,
@@ -138,15 +139,51 @@ export function buildCategoryDataWithAlbum3DPages(
 ): Prisma.InputJsonObject {
   const base: JsonObject = isJsonObject(categoryData) ? categoryData : {};
   const existingAlbum3d: JsonObject = isJsonObject(base.album3d) ? base.album3d : {};
+  const existingPages = Array.isArray(existingAlbum3d.pages) ? existingAlbum3d.pages : [];
 
-  const pages = photos.map((photo) => ({
-    id: photo.id,
-    url: photo.url,
-    caption: photo.caption,
-    sortOrder: photo.sortOrder,
-  }));
+  const photoById = new Map<string, AlbumPhotoDto>();
+  const photoByUrl = new Map<string, AlbumPhotoDto>();
+  for (const photo of photos) {
+    photoById.set(photo.id, photo);
+    photoByUrl.set(photo.url, photo);
+  }
 
-  return { ...base, album3d: { ...existingAlbum3d, pages } };
+  const seenPhotoIds = new Set<string>();
+  const mergedPages: Array<{ id: string; url: string; caption: string | null; sortOrder: number }> = [];
+
+  for (const rawPage of existingPages) {
+    if (!isJsonObject(rawPage)) continue;
+    const pageId = typeof rawPage.id === "string" ? rawPage.id : undefined;
+    const pageUrl = typeof rawPage.url === "string" ? rawPage.url : undefined;
+    const matched = (pageId && photoById.get(pageId)) || (pageUrl && photoByUrl.get(pageUrl));
+    if (!matched || seenPhotoIds.has(matched.id)) continue;
+
+    seenPhotoIds.add(matched.id);
+    const preservedCaption =
+      rawPage.caption === null || typeof rawPage.caption === "string"
+        ? (rawPage.caption as string | null)
+        : matched.caption;
+
+    mergedPages.push({
+      id: matched.id,
+      url: matched.url,
+      caption: preservedCaption,
+      sortOrder: mergedPages.length,
+    });
+  }
+
+  for (const photo of photos) {
+    if (seenPhotoIds.has(photo.id)) continue;
+    seenPhotoIds.add(photo.id);
+    mergedPages.push({
+      id: photo.id,
+      url: photo.url,
+      caption: photo.caption,
+      sortOrder: mergedPages.length,
+    });
+  }
+
+  return { ...base, album3d: { ...existingAlbum3d, pages: mergedPages } };
 }
 
 function assertCapacity(currentCount: number, incomingCount: number): void {
@@ -205,13 +242,55 @@ async function persistPhotosSnapshot(
   return { photos, sections: cleanedSections };
 }
 
-/** Xóa file trên storage. Không bao giờ throw: lỗi chỉ được ghi log (không lộ ra client). */
+function getConfiguredStorageHosts(): ReadonlySet<string> {
+  const hosts = new Set<string>();
+  const rawAllowed = process.env.STORAGE_ALLOWED_DOMAINS;
+  if (rawAllowed) {
+    for (const entry of rawAllowed.split(",")) {
+      const host = entry.trim().toLowerCase();
+      if (host) hosts.add(host);
+    }
+  }
+  const hasCloudinaryConfig = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+  );
+  if (hasCloudinaryConfig || hosts.size === 0) {
+    hosts.add("res.cloudinary.com");
+  }
+  return hosts;
+}
+
+function isUrlOnStorageProvider(rawUrl: string, allowedHosts: ReadonlySet<string>): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return allowedHosts.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/** Xóa file trên storage theo cấu hình provider. Log cảnh báo nếu gặp URL không khớp provider nào. */
 async function removeStoredFiles(urls: readonly string[]): Promise<void> {
-  const cloudinaryUrls = urls.filter((url) => url.includes("res.cloudinary.com"));
-  const results = await Promise.allSettled(cloudinaryUrls.map((url) => MediaService.deleteByUrl(url)));
+  const allowedHosts = getConfiguredStorageHosts();
+  const matchedUrls: string[] = [];
+
+  for (const url of urls) {
+    if (isUrlOnStorageProvider(url, allowedHosts)) {
+      matchedUrls.push(url);
+    } else {
+      logger.warn(
+        { url, allowedHosts: Array.from(allowedHosts) },
+        "URL ảnh không khớp provider lưu trữ hiện tại, bỏ qua xóa file trên storage"
+      );
+    }
+  }
+
+  const results = await Promise.allSettled(matchedUrls.map((url) => MediaService.deleteByUrl(url)));
   results.forEach((result, index) => {
     if (result.status === "rejected") {
-      logger.error({ err: result.reason, url: cloudinaryUrls[index] }, "Không thể xóa file ảnh album trên storage");
+      logger.error({ err: result.reason, url: matchedUrls[index] }, "Không thể xóa file ảnh album trên storage");
     }
   });
 }
