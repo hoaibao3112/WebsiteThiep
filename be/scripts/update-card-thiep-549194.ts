@@ -39,22 +39,22 @@ const BANKING_SECONDARY = {
 
 const UPDATED_EVENTS = [
   {
-    eventName: "Hôn Lễ & Tiệc Cưới Nhà Trai",
+    eventName: "Hôn Lễ & Tiệc Cưới Nhà Trai (09:30 Lễ · 10:00 Tiệc)",
     eventDate: new Date("2026-12-20T09:30:00+07:00"),
     lunarDate: "Ngày 12 Tháng 11 Năm Bính Ngọ",
     venueName: "Nhà Hàng Rùa Vàng",
     address: "Số 3, Đường Hùng Vương 1, Phường Bắc Giang, Thành phố Bắc Ninh",
-    welcomingTime: "09:30 Hôn Lễ · 10:00 Khai Tiệc",
     mapUrl: "https://maps.app.goo.gl/gJjHy38T37hYfcpX7?g_st=iz",
+    sortOrder: 0,
   },
   {
-    eventName: "Tiệc Cưới & Lễ Gia Tiên Nhà Gái",
+    eventName: "Tiệc Cưới & Lễ Gia Tiên Nhà Gái (15:30 19/12 · 07:00 20/12)",
     eventDate: new Date("2026-12-19T15:30:00+07:00"),
     lunarDate: "Ngày 11 Tháng 11 Năm Bính Ngọ",
     venueName: "Tại Tư Gia",
     address: "Thôn Đồng Phúc, Xã Đồng Việt, Thành phố Bắc Ninh",
-    welcomingTime: "15:30 Tiệc (19/12) · 07:00 Lễ (20/12)",
     mapUrl: "https://maps.app.goo.gl/YkZyCg9JJxW3v4s38?g_st=iz",
+    sortOrder: 1,
   },
 ];
 
@@ -113,6 +113,7 @@ async function main(): Promise<void> {
     where: { slug: SLUG },
     select: {
       id: true,
+      accountId: true,
       version: true,
       musicUrl: true,
       greetingMessage: true,
@@ -231,7 +232,7 @@ async function main(): Promise<void> {
     }
     await tx.cardEvent.deleteMany({ where: { cardId: card.id } });
     await tx.cardEvent.createMany({
-      data: UPDATED_EVENTS.map((ev) => ({ ...ev, cardId: card.id })),
+      data: UPDATED_EVENTS.map((ev) => ({ ...ev, cardId: card.id, accountId: card.accountId })),
     });
     for (const photo of photoUpdates) {
       await tx.cardPhoto.update({ where: { id: photo.id }, data: { caption: photo.after } });
