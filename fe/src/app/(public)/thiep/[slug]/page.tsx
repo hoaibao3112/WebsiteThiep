@@ -74,7 +74,7 @@ const getCardData = cache(async (slug: string, guestCode?: string) => {
 
   const fetchOptions: RequestInit = {
     signal: AbortSignal.timeout(8000),
-    ...(guestCode ? { cache: "no-store" } : { next: { revalidate: 30 } }),
+    ...(guestCode ? { cache: "no-store" } : { next: { revalidate: 60 } }),
   };
 
   let res: Response;

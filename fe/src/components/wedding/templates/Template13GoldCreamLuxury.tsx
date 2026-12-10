@@ -737,12 +737,16 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
     [allPhotos, gallerySplitCount]
   );
 
-  // Tải trước các ảnh đầu tiên ngay khi vào thiệp để cuộn xuống là ảnh đã hiện tức thì
+  // Ưu tiên tải trước ảnh bìa + slide kế tiếp; trì hoãn preload ảnh phía dưới để không tranh băng thông lúc mới mở trang
   useEffect(() => {
-    preloadImageUrls([coverPhoto, ...heroArchPhotos.slice(0, 4)], 900);
-    preloadImageUrls([brideAvatar, groomAvatar], 720);
-    preloadImageUrls(allPhotos.slice(0, 4).map((p) => p.url), 560);
-  }, [coverPhoto, heroArchPhotos, brideAvatar, groomAvatar, allPhotos]);
+    preloadImageUrls([coverPhoto, heroArchPhotos[1]], 900);
+    const timer = window.setTimeout(() => {
+      preloadImageUrls(heroArchPhotos.slice(2, 4), 900);
+      preloadImageUrls([brideAvatar, groomAvatar], 720);
+      preloadImageUrls(galleryPhotos.slice(0, 4).map((p) => p.url), 560);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [coverPhoto, heroArchPhotos, brideAvatar, groomAvatar, galleryPhotos]);
 
   const initialOf = (name: string, fallback: string) =>
     (name.trim().split(/\s+/).pop()?.[0] || fallback).toLocaleUpperCase("vi");

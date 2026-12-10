@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { CardDetail, WeddingDataPayload } from "@/types/card.types";
 import { WeddingCoverOpening } from "./opening/WeddingCoverOpening";
@@ -8,25 +9,27 @@ import { UniversalOpeningEffect } from "../shared/OpeningEffect/UniversalOpening
 import { FallingEffect } from "../shared/FallingEffect";
 import { AudioPlayer } from "../shared/AudioPlayer";
 import { FloatingCelebrationWidget } from "../shared/FloatingCelebrationWidget";
-import { GiftQrBoxModal } from "../shared/GiftQrBoxModal";
-import { RsvpFormModal } from "../shared/RsvpFormModal";
 import { LanguageSwitcher } from "../shared/LanguageSwitcher";
 import { getMonogram } from "@/lib/guest/monogram";
 import { getTemplateConfig } from "@/lib/editor/template-config";
 import { X } from "lucide-react";
 import { getWeddingScene } from "@/lib/editor/wedding-scene";
 import { LiveEventBanner } from "../shared/LiveEventBanner";
-import { WeddingSceneRenderer } from "./WeddingSceneRenderer";
-import { Template09ImperialDragon } from "./templates/Template09ImperialDragon";
-import { Template10NhaCoHy } from "./templates/Template10NhaCoHy";
-import { Template11SageGardenGlass } from "./templates/Template11SageGardenGlass";
-import { Template12RoyalCrimson } from "./templates/Template12RoyalCrimson";
-import { Template13GoldCreamLuxury } from "./templates/Template13GoldCreamLuxury";
-import { PhotoWallSection } from "./photobooth/PhotoWallSection";
-import { Wedding3DFlipbook } from "./Wedding3DFlipbook";
-import { WeddingPassSection } from "./pass/WeddingPassSection";
 import { Album3DConfig, resolveEffectiveAlbum3DConfig } from "@/types/album-3d.types";
 import { DEMO_TEMPLATES_MAP } from "@/app/(public)/thiep/[slug]/demo-templates-data";
+
+// Tách bundle từng mẫu thiệp & modal để khách chỉ tải đúng mẫu đang xem -> giảm JS và tăng tốc mở thiệp
+const GiftQrBoxModal = dynamic(() => import("../shared/GiftQrBoxModal").then((m) => m.GiftQrBoxModal));
+const RsvpFormModal = dynamic(() => import("../shared/RsvpFormModal").then((m) => m.RsvpFormModal));
+const WeddingSceneRenderer = dynamic(() => import("./WeddingSceneRenderer").then((m) => m.WeddingSceneRenderer));
+const Template09ImperialDragon = dynamic(() => import("./templates/Template09ImperialDragon").then((m) => m.Template09ImperialDragon));
+const Template10NhaCoHy = dynamic(() => import("./templates/Template10NhaCoHy").then((m) => m.Template10NhaCoHy));
+const Template11SageGardenGlass = dynamic(() => import("./templates/Template11SageGardenGlass").then((m) => m.Template11SageGardenGlass));
+const Template12RoyalCrimson = dynamic(() => import("./templates/Template12RoyalCrimson").then((m) => m.Template12RoyalCrimson));
+const Template13GoldCreamLuxury = dynamic(() => import("./templates/Template13GoldCreamLuxury").then((m) => m.Template13GoldCreamLuxury));
+const PhotoWallSection = dynamic(() => import("./photobooth/PhotoWallSection").then((m) => m.PhotoWallSection));
+const Wedding3DFlipbook = dynamic(() => import("./Wedding3DFlipbook").then((m) => m.Wedding3DFlipbook));
+const WeddingPassSection = dynamic(() => import("./pass/WeddingPassSection").then((m) => m.WeddingPassSection));
 
 interface WeddingViewProps {
   card: CardDetail;
