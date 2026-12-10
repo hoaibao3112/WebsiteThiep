@@ -24,7 +24,7 @@ describe("Template13GoldCreamLuxury Suite", () => {
     vi.clearAllMocks();
   });
 
-  it("renders Save The Date hero, Burgundy calendar, and Văn Thái & Thị Lành names", () => {
+  it("renders Save The Date hero, Burgundy calendar, and Nguyễn Thái & Vũ Lành names", () => {
     const { container } = render(
       <Template13GoldCreamLuxury
         card={demoCard}
@@ -37,8 +37,8 @@ describe("Template13GoldCreamLuxury Suite", () => {
 
     expect(container.textContent).toContain("SAVE THE DATE");
     expect(container.textContent).toContain("THÁNG 12");
-    expect(container.textContent).toContain("Nguyễn Văn Thái");
-    expect(container.textContent).toContain("Vũ Thị Lành");
+    expect(container.textContent).toContain("Nguyễn Thái");
+    expect(container.textContent).toContain("Vũ Lành");
     expect(container.textContent).toContain("Nhà Hàng Rùa Vàng");
     expect(container.textContent).toContain("Thôn Đồng Phúc");
 

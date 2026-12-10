@@ -1281,7 +1281,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
         buttonText: "Mở thiệp",
       },
       groom: {
-        fullName: "Nguyễn Văn Thái",
+        fullName: "Nguyễn Thái",
         shortName: "Nguyễn Thái",
         birthOrder: "Con trưởng",
         avatarUrl: "/images/demo/templates/t13-gold-cream/photo-18.webp",
@@ -1294,7 +1294,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
         story: "Cảm ơn em đã đồng hành và nắm tay anh bước vào hành trình hạnh phúc trọn đời.",
       },
       bride: {
-        fullName: "Vũ Thị Lành",
+        fullName: "Vũ Lành",
         shortName: "Vũ Lành",
         birthOrder: "Con út",
         avatarUrl: "/images/demo/templates/t13-gold-cream/photo-20.webp",
@@ -1338,7 +1338,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
     photos: [
       { id: "gc-p-1", url: "/images/demo/templates/t13-gold-cream/photo-25.webp", caption: "Nguyễn Thái & Vũ Lành — Khoảnh khắc ngọt ngào", isCover: true, category: "STUDIO" },
       { id: "gc-p-2", url: "/images/demo/templates/t13-gold-cream/photo-24.webp", caption: "Nụ cười rạng rỡ bên nhau", category: "STUDIO" },
-      { id: "gc-p-3", url: "/images/demo/templates/t13-gold-cream/photo-20.webp", caption: "Cô dâu Vũ Thị Lành", category: "STUDIO" },
+      { id: "gc-p-3", url: "/images/demo/templates/t13-gold-cream/photo-20.webp", caption: "Cô dâu Vũ Lành", category: "STUDIO" },
       { id: "gc-p-4", url: "/images/demo/templates/t13-gold-cream/photo-18.webp", caption: "Ánh nhìn trao nhau", category: "OUTDOOR" },
       { id: "gc-p-5", url: "/images/demo/templates/t13-gold-cream/photo-17.webp", caption: "Hạnh phúc ngập tràn", category: "OUTDOOR" },
       { id: "gc-p-6", url: "/images/demo/templates/t13-gold-cream/photo-27.webp", caption: "Nét dịu dàng cô dâu", category: "OUTDOOR" },

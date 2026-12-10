@@ -654,7 +654,7 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
       { id: "p81", url: "/images/demo/templates/t13-gold-cream/photo-81.webp", caption: "Khoảnh khắc ngày cưới", category: "STUDIO" as const },
       { id: "d1", url: "/images/demo/templates/t13-gold-cream/photo-25.webp", caption: "Nguyễn Thái & Vũ Lành — Khoảnh khắc ngọt ngào", category: "STUDIO" as const },
       { id: "d2", url: "/images/demo/templates/t13-gold-cream/photo-24.webp", caption: "Nụ cười hạnh phúc", category: "STUDIO" as const },
-      { id: "d3", url: "/images/demo/templates/t13-gold-cream/photo-20.webp", caption: "Cô dâu Vũ Thị Lành", category: "STUDIO" as const },
+      { id: "d3", url: "/images/demo/templates/t13-gold-cream/photo-20.webp", caption: "Cô dâu Vũ Lành", category: "STUDIO" as const },
       { id: "d4", url: "/images/demo/templates/t13-gold-cream/photo-18.webp", caption: "Chú rể & Cô dâu", category: "OUTDOOR" as const },
       { id: "d5", url: "/images/demo/templates/t13-gold-cream/photo-17.webp", caption: "Tay trong tay", category: "OUTDOOR" as const },
       { id: "d6", url: "/images/demo/templates/t13-gold-cream/photo-27.webp", caption: "Nét dịu dàng ngày cưới", category: "OUTDOOR" as const },
@@ -946,13 +946,21 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
             <>
             {/* Thẻ Lịch Hồng Berry Bo Tròn */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: MOBILE_EASE }}
+              initial={{ opacity: 0, y: 28, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={SECTION_VIEWPORT}
+              transition={{ duration: 0.7, delay: 0.1, ease: MOBILE_EASE }}
               className="relative mt-6 pt-4"
             >
               <motion.div
-                animate={{ scale: [1, 1.08, 1] }}
+                animate={{
+                  scale: [1, 1.1, 1],
+                  boxShadow: [
+                    "0 0 0 0 rgba(220,159,174,0.55)",
+                    "0 0 0 12px rgba(220,159,174,0)",
+                    "0 0 0 0 rgba(220,159,174,0)",
+                  ],
+                }}
                 transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
                 className="absolute left-1/2 -translate-x-1/2 top-0 z-10 size-10 rounded-full bg-white border-2 border-[#DC9FAE] shadow-md flex items-center justify-center"
               >
@@ -962,9 +970,15 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 <p className="text-[10px] tracking-[0.2em] uppercase text-[#F8E6EC] mb-1">
                   ĐÁM CƯỚI CỦA CHÚNG MÌNH DIỄN RA VÀO
                 </p>
-                <h2 className="text-xl font-serif tracking-[0.25em] text-[#FFF5F8] mb-4">
+                <motion.h2
+                  initial={{ opacity: 0, letterSpacing: "0.6em" }}
+                  whileInView={{ opacity: 1, letterSpacing: "0.25em" }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 1, delay: 0.25, ease: MOBILE_EASE }}
+                  className="text-xl font-serif text-[#FFF5F8] mb-4"
+                >
                   THÁNG {calMonth + 1}
-                </h2>
+                </motion.h2>
 
                 <div className="grid grid-cols-7 gap-y-2 text-[11px] font-semibold">
                   {["CN", "T2", "T3", "T4", "T5", "T6", "T7"].map((d) => (
@@ -976,10 +990,24 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                     if (!day) return <div key={`empty-${idx}`} />;
                     const isHighlighted = highlightedDays.has(day);
                     return (
-                      <div key={day} className="flex items-center justify-center h-7">
+                      <motion.div
+                        key={day}
+                        initial={{ opacity: 0, scale: 0.4 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={SECTION_VIEWPORT}
+                        transition={{ duration: 0.35, delay: 0.3 + Math.min(idx * 0.018, 0.6), ease: MOBILE_EASE }}
+                        className="flex items-center justify-center h-7"
+                      >
                         {isHighlighted ? (
                           <motion.span
-                            animate={{ scale: [1, 1.08, 1] }}
+                            animate={{
+                              scale: [1, 1.12, 1],
+                              boxShadow: [
+                                "0 0 0 0 rgba(255,245,248,0.65)",
+                                "0 0 0 8px rgba(255,245,248,0)",
+                                "0 0 0 0 rgba(255,245,248,0)",
+                              ],
+                            }}
                             transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
                             className="size-6 rounded-full bg-[#DF6E88] text-white font-bold flex items-center justify-center shadow-md ring-2 ring-[#FFF5F8]/70"
                           >
@@ -988,15 +1016,21 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                         ) : (
                           <span className="text-[#FDF5F7]/90">{day}</span>
                         )}
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
 
                 {mainEvent?.lunarDate && (
-                  <p className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]">
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={SECTION_VIEWPORT}
+                    transition={{ duration: 0.6, delay: 0.9, ease: MOBILE_EASE }}
+                    className="mt-4 pt-3 border-t border-white/15 text-[11px] italic text-[#F8E6EC]"
+                  >
                     Âm lịch: {mainEvent.lunarDate}
-                  </p>
+                  </motion.p>
                 )}
               </div>
             </motion.div>
@@ -1015,14 +1049,16 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={SECTION_VIEWPORT}
                   transition={{ duration: 0.45, delay: idx * 0.07, ease: MOBILE_EASE }}
+                  whileHover={{ y: -3 }}
                   whileTap={{ scale: 0.96 }}
                   className="bg-white rounded-2xl py-3 border border-[#EFE0E5] shadow-sm"
                 >
                   <motion.div
                     key={item.val}
-                    initial={{ opacity: 0.65, y: -3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2, ease: MOBILE_EASE }}
+                    initial={{ opacity: 0, y: -10, rotateX: -70 }}
+                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                    transition={{ duration: 0.3, ease: MOBILE_EASE }}
+                    style={{ transformPerspective: 400 }}
                     className="text-xl font-serif font-bold text-[#4A3339]"
                   >
                     {String(item.val).padStart(2, "0")}
@@ -1155,20 +1191,33 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               whileInView={{ opacity: 1, y: 0 }}
               viewport={SECTION_VIEWPORT}
               transition={{ duration: 0.55, ease: MOBILE_EASE }}
+              whileHover={{ y: -4, boxShadow: "0 14px 30px -12px rgba(212,148,163,0.45)" }}
               className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3"
             >
               <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
                 TIỆC CƯỚI NHÀ GÁI
               </h3>
               <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
-                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 0.4, delay: 0.2, ease: MOBILE_EASE }}
+                  className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1"
+                >
                   <Calendar className="size-3 text-[#D494A3]" />
                   {bridePartyEvent?.eventDate ? new Date(bridePartyEvent.eventDate).toLocaleDateString("vi-VN") : "Đang cập nhật"}
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                </motion.span>
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 0.4, delay: 0.30000000000000004, ease: MOBILE_EASE }}
+                  className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1"
+                >
                   <Clock className="size-3 text-[#D494A3]" />
                   {bridePartyEvent?.welcomingTime || "Đang cập nhật"}
-                </span>
+                </motion.span>
               </div>
               <div className="py-1 space-y-1">
                 <p data-editable-field="bride-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
@@ -1193,7 +1242,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
               >
-                <MapPin className="size-3.5" />
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="inline-flex"
+                >
+                  <MapPin className="size-3.5" />
+                </motion.span>
                 <span>Chỉ Đường</span>
                 <ExternalLink className="size-3 opacity-80" />
               </a>
@@ -1206,20 +1262,33 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
               whileInView={{ opacity: 1, y: 0 }}
               viewport={SECTION_VIEWPORT}
               transition={{ duration: 0.55, delay: 0.08, ease: MOBILE_EASE }}
+              whileHover={{ y: -4, boxShadow: "0 14px 30px -12px rgba(212,148,163,0.45)" }}
               className="bg-white rounded-3xl p-5 border border-[#F4E4E9] shadow-sm text-center space-y-3"
             >
               <h3 className="text-sm font-serif font-bold tracking-[0.15em] text-[#D494A3] uppercase">
                 TIỆC CƯỚI NHÀ TRAI
               </h3>
               <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-semibold text-[#755860]">
-                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 0.4, delay: 0.2, ease: MOBILE_EASE }}
+                  className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1"
+                >
                   <Calendar className="size-3 text-[#D494A3]" />
                   {groomPartyEvent?.eventDate ? new Date(groomPartyEvent.eventDate).toLocaleDateString("vi-VN") : "Đang cập nhật"}
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1">
+                </motion.span>
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={{ duration: 0.4, delay: 0.30000000000000004, ease: MOBILE_EASE }}
+                  className="px-3 py-1 rounded-full bg-[#FDF4F6] border border-[#EFE0E5] inline-flex items-center gap-1"
+                >
                   <Clock className="size-3 text-[#D494A3]" />
                   {groomPartyEvent?.welcomingTime || "Đang cập nhật"}
-                </span>
+                </motion.span>
               </div>
               <div className="py-1 space-y-1">
                 <p data-editable-field="groom-father" data-editable-type="text" className="text-2xl font-script text-[#4A3339]">
@@ -1244,7 +1313,14 @@ export const Template13GoldCreamLuxury: React.FC<Template13GoldCreamLuxuryProps>
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D494A3] to-[#E5B0BD] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition"
               >
-                <MapPin className="size-3.5" />
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="inline-flex"
+                >
+                  <MapPin className="size-3.5" />
+                </motion.span>
                 <span>Chỉ Đường</span>
                 <ExternalLink className="size-3 opacity-80" />
               </a>
