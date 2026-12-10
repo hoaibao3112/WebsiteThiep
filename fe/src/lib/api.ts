@@ -1,6 +1,6 @@
 // Trên browser: luôn dùng "/api" (proxy qua Next.js rewrites — không expose backend URL)
 // Trên server (SSR/SSG): dùng internal URL trực tiếp đến backend
-const API_BASE_URL =
+export const API_BASE_URL =
   typeof window !== "undefined"
     ? "/api"
     : `${process.env.BACKEND_INTERNAL_URL || process.env.BACKEND_ORIGIN || "http://localhost:5000"}/api`;
@@ -27,7 +27,7 @@ export interface ApiResult<T> extends ApiPayload<T> {
   status?: number;
 }
 
-function getCsrfToken(): string | null {
+export function getCsrfToken(): string | null {
   if (memoryCsrfToken) return memoryCsrfToken;
   if (typeof document !== "undefined" && document.cookie) {
     const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);

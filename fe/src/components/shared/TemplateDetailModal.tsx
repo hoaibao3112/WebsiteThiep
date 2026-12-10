@@ -258,8 +258,8 @@ const TEMPLATE_REFERENCE_PARTS: Record<
     ],
   },
   "wedding-gold-cream-luxury": {
-    groom: "Văn Thái",
-    bride: "Thị Lành",
+    groom: "Nguyễn Thái",
+    bride: "Vũ Lành",
     date: "20.12.2026",
     venue: "Nhà hàng Rùa Vàng & Tư gia, TP. Bắc Ninh",
     parts: [

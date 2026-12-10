@@ -4,6 +4,7 @@ export interface Album3DPage {
   caption?: string;
   aspectRatio?: "portrait" | "landscape" | "square";
   sortOrder: number;
+  source?: "guest" | "owner";
 }
 
 export type AlbumCoverTheme =

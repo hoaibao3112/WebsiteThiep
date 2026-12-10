@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { HttpError } from "../lib/http-error";
+import { logger } from "../lib/logger";
 
 const ALLOWED_MIME_MAP: Record<string, string[]> = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -170,6 +171,73 @@ export class MediaService {
   }
 
   /**
+   * Kiểm tra file ảnh upload (loại, kích thước, magic bytes) TRƯỚC khi gọi storage.
+   */
+  static assertValidImageFile(file: Express.Multer.File, maxBytes: number): void {
+    if (!file?.buffer || file.buffer.length === 0) {
+      throw new HttpError(400, "File ảnh rỗng hoặc không hợp lệ", "INVALID_FILE");
+    }
+    if (file.buffer.length > maxBytes) {
+      throw new HttpError(413, "Ảnh vượt quá dung lượng cho phép", "LIMIT_FILE_SIZE");
+    }
+    const mimetype = file.mimetype.toLowerCase();
+    const extensions = ALLOWED_MIME_MAP[mimetype];
+    if (!extensions || !mimetype.startsWith("image/")) {
+      throw new HttpError(400, "Định dạng ảnh không hợp lệ (chỉ hỗ trợ JPG, PNG, WEBP)", "INVALID_FILE");
+    }
+    const dotIndex = file.originalname.lastIndexOf(".");
+    const extension = dotIndex >= 0 ? file.originalname.slice(dotIndex).toLowerCase() : "";
+    if (!extensions.includes(extension) || !validateMagicBytes(file.buffer, mimetype)) {
+      throw new HttpError(400, "Nội dung file không khớp định dạng ảnh khai báo", "INVALID_FILE");
+    }
+  }
+
+  /**
+   * Upload ảnh album của thiệp lên Cloudinary (folder cardvite/<accountId>/album/<cardId>).
+   */
+  static async uploadAlbumPhoto(
+    file: Express.Multer.File,
+    accountId: string,
+    cardId: string,
+    maxBytes: number
+  ): Promise<{ url: string; thumbUrl: string }> {
+    MediaService.assertValidImageFile(file, maxBytes);
+
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+    if (!cloudName || !apiKey || !apiSecret) {
+      throw new HttpError(503, "Cloudinary chưa được cấu hình. Vui lòng thiết lập biến môi trường Cloudinary.", "STORAGE_UNAVAILABLE");
+    }
+
+    const mimetype = file.mimetype.toLowerCase();
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = `cardvite/${accountId}/album/${cardId}`;
+    const signature = crypto
+      .createHash("sha1")
+      .update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`)
+      .digest("hex");
+    const form = new FormData();
+    form.append("file", new Blob([file.buffer], { type: mimetype }), file.originalname);
+    form.append("api_key", apiKey);
+    form.append("timestamp", String(timestamp));
+    form.append("folder", folder);
+    form.append("signature", signature);
+
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(30_000),
+    });
+    const result = (await response.json()) as { secure_url?: string; error?: { message?: string } };
+    if (!response.ok || !result.secure_url) {
+      throw new HttpError(502, `Cloudinary upload thất bại: ${result.error?.message || response.statusText}`, "STORAGE_UPLOAD_FAILED");
+    }
+    const url = result.secure_url;
+    const thumbUrl = url.replace("/upload/", "/upload/c_fill,w_400,h_400,g_auto,q_auto,f_auto/");
+    return { url, thumbUrl };
+  }
+  /**
    * Xoa anh tren Cloudinary theo URL (trich public_id tu URL)
    */
   static async deleteByUrl(url: string): Promise<void> {
@@ -195,11 +263,18 @@ export class MediaService {
     form.append("timestamp", String(timestamp));
     form.append("signature", signature);
 
-    await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
-      method: "POST",
-      body: form,
-      signal: AbortSignal.timeout(10_000),
-    }).catch(() => {/* silent */});
+    try {
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
+        method: "POST",
+        body: form,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) {
+        logger.warn({ status: response.status, publicId }, "Cloudinary destroy trả về lỗi");
+      }
+    } catch (error: unknown) {
+      logger.warn({ err: error, publicId }, "Không thể xóa ảnh trên Cloudinary");
+    }
   }
 }
 

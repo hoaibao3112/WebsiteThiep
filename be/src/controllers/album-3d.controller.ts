@@ -44,6 +44,21 @@ export class Album3DController {
   }
 
   /**
+   * GET /api/cards/by-slug/:slug/album-3d (guestListAccessGuard — dùng trong trang /gui-thiep
+   * để xem trước & đồng bộ với khung Album 3D thật trên thiệp mà không cần đăng nhập)
+   */
+  static async getConfigBySlug(req: Request, res: Response, next: NextFunction) {
+    try {
+      const slug = req.params.slug as string;
+      const config = await Album3DService.getAlbumConfigBySlug(slug);
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ success: true, data: config });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * PUT /api/cards/:cardId/album-3d
    */
   static async updateConfig(req: AuthenticatedRequest, res: Response, next: NextFunction) {

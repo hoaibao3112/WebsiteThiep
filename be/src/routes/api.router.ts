@@ -15,6 +15,7 @@ import { CardElementController } from "../controllers/card-element.controller";
 import { EnvelopeController } from "../controllers/envelope.controller";
 import { WeddingMemoryController } from "../controllers/wedding-memory.controller";
 import { Album3DController } from "../controllers/album-3d.controller";
+import { AlbumPhotoController } from "../controllers/album-photo.controller";
 import { AiController } from "../controllers/ai.controller";
 import { CustomFormController } from "../controllers/custom-form.controller";
 import { ReminderController } from "../controllers/reminder.controller";
@@ -24,6 +25,8 @@ import { AddonController } from "../controllers/addon.controller";
 import { authGuard, adminGuard, ownerGuard, optionalAuthGuard } from "../middlewares/auth.middleware";
 import { validate } from "../middlewares/validate.middleware";
 import { csrfGuard } from "../middlewares/csrf.middleware";
+import { guestListAccessGuard } from "../lib/guest-list-access";
+import { ALBUM_MAX_FILE_BYTES, ALBUM_MAX_FILES_PER_REQUEST, ALBUM_UPLOAD_FIELD } from "../schemas/album-photo.schema";
 import {
   SendOtpSchema,
   RegisterWithOtpSchema,
@@ -49,6 +52,11 @@ const upload = multer({
 const memoryUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // Max 5MB cho ảnh kỷ niệm
+});
+
+const albumUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: ALBUM_MAX_FILE_BYTES, files: ALBUM_MAX_FILES_PER_REQUEST }, // 10MB / ảnh, tối đa 20 ảnh / request
 });
 
 export const apiRouter = Router();
@@ -87,6 +95,20 @@ apiRouter.post(
   authGuard,
   MediaController.parseVideo
 );
+
+// --- ALBUM ẢNH CỦA THIỆP (tab "Album ảnh" ở /gui-thiep, xác thực bằng mã truy cập x-guest-list-code) ---
+// guestListAccessGuard đặt TRƯỚC multer để request sai mã bị chặn trước khi đọc body upload.
+apiRouter.get("/cards/by-slug/:slug/album/photos", guestListAccessGuard, AlbumPhotoController.list);
+apiRouter.post(
+  "/cards/by-slug/:slug/album/photos",
+  guestListAccessGuard,
+  albumUpload.array(ALBUM_UPLOAD_FIELD, ALBUM_MAX_FILES_PER_REQUEST),
+  AlbumPhotoController.add
+);
+apiRouter.delete("/cards/by-slug/:slug/album/photos/:photoId", guestListAccessGuard, AlbumPhotoController.remove);
+
+// Đọc cấu hình Album 3D theo slug (xem trước trong trang /gui-thiep, dùng chung mã truy cập)
+apiRouter.get("/cards/by-slug/:slug/album-3d", guestListAccessGuard, Album3DController.getConfigBySlug);
 
 // --- CARD ROUTES ---
 apiRouter.get("/templates/:slug/wedding-scene", CardController.getWeddingScenePreview);
@@ -189,4 +211,3 @@ apiRouter.post("/domains/:id/verify", authGuard, DomainController.verify);
 apiRouter.delete("/domains/:id", authGuard, DomainController.remove);
 apiRouter.patch("/cards/:id/slug", authGuard, validate(UpdateCardSlugSchema), DomainController.updateSlug);
 apiRouter.get("/domains/lookup/:domain", DomainController.lookupByDomain);
-

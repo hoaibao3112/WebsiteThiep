@@ -1,19 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import { RsvpService } from "../services/rsvp.service";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware";
-import { timingSafeEqual } from "crypto";
 import { checkRateLimit } from "../lib/rate-limiter";
 import { HttpError } from "../lib/http-error";
-
-// Mã truy cập trang /gui-thiep. Nên đặt biến GUEST_LIST_ACCESS_CODE trên Render để đổi mã.
-const DEFAULT_GUEST_LIST_CODE = "damcuoi";
-
-function isValidGuestListCode(input: string): boolean {
-  const expected = (process.env.GUEST_LIST_ACCESS_CODE || DEFAULT_GUEST_LIST_CODE).trim().toLowerCase();
-  const a = Buffer.from(input.trim().toLowerCase());
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
+import { isValidGuestListCode } from "../lib/guest-list-access";
 
 export class RsvpController {
   static async submit(req: Request, res: Response, next: NextFunction) {

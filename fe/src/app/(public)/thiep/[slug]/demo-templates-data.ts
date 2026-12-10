@@ -1259,7 +1259,7 @@ export const DEMO_TEMPLATES_MAP: Record<string, CardDetail> = {
     status: "ACTIVE",
     openingEffect: "WAX_SEAL",
     fallingEffect: "HEART",
-    musicUrl: "/music/ngay-dau-tien.mp3",
+    musicUrl: "/music/truc-nhan-ngay-lanh-thang-tot.mp3",
     isAutoPlay: true,
     primaryColor: "#D494A3",
     fontFamily: "Quicksand",

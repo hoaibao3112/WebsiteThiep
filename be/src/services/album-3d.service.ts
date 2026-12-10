@@ -59,6 +59,35 @@ export class Album3DService {
   }
 
   /**
+   * Lấy cấu hình Album 3D của thiệp theo slug (dùng cho trang /gui-thiep, xác thực bằng
+   * x-guest-list-code thay vì đăng nhập tài khoản). Chỉ đọc, không chỉnh sửa bìa/hiệu ứng ở đây.
+   */
+  static async getAlbumConfigBySlug(slug: string): Promise<Album3DConfig | null> {
+    const card = await prisma.card.findUnique({
+      where: { slug },
+      select: { categoryData: true },
+    });
+
+    if (!card) {
+      throw new HttpError(404, "Không tìm thấy thiệp theo slug này", "CARD_NOT_FOUND");
+    }
+
+    const catData = (card.categoryData as Record<string, unknown>) || {};
+    const albumData = catData.album3d;
+
+    if (!albumData) {
+      return null;
+    }
+
+    const parsed = Album3DConfigSchema.safeParse(albumData);
+    if (!parsed.success) {
+      return null;
+    }
+
+    return parsed.data;
+  }
+
+  /**
    * Cập nhật cấu hình Album 3D cho thiệp
    */
   static async updateAlbumConfig(

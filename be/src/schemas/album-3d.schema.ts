@@ -18,6 +18,7 @@ export const Album3DPageSchema = z.object({
   caption: z.string().max(200, "Chú thích không quá 200 ký tự").optional(),
   aspectRatio: z.enum(["portrait", "landscape", "square"]).optional().default("portrait"),
   sortOrder: z.number().int().default(0),
+  source: z.enum(["guest", "owner"]).optional(),
 });
 
 export const AlbumCoverThemeSchema = z.enum([
